@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Payment - Toll Plaza System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF9933;
+            --saffron-light: #FFB366;
+            --white: #FFFFFF;
+            --green: #138808;
+            --green-light: #4CAF50;
+            --navy: #000080;
+            --navy-light: #1E3A8A;
+            --navy-dark: #000066;
+            --gold: #FFD700;
+            --cream: #FFF8E1;
+            --light-gray: #F8FAFC;
+            --shadow: rgba(0, 0, 128, 0.15);
+            --gradient-primary: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            --gradient-card: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            --border-radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #FF9933, #138808, #000080, #FFD700);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            color: var(--navy-dark);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .header {
+            background: var(--gradient-card);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(255, 153, 51, 0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--navy-light);
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .qr-card {
+            background: var(--gradient-card);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(255, 153, 51, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--navy-dark);
+            font-size: 1rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(0, 0, 128, 0.2);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--saffron);
+            box-shadow: 0 0 0 4px rgba(255, 153, 51, 0.15);
+            background: var(--white);
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 153, 51, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--navy-dark);
+            border: 1px solid rgba(0, 0, 128, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: var(--white);
+            border-color: var(--saffron);
+            color: var(--saffron);
+        }
+
+        .quick-amounts {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .quick-amount-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid rgba(0, 0, 128, 0.2);
+            background: transparent;
+            border-radius: 8px;
+            color: var(--navy-dark);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .quick-amount-btn:hover {
+            border-color: var(--saffron);
+            color: var(--saffron);
+            background: rgba(255, 153, 51, 0.1);
+        }
+
+        .qr-display {
+            text-align: center;
+            padding: 2rem;
+            margin: 2rem 0;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .qr-code {
+            max-width: 300px;
+            max-height: 300px;
+            margin: 0 auto 1rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .payment-info {
+            background: rgba(255, 153, 51, 0.1);
+            border: 1px solid rgba(255, 153, 51, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .payment-info h3 {
+            color: var(--navy-dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .payment-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0.75rem 0;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(0, 0, 128, 0.1);
+        }
+
+        .payment-detail:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .button-group .btn {
+            flex: 1;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--white);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--navy-light);
+            text-decoration: none;
+            margin-bottom: 2rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--saffron);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: white;
+            color: #1F2937;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            max-width: 350px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem 0.5rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .qr-card {
+                padding: 1.5rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .quick-amounts {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/user/dashboard" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+        
+        <div class="header">
+            <h1><i class="fas fa-qrcode"></i> QR Payment</h1>
+            <p>Generate a QR code for secure toll payments</p>
+        </div>
+        
+        <div class="qr-card">
+            <form id="qr-payment-form">
+                <div class="form-group">
+                    <label for="amount">Payment Amount (₹)</label>
+                    <input type="number" id="amount" class="form-control" 
+                           th:value="${amount}" placeholder="Enter amount" 
+                           min="1" max="10000" required>
+                    <div class="quick-amounts">
+                        <button type="button" class="quick-amount-btn" onclick="setAmount(50)">₹50</button>
+                        <button type="button" class="quick-amount-btn" onclick="setAmount(100)">₹100</button>
+                        <button type="button" class="quick-amount-btn" onclick="setAmount(200)">₹200</button>
+                        <button type="button" class="quick-amount-btn" onclick="setAmount(500)">₹500</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" class="form-control" 
+                           th:value="${description}" placeholder="Enter payment description" 
+                           maxlength="100">
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='/user/dashboard'">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="generate-btn">
+                        <i class="fas fa-qrcode"></i>
+                        Generate QR Code
+                    </button>
+                </div>
+            </form>
+            
+            <div id="qr-display" class="qr-display" style="display: none;">
+                <h3><i class="fas fa-qrcode"></i> Your QR Code</h3>
+                <img id="qr-code-img" class="qr-code" src="" alt="QR Code">
+                
+                <div class="payment-info">
+                    <h3><i class="fas fa-info-circle"></i> Payment Details</h3>
+                    <div class="payment-detail">
+                        <span>Amount:</span>
+                        <span id="payment-amount">₹0</span>
+                    </div>
+                    <div class="payment-detail">
+                        <span>Description:</span>
+                        <span id="payment-description">-</span>
+                    </div>
+                    <div class="payment-detail">
+                        <span>Session ID:</span>
+                        <span id="payment-session">-</span>
+                    </div>
+                    <div class="payment-detail">
+                        <span><strong>Total Amount:</strong></span>
+                        <span id="payment-total"><strong>₹0</strong></span>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                        <i class="fas fa-redo"></i>
+                        Generate New QR
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="window.open(document.getElementById('payment-url').value, '_blank')">
+                        <i class="fas fa-external-link-alt"></i>
+                        Open Payment Link
+                    </button>
+                </div>
+                
+                <input type="hidden" id="payment-url" value="">
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentSessionId = null;
+        
+        document.getElementById('qr-payment-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const amount = document.getElementById('amount').value;
+            const description = document.getElementById('description').value;
+            
+            if (!amount || parseFloat(amount) <= 0) {
+                showToast('Please enter a valid amount', 'error');
+                return;
+            }
+            
+            const generateBtn = document.getElementById('generate-btn');
+            const originalText = generateBtn.innerHTML;
+            generateBtn.innerHTML = '<div class="loading"></div> Generating...';
+            generateBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/qr-payment/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `amount=${encodeURIComponent(amount)}&description=${encodeURIComponent(description || 'Toll Payment')}`
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayQRCode(data);
+                    showToast('QR code generated successfully!', 'success');
+                } else {
+                    showToast(data.message || 'Failed to generate QR code', 'error');
+                }
+            } catch (error) {
+                console.error('Error generating QR code:', error);
+                showToast('Error generating QR code. Please try again.', 'error');
+            } finally {
+                generateBtn.innerHTML = originalText;
+                generateBtn.disabled = false;
+            }
+        });
+        
+        function displayQRCode(data) {
+            document.getElementById('qr-payment-form').style.display = 'none';
+            document.getElementById('qr-display').style.display = 'block';
+            
+            document.getElementById('qr-code-img').src = data.qrCodeData;
+            document.getElementById('payment-amount').textContent = '₹' + data.amount;
+            document.getElementById('payment-description').textContent = data.description || 'Toll Payment';
+            document.getElementById('payment-session').textContent = data.sessionId;
+            document.getElementById('payment-total').textContent = '₹' + data.amount;
+            document.getElementById('payment-url').value = data.paymentUrl;
+            
+            currentSessionId = data.sessionId;
+            
+            // Start polling for payment status
+            startPaymentStatusPolling();
+        }
+        
+        function resetForm() {
+            document.getElementById('qr-payment-form').style.display = 'block';
+            document.getElementById('qr-display').style.display = 'none';
+            
+            if (currentSessionId) {
+                stopPaymentStatusPolling();
+                currentSessionId = null;
+            }
+        }
+        
+        function setAmount(amount) {
+            document.getElementById('amount').value = amount;
+        }
+        
+        let pollInterval = null;
+        
+        function startPaymentStatusPolling() {
+            if (!currentSessionId) return;
+            
+            pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/qr-payment/session/${currentSessionId}`);
+                    const data = await response.json();
+                    
+                    if (data.success && data.status !== 'PENDING') {
+                        stopPaymentStatusPolling();
+                        
+                        if (data.status === 'COMPLETED') {
+                            showToast('Payment completed successfully!', 'success');
+                            setTimeout(() => {
+                                window.location.href = '/user/dashboard';
+                            }, 3000);
+                        } else if (data.status === 'FAILED') {
+                            showToast('Payment failed. Please try again.', 'error');
+                        } else if (data.status === 'CANCELLED') {
+                            showToast('Payment was cancelled.', 'warning');
+                        } else if (data.status === 'EXPIRED') {
+                            showToast('Payment session expired. Please generate a new QR code.', 'warning');
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error checking payment status:', error);
+                }
+            }, 3000); // Poll every 3 seconds
+        }
+        
+        function stopPaymentStatusPolling() {
+            if (pollInterval) {
+                clearInterval(pollInterval);
+                pollInterval = null;
+            }
+        }
+        
+        function showToast(message, type = 'info') {
+            // Remove existing toasts
+            const existingToasts = document.querySelectorAll('.toast');
+            existingToasts.forEach(toast => toast.remove());
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            
+            const iconMap = {
+                'success': { icon: 'fas fa-check-circle', color: '#10B981' },
+                'error': { icon: 'fas fa-exclamation-circle', color: '#EF4444' },
+                'warning': { icon: 'fas fa-exclamation-triangle', color: '#F59E0B' },
+                'info': { icon: 'fas fa-info-circle', color: '#3B82F6' }
+            };
+            
+            const { icon, color } = iconMap[type] || iconMap['info'];
+            
+            toast.style.borderLeft = `4px solid ${color}`;
+            toast.innerHTML = `
+                <i class="${icon}" style="color: ${color}; font-size: 18px;"></i>
+                <span style="flex: 1;">${message}</span>
+                <button onclick="this.parentElement.remove()" style="background: none; border: none; color: #6B7280; cursor: pointer; padding: 4px; border-radius: 4px;">
+                    <i class="fas fa-times" style="font-size: 12px;"></i>
+                </button>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(100%)';
+                    setTimeout(() => {
+                        if (toast.parentElement) {
+                            document.body.removeChild(toast);
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            stopPaymentStatusPolling();
+        });
+    </script>
+</body>
+</html>

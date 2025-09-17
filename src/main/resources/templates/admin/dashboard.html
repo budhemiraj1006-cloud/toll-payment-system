@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Admin Dashboard - Toll Plaza System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Indian Flag Inspired Colors */
+            --saffron: #FF9933;
+            --saffron-light: #FFB366;
+            --saffron-dark: #E6851F;
+            --white: #FFFFFF;
+            --green: #138808;
+            --green-light: #4CAF50;
+            --green-dark: #0F6B07;
+            --navy: #000080;
+            --navy-light: #1E3A8A;
+            --navy-dark: #000066;
+            --gold: #FFD700;
+            --cream: #FFF8E1;
+            --light-gray: #F8FAFC;
+            --shadow: rgba(0, 0, 128, 0.15);
+            --shadow-hover: rgba(255, 153, 51, 0.25);
+            --gradient-tricolor: linear-gradient(180deg, var(--saffron) 0%, var(--white) 50%, var(--green) 100%);
+            --gradient-primary: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            --gradient-secondary: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            --border-radius: 16px;
+            --animation-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--navy-dark);
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #FF9933, #138808, #000080, #FFD700);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2rem;
+            margin: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(255, 153, 51, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .admin-icon {
+            font-size: 2rem;
+            color: var(--saffron);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .title-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .title-text p {
+            color: var(--navy-light);
+            opacity: 0.8;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all var(--animation-speed);
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--shadow-hover);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all var(--animation-speed);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 48px var(--shadow-hover);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .card-content h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--navy-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-content p {
+            color: var(--navy-light);
+            opacity: 0.8;
+        }
+
+        .stats-number {
+            font-size: 3rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            background: var(--gradient-secondary);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            transition: all var(--animation-speed);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--shadow-hover);
+            color: white;
+        }
+
+        /* Recent Activity */
+        .activity-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content h4 {
+            font-weight: 500;
+            color: var(--navy-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-content p {
+            font-size: 0.9rem;
+            color: var(--navy-light);
+            opacity: 0.8;
+        }
+
+        .activity-time {
+            color: var(--navy-light);
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        .success-indicator {
+            color: var(--green);
+            font-weight: bold;
+            padding: 0.25rem 0.5rem;
+            background: rgba(19, 136, 8, 0.1);
+            border-radius: 4px;
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #dc2626;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            min-width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        .notification-badge.hidden {
+            display: none;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .btn-secondary {
+            position: relative;
+        }
+        
+        /* Recent Transactions */
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-left: 4px solid var(--green);
+            background: rgba(19, 136, 8, 0.05);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .transaction-item:hover {
+            background: rgba(19, 136, 8, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .transaction-info {
+            flex: 1;
+        }
+        
+        .transaction-info h4 {
+            margin: 0 0 0.25rem 0;
+            color: var(--navy-dark);
+        }
+        
+        .transaction-info p {
+            margin: 0;
+            color: var(--navy-light);
+            font-size: 0.9rem;
+        }
+        
+        .transaction-amount {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--green);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .admin-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                padding: 0.5rem;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="admin-title">
+            <div class="admin-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="title-text">
+                <h1>Admin Dashboard</h1>
+                <p>Toll Plaza Management System</p>
+            </div>
+        </div>
+        <div class="admin-actions">
+            <span class="success-indicator">
+                <i class="fas fa-check-circle"></i> Live Data Connected
+            </span>
+            <a href="#" class="btn btn-secondary" id="notificationBtn">
+                <i class="fas fa-bell"></i>
+                <span id="notificationText">Notifications</span>
+                <span id="notificationBadge" class="notification-badge">0</span>
+            </a>
+            <a href="/" class="btn btn-primary">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </div>
+    </header>
+
+    <!-- Dashboard Container -->
+    <main class="dashboard-container">
+        <!-- Statistics Cards -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-road"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Toll Plazas</h3>
+                    <p>Active toll collection points</p>
+                </div>
+            </div>
+            <div class="stats-number" th:text="${totalPlazas}">0</div>
+            <div class="quick-actions">
+                <a href="/admin/plazas" class="action-btn">
+                    <i class="fas fa-eye"></i>
+                    View All
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-plus"></i>
+                    Add New
+                </a>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Total Users</h3>
+                    <p>Registered system users</p>
+                </div>
+            </div>
+            <div class="stats-number" th:text="${totalUsers}">0</div>
+            <div class="quick-actions">
+                <a href="/admin/users" class="action-btn">
+                    <i class="fas fa-list"></i>
+                    User List
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-user-plus"></i>
+                    Add User
+                </a>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Daily Revenue</h3>
+                    <p>Today's toll collection</p>
+                </div>
+            </div>
+            <div class="stats-number">₹<span th:text="${#numbers.formatInteger(todayRevenue, 0, 'COMMA')}">0</span></div>
+            <div class="quick-actions">
+                <a href="/admin/transactions" class="action-btn">
+                    <i class="fas fa-chart-line"></i>
+                    View Details
+                </a>
+                <a href="/admin/reports/daily" class="action-btn">
+                    <i class="fas fa-file-alt"></i>
+                    Reports
+                </a>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-car"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Total Vehicles</h3>
+                    <p>Registered in the system</p>
+                </div>
+            </div>
+            <div class="stats-number" th:text="${totalVehicles}">0</div>
+            <div class="quick-actions">
+                <a href="#" class="action-btn">
+                    <i class="fas fa-traffic-light"></i>
+                    Live Traffic
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-history"></i>
+                    History
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="dashboard-card" style="grid-column: span 2;">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-receipt"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Payment Monitoring</h3>
+                    <p>Real-time payment tracking and transaction details</p>
+                </div>
+            </div>
+            <div id="recentTransactions" class="activity-list">
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <h4>Loading recent transactions...</h4>
+                        <p>Please wait while we fetch the latest data</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- System Information -->
+        <div class="dashboard-card" style="grid-column: span 2;">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="card-content">
+                    <h3>System Information</h3>
+                    <p>Real-time system data and statistics</p>
+                </div>
+            </div>
+            <div class="activity-list">
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>Database Status</h4>
+                        <p>All database connections active and running</p>
+                    </div>
+                    <div class="activity-time">Online</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>Total Transactions</h4>
+                        <p>Total transactions in database: <span th:text="${totalTransactions}">0</span></p>
+                    </div>
+                    <div class="activity-time">Live</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>Last Updated</h4>
+                        <p>System data refreshed at <span th:text="${#temporals.format(currentTime, 'HH:mm:ss')}">--:--:--</span></p>
+                    </div>
+                    <div class="activity-time" th:text="${#temporals.format(currentTime, 'dd/MM/yyyy')}">Today</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>System Performance</h4>
+                        <p>All services running optimally with real database connectivity</p>
+                    </div>
+                    <div class="activity-time">Excellent</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Management -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Quick Management</h3>
+                    <p>System administration tools</p>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <a href="/admin/rates" class="action-btn">
+                    <i class="fas fa-rupee-sign"></i>
+                    Toll Rates
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-wrench"></i>
+                    Settings
+                </a>
+                <a href="/h2-console" target="_blank" class="action-btn">
+                    <i class="fas fa-database"></i>
+                    Database
+                </a>
+                <a href="/admin/reports/monthly" class="action-btn">
+                    <i class="fas fa-chart-bar"></i>
+                    Analytics
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Global variables for real-time updates
+        let notificationCount = 0;
+        let lastTransactionCheck = Date.now();
+        
+        // Fetch and display detailed user statistics
+        async function loadUserStatistics() {
+            try {
+                const response = await fetch('/admin/api/users/stats');
+                if (response.ok) {
+                    const userStats = await response.json();
+                    console.log('User statistics loaded:', userStats);
+                    
+                    // You can update additional user-related UI elements here
+                    // For example, if you have elements for active/inactive users
+                    updateUserStatsDisplay(userStats);
+                }
+            } catch (error) {
+                console.warn('Could not load user statistics:', error);
+            }
+        }
+        
+        // Update user statistics display (if additional UI elements exist)
+        function updateUserStatsDisplay(userStats) {
+            // Update any additional user-related display elements
+            const activeUsersElement = document.getElementById('activeUsers');
+            const inactiveUsersElement = document.getElementById('inactiveUsers');
+            
+            if (activeUsersElement) {
+                activeUsersElement.textContent = userStats.activeUsers || 0;
+            }
+            if (inactiveUsersElement) {
+                inactiveUsersElement.textContent = userStats.inactiveUsers || 0;
+            }
+        }
+        
+        // Verify user data integrity
+        async function verifyUserDataIntegrity() {
+            try {
+                const response = await fetch('/admin/api/users?limit=1');
+                if (response.ok) {
+                    const users = await response.json();
+                    if (users && users.length > 0) {
+                        const firstUser = users[0];
+                        console.log('User data sample verified:', {
+                            id: firstUser.id,
+                            username: firstUser.username,
+                            roles: firstUser.roles?.length || 0,
+                            walletBalance: firstUser.walletBalance
+                        });
+                        return true;
+                    }
+                }
+                return false;
+            } catch (error) {
+                console.error('User data verification failed:', error);
+                return false;
+            }
+        }
+        
+        // Add some interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate stats numbers
+            const statsNumbers = document.querySelectorAll('.stats-number');
+            statsNumbers.forEach(stat => {
+                const finalNumber = stat.textContent.replace(/[^0-9]/g, '');
+                if (finalNumber && finalNumber !== '0') {
+                    animateNumber(stat, parseInt(finalNumber));
+                }
+            });
+            
+            // Load initial data
+            loadNotifications();
+            loadRecentTransactions();
+            loadUserStatistics();
+            
+            // Verify user data integrity
+            verifyUserDataIntegrity().then(isValid => {
+                if (isValid) {
+                    console.log('User data queries are working correctly');
+                    showSystemMessage('Dashboard loaded with verified user data from database', 'success');
+                } else {
+                    console.warn('User data may not be loading properly');
+                    showSystemMessage('Dashboard loaded - checking user data integrity', 'info');
+                }
+            });
+            
+            // Set up periodic updates
+            setInterval(loadNotifications, 10000); // Check notifications every 10 seconds
+            setInterval(loadRecentTransactions, 15000); // Check transactions every 15 seconds
+            setInterval(loadUserStatistics, 30000); // Check user stats every 30 seconds
+        });
+
+        function animateNumber(element, target) {
+            const prefix = element.textContent.replace(/[0-9,]/g, '');
+            let current = 0;
+            const increment = target / 50;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = prefix + target.toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.textContent = prefix + Math.floor(current).toLocaleString();
+                }
+            }, 30);
+        }
+        
+        // Load notifications from server
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/admin/api/transactions/recent');
+                if (response.ok) {
+                    const data = await response.json();
+                    updateNotificationBadge(data.completedTransactions || 0);
+                }
+            } catch (error) {
+                console.error('Failed to load notifications:', error);
+                // Try to use the notification service if available
+                try {
+                    const notifResponse = await fetch('/admin/api/notifications/count/unread');
+                    if (notifResponse.ok) {
+                        const notifData = await notifResponse.json();
+                        updateNotificationBadge(notifData.unreadCount || 0);
+                    }
+                } catch (notifError) {
+                    console.warn('Notification service not available:', notifError);
+                }
+            }
+        }
+        
+        // Update notification badge
+        function updateNotificationBadge(count) {
+            const badge = document.getElementById('notificationBadge');
+            const text = document.getElementById('notificationText');
+            
+            if (count > 0) {
+                badge.textContent = count > 99 ? '99+' : count;
+                badge.classList.remove('hidden');
+                text.textContent = `Notifications (${count})`;
+                
+                // Show notification if count increased
+                if (count > notificationCount) {
+                    showSystemMessage(`${count - notificationCount} new notification(s) received!`, 'info');
+                }
+            } else {
+                badge.classList.add('hidden');
+                text.textContent = 'Notifications';
+            }
+            
+            notificationCount = count;
+        }
+        
+        // Load recent transactions (original user transactions only)
+        async function loadRecentTransactions() {
+            try {
+                const response = await fetch('/api/transactions?limit=5&originalOnly=true');
+                if (response.ok) {
+                    const transactions = await response.json();
+                    displayRecentTransactions(transactions);
+                }
+            } catch (error) {
+                console.error('Failed to load recent transactions:', error);
+                document.getElementById('recentTransactions').innerHTML = `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <h4>Failed to load transactions</h4>
+                            <p>Please check your connection and try again</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Display recent transactions
+        function displayRecentTransactions(transactions) {
+            const container = document.getElementById('recentTransactions');
+            
+            if (!transactions || transactions.length === 0) {
+                container.innerHTML = `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <h4>No recent transactions</h4>
+                            <p>No toll payments have been made recently</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const transactionHtml = transactions.slice(0, 5).map(tx => {
+                const userName = tx.user ? tx.user.username : 'Unknown User';
+                const userEmail = tx.user ? tx.user.email : 'No email';
+                const vehiclePlate = tx.vehicle ? tx.vehicle.licensePlate : 'No vehicle';
+                const vehicleType = tx.vehicle ? tx.vehicle.vehicleType : '';
+                const plazaName = tx.tollPlaza ? tx.tollPlaza.name : 'Direct Payment';
+                const amount = tx.amount || '0';
+                const time = tx.transactionTime ? new Date(tx.transactionTime).toLocaleString() : 'Unknown time';
+                const paymentMethod = tx.paymentMethod || 'Unknown';
+                const paymentGateway = tx.paymentGateway || 'Unknown';
+                const paymentStatus = tx.paymentStatus || 'Unknown';
+                const transactionId = tx.id || 'Unknown';
+                const gatewayOrderId = tx.gatewayOrderId || 'None';
+                const gatewayPaymentId = tx.gatewayPaymentId || 'None';
+                
+                const statusColor = paymentStatus === 'COMPLETED' ? '#10B981' : 
+                                   paymentStatus === 'FAILED' ? '#EF4444' : 
+                                   paymentStatus === 'PENDING' ? '#F59E0B' : '#6B7280';
+                
+                return `
+                    <div class="transaction-item" style="border-left-color: ${statusColor}">
+                        <div class="transaction-info">
+                            <h4>💳 ${userName} (${userEmail})</h4>
+                            <p><strong>Vehicle:</strong> ${vehiclePlate} ${vehicleType ? '(' + vehicleType + ')' : ''}</p>
+                            <p><strong>Plaza:</strong> ${plazaName} • <strong>Gateway:</strong> ${paymentGateway}</p>
+                            <p><strong>Method:</strong> ${paymentMethod} • <strong>Status:</strong> <span style="color: ${statusColor}; font-weight: bold">${paymentStatus}</span></p>
+                            <p><strong>Transaction ID:</strong> ${transactionId} • <strong>Time:</strong> ${time}</p>
+                            ${gatewayOrderId !== 'None' ? `<p><strong>Gateway Order:</strong> ${gatewayOrderId}</p>` : ''}
+                            ${gatewayPaymentId !== 'None' ? `<p><strong>Payment ID:</strong> ${gatewayPaymentId}</p>` : ''}
+                        </div>
+                        <div class="transaction-amount" style="color: ${statusColor}">₹${amount}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.innerHTML = transactionHtml;
+        }
+        
+        function showSystemMessage(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--green);
+                color: white;
+                padding: 1rem;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 10000;
+                font-weight: 500;
+                max-width: 350px;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Add CSS for animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

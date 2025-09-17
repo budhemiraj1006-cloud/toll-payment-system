@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Toll Plaza System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #FF9933 0%, #FFFFFF 25%, #138808 75%, #000080 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(255, 153, 51, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(19, 136, 8, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 60%, rgba(0, 0, 128, 0.05) 0%, transparent 50%);
+        }
+        
+        .register-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(20px);
+            overflow: hidden;
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #FF9933 0%, #FFFFFF 50%, #138808 100%);
+            position: relative;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #FF9933, #138808);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        
+        .header p {
+            color: #34495e;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-control {
+            border: 2px solid #e8ecef;
+            border-radius: 15px;
+            padding: 15px 20px 15px 55px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+        
+        .form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+            background: white;
+            transform: translateY(-1px);
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #3498db;
+            z-index: 2;
+        }
+        
+        .password-strength {
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+        
+        .strength-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: #e9ecef;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+        
+        .strength-weak .strength-fill { background: #e74c3c; width: 25%; }
+        .strength-fair .strength-fill { background: #f39c12; width: 50%; }
+        .strength-good .strength-fill { background: #f1c40f; width: 75%; }
+        .strength-strong .strength-fill { background: #27ae60; width: 100%; }
+        
+        .btn-register {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 18px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .btn-register:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-register::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-register:hover::before {
+            left: 100%;
+        }
+        
+        .terms-checkbox {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+        
+        .form-check-input {
+            margin-top: 3px;
+        }
+        
+        .form-check-input:checked {
+            background-color: #3498db;
+            border-color: #3498db;
+        }
+        
+        .terms-text a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .terms-text a:hover {
+            text-decoration: underline;
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 1px solid #ecf0f1;
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        .login-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .login-link a:hover {
+            color: #2980b9;
+            transform: translateY(-1px);
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .alert-danger {
+            background: rgba(231, 76, 60, 0.1);
+            color: #c0392b;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .alert-success {
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .invalid-feedback {
+            color: #e74c3c;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+        
+        .is-invalid {
+            border-color: #e74c3c !important;
+        }
+        
+        .is-valid {
+            border-color: #27ae60 !important;
+        }
+        
+        .indian-pattern {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            color: rgba(255, 153, 51, 0.3);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            z-index: 2;
+        }
+        
+        .password-toggle:hover {
+            color: #3498db;
+        }
+        
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 30px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="indian-pattern">
+        <i class="fas fa-lotus"></i>
+    </div>
+    
+    <div class="register-container">
+        <div class="main-card">
+            <div class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h1>Create Account</h1>
+                    <p>भारत की स्मार्ट टोल प्रणाली में शामिल हों | Join India's Smart Toll System</p>
+                </div>
+            </div>
+            
+            <div class="form-container">
+                <!-- Error/Success Messages -->
+                <div th:if="${error}" class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span th:text="${error}">Error message</span>
+                </div>
+                
+                <div th:if="${message}" class="alert alert-success" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${message}">Success message</span>
+                </div>
+                
+                <!-- Registration Form -->
+                <form th:action="@{/register}" method="post" th:object="${user}" id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-user me-1"></i>Username
+                        </label>
+                        <div class="position-relative">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" class="form-control" th:field="*{username}" 
+                                   placeholder="Choose a unique username" required minlength="3" maxlength="50"
+                                   onblur="checkUsernameAvailability(this.value)">
+                            <div class="invalid-feedback" th:errors="*{username}"></div>
+                            <small id="usernameStatus" class="form-text"></small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-envelope me-1"></i>Email Address
+                        </label>
+                        <div class="position-relative">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email" class="form-control" th:field="*{email}" 
+                                   placeholder="your.email@example.com" required>
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-user-circle me-1"></i>Full Name
+                        </label>
+                        <div class="position-relative">
+                            <i class="fas fa-user-circle input-icon"></i>
+                            <input type="text" class="form-control" th:field="*{fullName}" 
+                                   placeholder="Enter your full name" required minlength="2" maxlength="100">
+                            <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-lock me-1"></i>Password
+                        </label>
+                        <div class="position-relative">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" class="form-control" th:field="*{password}" 
+                                   placeholder="Create a strong password" required minlength="6"
+                                   id="password" onkeyup="checkPasswordStrength(this.value)">
+                            <i class="fas fa-eye password-toggle" onclick="togglePassword('password')" id="passwordToggle"></i>
+                            <div class="invalid-feedback" th:errors="*{password}"></div>
+                        </div>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="strength-bar">
+                                <div class="strength-fill"></div>
+                            </div>
+                            <small id="strengthText">Password strength: <span>Enter password</span></small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-check-circle me-1"></i>Confirm Password
+                        </label>
+                        <div class="position-relative">
+                            <i class="fas fa-check-circle input-icon"></i>
+                            <input type="password" class="form-control" th:field="*{confirmPassword}" 
+                                   placeholder="Re-enter your password" required
+                                   id="confirmPassword" onkeyup="checkPasswordMatch()">
+                            <i class="fas fa-eye password-toggle" onclick="togglePassword('confirmPassword')" id="confirmPasswordToggle"></i>
+                            <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                            <small id="passwordMatch" class="form-text"></small>
+                        </div>
+                    </div>
+                    
+                    <div class="terms-checkbox">
+                        <input type="checkbox" class="form-check-input" id="terms" required>
+                        <div class="terms-text">
+                            <label for="terms">
+                                I agree to the <a href="#" onclick="showTerms()">Terms of Service</a> and 
+                                <a href="#" onclick="showPrivacy()">Privacy Policy</a> of the Toll Plaza System.
+                                <br><small class="text-muted">
+                                    मैं टोल प्लाजा सिस्टम की सेवा की शर्तों और गोपनीयता नीति से सहमत हूं।
+                                </small>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-register" id="registerBtn" disabled>
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </button>
+                </form>
+                
+                <div class="login-link">
+                    <p style="margin-bottom: 10px; color: #7f8c8d;">Already have an account?</p>
+                    <a th:href="@{/login}">
+                        <i class="fas fa-sign-in-alt me-2"></i>Sign In | साइन इन करें
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let usernameAvailable = false;
+        let passwordValid = false;
+        let passwordsMatch = false;
+        
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const toggle = document.getElementById(fieldId + 'Toggle');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                toggle.classList.remove('fa-eye');
+                toggle.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                toggle.classList.remove('fa-eye-slash');
+                toggle.classList.add('fa-eye');
+            }
+        }
+        
+        function checkPasswordStrength(password) {
+            const strengthElement = document.getElementById('passwordStrength');
+            const strengthText = document.getElementById('strengthText').querySelector('span');
+            
+            let score = 0;
+            let feedback = '';
+            
+            if (password.length >= 8) score++;
+            if (/[a-z]/.test(password)) score++;
+            if (/[A-Z]/.test(password)) score++;
+            if (/[0-9]/.test(password)) score++;
+            if (/[^A-Za-z0-9]/.test(password)) score++;
+            
+            strengthElement.className = 'password-strength';
+            
+            switch (score) {
+                case 0:
+                case 1:
+                    strengthElement.classList.add('strength-weak');
+                    feedback = 'Very Weak | अत्यंत कमजोर';
+                    passwordValid = false;
+                    break;
+                case 2:
+                    strengthElement.classList.add('strength-fair');
+                    feedback = 'Fair | साधारण';
+                    passwordValid = true;
+                    break;
+                case 3:
+                case 4:
+                    strengthElement.classList.add('strength-good');
+                    feedback = 'Good | अच्छा';
+                    passwordValid = true;
+                    break;
+                case 5:
+                    strengthElement.classList.add('strength-strong');
+                    feedback = 'Strong | मजबूत';
+                    passwordValid = true;
+                    break;
+                default:
+                    feedback = 'Enter password | पासवर्ड दर्ज करें';
+                    passwordValid = false;
+            }
+            
+            strengthText.textContent = feedback;
+            checkPasswordMatch();
+            updateRegisterButton();
+        }
+        
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const matchElement = document.getElementById('passwordMatch');
+            
+            if (confirmPassword === '') {
+                matchElement.textContent = '';
+                passwordsMatch = false;
+                return;
+            }
+            
+            if (password === confirmPassword) {
+                matchElement.textContent = '✓ Passwords match | पासवर्ड मैच हो रहे हैं';
+                matchElement.style.color = '#27ae60';
+                passwordsMatch = true;
+            } else {
+                matchElement.textContent = '✗ Passwords do not match | पासवर्ड मैच नहीं हो रहे';
+                matchElement.style.color = '#e74c3c';
+                passwordsMatch = false;
+            }
+            
+            updateRegisterButton();
+        }
+        
+        function checkUsernameAvailability(username) {
+            const statusElement = document.getElementById('usernameStatus');
+            
+            if (username.length < 3) {
+                statusElement.textContent = 'Username must be at least 3 characters';
+                statusElement.style.color = '#e74c3c';
+                usernameAvailable = false;
+                updateRegisterButton();
+                return;
+            }
+            
+            // Simulate username availability check
+            // In a real application, this would be an AJAX call to the server
+            setTimeout(() => {
+                if (username.toLowerCase() === 'admin' || username.toLowerCase() === 'root') {
+                    statusElement.textContent = '✗ Username not available';
+                    statusElement.style.color = '#e74c3c';
+                    usernameAvailable = false;
+                } else {
+                    statusElement.textContent = '✓ Username available';
+                    statusElement.style.color = '#27ae60';
+                    usernameAvailable = true;
+                }
+                updateRegisterButton();
+            }, 500);
+        }
+        
+        function updateRegisterButton() {
+            const registerBtn = document.getElementById('registerBtn');
+            const termsChecked = document.getElementById('terms').checked;
+            
+            if (usernameAvailable && passwordValid && passwordsMatch && termsChecked) {
+                registerBtn.disabled = false;
+                registerBtn.style.opacity = '1';
+            } else {
+                registerBtn.disabled = true;
+                registerBtn.style.opacity = '0.6';
+            }
+        }
+        
+        function showTerms() {
+            alert('Terms of Service:\n\n1. Use the toll plaza system responsibly\n2. Maintain accurate vehicle information\n3. Pay tolls promptly\n4. Report any issues immediately\n\nसेवा की शर्तें:\n1. टोल प्लाजा सिस्टम का जिम्मेदारी से उपयोग करें\n2. वाहन की जानकारी सही रखें\n3. टोल का भुगतान तुरंत करें\n4. किसी भी समस्या की तुरंत रिपोर्ट करें');
+        }
+        
+        function showPrivacy() {
+            alert('Privacy Policy:\n\n1. Your personal data is encrypted and secure\n2. Vehicle information is used only for toll collection\n3. We do not share data with third parties\n4. You can request data deletion anytime\n\nगोपनीयता नीति:\n1. आपका व्यक्तिगत डेटा एन्क्रिप्टेड और सुरक्षित है\n2. वाहन की जानकारी केवल टोल संग्रह के लिए उपयोग की जाती है\n3. हम तीसरे पक्ष के साथ डेटा साझा नहीं करते\n4. आप कभी भी डेटा हटाने का अनुरोध कर सकते हैं');
+        }
+        
+        // Event listeners
+        document.getElementById('terms').addEventListener('change', updateRegisterButton);
+        
+        // Form validation on submit
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            if (!usernameAvailable || !passwordValid || !passwordsMatch) {
+                e.preventDefault();
+                alert('Please fix all form errors before submitting.\nसबमिट करने से पहले सभी फॉर्म त्रुटियों को ठीक करें।');
+            }
+        });
+        
+        // Floating animation for pattern
+        document.addEventListener('DOMContentLoaded', function() {
+            const pattern = document.querySelector('.indian-pattern');
+            let offset = 0;
+            
+            setInterval(() => {
+                offset += 0.3;
+                pattern.style.transform = `translateY(${Math.sin(offset * 0.1) * 8}px) rotate(${offset * 0.5}deg)`;
+            }, 50);
+        });
+    </script>
+</body>
+</html>

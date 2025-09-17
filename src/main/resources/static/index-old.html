@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Toll Plaza - Digital Toll Payment System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-road"></i>
+                <span>Smart Toll Plaza</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#about">About Us</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="#login-section" class="btn-login user-login" onclick="scrollToSection('login-section')">
+                    <i class="fas fa-sign-in-alt"></i> User Login
+                </a>
+                <a href="/signup" class="btn-signup">
+                    <i class="fas fa-user-plus"></i> Sign Up
+                </a>
+                <a href="#" class="btn-admin-login" onclick="openAdminModal()">
+                    <i class="fas fa-shield-alt"></i> Admin Login
+                </a>
+            </div>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fas fa-star"></i>
+                    <span>भारत का सबसे तेज़ टोल सिस्टम</span>
+                </div>
+                <h1>Smart Toll Plaza System</h1>
+                <h2>Digital India की शक्ति से</h2>
+                <p>Experience lightning-fast digital toll payments with advanced RFID technology, mobile apps, and seamless integration. Join millions of satisfied users across India!</p>
+                
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-number">10M+</span>
+                        <span class="stat-label">Transactions</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">500+</span>
+                        <span class="stat-label">Toll Plazas</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-number">24/7</span>
+                        <span class="stat-label">Support</span>
+                    </div>
+                </div>
+
+                <div class="hero-buttons">
+                    <a href="/signup" class="btn-primary">
+                        <i class="fas fa-rocket"></i>
+                        Get Started Free
+                    </a>
+                    <a href="#login-section" class="btn-secondary" onclick="scrollToSection('login-section')">
+                        <i class="fas fa-sign-in-alt"></i>
+                        User Login
+                    </a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="hero-card">
+                    <div class="toll-booth">
+                        <i class="fas fa-car"></i>
+                        <div class="payment-flow">
+                            <div class="payment-step active">
+                                <i class="fas fa-mobile-alt"></i>
+                                <span>Scan QR</span>
+                            </div>
+                            <div class="payment-step">
+                                <i class="fas fa-credit-card"></i>
+                                <span>Pay Digital</span>
+                            </div>
+                            <div class="payment-step">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Pass Through</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust & Security Banner -->
+    <section class="trust-banner">
+        <div class="container">
+            <div class="trust-items">
+                <div class="trust-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>256-bit SSL Encryption</span>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-university"></i>
+                    <span>RBI Certified</span>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-medal"></i>
+                    <span>ISO 27001 Certified</span>
+                </div>
+                <div class="trust-item">
+                    <i class="fas fa-handshake"></i>
+                    <span>Government Approved</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Powerful Features</h2>
+                <p>Everything you need for modern toll management</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Mobile App Integration</h3>
+                    <p>User-friendly mobile app for seamless toll payments with real-time tracking and digital receipts.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <h3>QR Code Payments</h3>
+                    <p>Quick scan-and-pay functionality using UPI, wallets, and all major payment methods.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-broadcast-tower"></i>
+                    </div>
+                    <h3>RFID Technology</h3>
+                    <p>Advanced RFID tags for contactless, automatic toll collection with 99.9% accuracy.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3>Real-time Analytics</h3>
+                    <p>Comprehensive dashboard with traffic analytics, revenue reports, and performance metrics.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                    <h3>Cloud-based System</h3>
+                    <p>Secure cloud infrastructure ensuring 99.9% uptime and automatic data backup.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>24/7 Customer Support</h3>
+                    <p>Dedicated support team available round the clock in multiple Indian languages.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payment Methods Section -->
+    <section class="payment-methods">
+        <div class="container">
+            <div class="section-header">
+                <h2>Multiple Payment Options</h2>
+                <p>सभी प्रमुख भुगतान विधियों को स्वीकार करते हैं</p>
+            </div>
+            <div class="payment-grid">
+                <div class="payment-category">
+                    <h3>UPI & Wallets</h3>
+                    <div class="payment-icons">
+                        <img src="https://via.placeholder.com/60x40/FF9933/FFFFFF?text=UPI" alt="UPI">
+                        <img src="https://via.placeholder.com/60x40/128807/FFFFFF?text=GPay" alt="Google Pay">
+                        <img src="https://via.placeholder.com/60x40/0066CC/FFFFFF?text=PayTM" alt="Paytm">
+                        <img src="https://via.placeholder.com/60x40/5F2EEA/FFFFFF?text=PhonePe" alt="PhonePe">
+                    </div>
+                </div>
+                <div class="payment-category">
+                    <h3>Credit & Debit Cards</h3>
+                    <div class="payment-icons">
+                        <img src="https://via.placeholder.com/60x40/1A237E/FFFFFF?text=VISA" alt="Visa">
+                        <img src="https://via.placeholder.com/60x40/FF5F00/FFFFFF?text=MC" alt="Mastercard">
+                        <img src="https://via.placeholder.com/60x40/006FCF/FFFFFF?text=Rupay" alt="RuPay">
+                        <img src="https://via.placeholder.com/60x40/2E7D32/FFFFFF?text=AMEX" alt="American Express">
+                    </div>
+                </div>
+                <div class="payment-category">
+                    <h3>Net Banking</h3>
+                    <div class="payment-icons">
+                        <img src="https://via.placeholder.com/60x40/FF6B00/FFFFFF?text=SBI" alt="SBI">
+                        <img src="https://via.placeholder.com/60x40/AD1457/FFFFFF?text=HDFC" alt="HDFC">
+                        <img src="https://via.placeholder.com/60x40/1976D2/FFFFFF?text=ICICI" alt="ICICI">
+                        <img src="https://via.placeholder.com/60x40/7B1FA2/FFFFFF?text=Axis" alt="Axis">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="pricing">
+        <div class="container">
+            <div class="section-header">
+                <h2>Simple Pricing Plans</h2>
+                <p>Choose the perfect plan for your toll plaza</p>
+            </div>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <div class="plan-header">
+                        <h3>Basic Plan</h3>
+                        <div class="price">
+                            <span class="currency">₹</span>
+                            <span class="amount">9,999</span>
+                            <span class="period">/month</span>
+                        </div>
+                    </div>
+                    <ul class="plan-features">
+                        <li><i class="fas fa-check"></i> Up to 1,000 transactions/day</li>
+                        <li><i class="fas fa-check"></i> Basic analytics</li>
+                        <li><i class="fas fa-check"></i> Email support</li>
+                        <li><i class="fas fa-check"></i> Mobile app access</li>
+                    </ul>
+                    <button class="btn-plan">Get Started</button>
+                </div>
+                <div class="pricing-card featured">
+                    <div class="plan-badge">Most Popular</div>
+                    <div class="plan-header">
+                        <h3>Professional Plan</h3>
+                        <div class="price">
+                            <span class="currency">₹</span>
+                            <span class="amount">19,999</span>
+                            <span class="period">/month</span>
+                        </div>
+                    </div>
+                    <ul class="plan-features">
+                        <li><i class="fas fa-check"></i> Up to 10,000 transactions/day</li>
+                        <li><i class="fas fa-check"></i> Advanced analytics</li>
+                        <li><i class="fas fa-check"></i> 24/7 phone support</li>
+                        <li><i class="fas fa-check"></i> RFID integration</li>
+                        <li><i class="fas fa-check"></i> Custom reports</li>
+                    </ul>
+                    <button class="btn-plan featured">Get Started</button>
+                </div>
+                <div class="pricing-card">
+                    <div class="plan-header">
+                        <h3>Enterprise Plan</h3>
+                        <div class="price">
+                            <span class="currency">₹</span>
+                            <span class="amount">39,999</span>
+                            <span class="period">/month</span>
+                        </div>
+                    </div>
+                    <ul class="plan-features">
+                        <li><i class="fas fa-check"></i> Unlimited transactions</li>
+                        <li><i class="fas fa-check"></i> AI-powered insights</li>
+                        <li><i class="fas fa-check"></i> Dedicated support manager</li>
+                        <li><i class="fas fa-check"></i> Multi-location management</li>
+                        <li><i class="fas fa-check"></i> API integration</li>
+                    </ul>
+                    <button class="btn-plan">Contact Sales</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>About Smart Toll Plaza</h2>
+                    <p>We are India's leading digital toll payment solution, transforming the way people travel on highways. Our mission is to make toll payments seamless, fast, and completely digital.</p>
+                    <div class="about-stats">
+                        <div class="stat">
+                            <h3>2018</h3>
+                            <p>Founded</p>
+                        </div>
+                        <div class="stat">
+                            <h3>10M+</h3>
+                            <p>Happy Users</p>
+                        </div>
+                        <div class="stat">
+                            <h3>28</h3>
+                            <p>States Covered</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image">
+                    <div class="image-card">
+                        <i class="fas fa-road"></i>
+                        <h3>Digital India Initiative</h3>
+                        <p>Proud supporter of Digital India</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <div class="section-header">
+                <h2>Get In Touch</h2>
+                <p>हमसे जुड़ें और अपने सवाल पूछें</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h4>Call Us</h4>
+                            <p>+91 1800-123-TOLL (8655)</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h4>Email Us</h4>
+                            <p>support@smarttollplaza.in</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h4>Visit Us</h4>
+                            <p>Plot No. 123, Sector 62, Noida, UP 201301</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <form>
+                        <input type="text" placeholder="Your Name" required>
+                        <input type="email" placeholder="Your Email" required>
+                        <input type="tel" placeholder="Phone Number" required>
+                        <textarea placeholder="Your Message" rows="5" required></textarea>
+                        <button type="submit" class="btn-primary">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-road"></i>
+                        <span>Smart Toll Plaza</span>
+                    </div>
+                    <p>Making highway travel seamless across India with cutting-edge digital toll payment solutions.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#pricing">Pricing</a></li>
+                        <li><a href="#about">About</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Contact Support</a></li>
+                        <li><a href="#">Live Chat</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                        <li><a href="#">Compliance</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-flag">
+                    <span class="flag-stripe saffron"></span>
+                    <span class="flag-stripe white"></span>
+                    <span class="flag-stripe green"></span>
+                </div>
+                <p>&copy; 2024 Smart Toll Plaza. Made with ❤️ in India. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Section -->
+    <section id="login-section" class="auth-section">
+        <div class="container">
+            <div class="auth-content">
+                <div class="auth-form-container">
+                    <div class="auth-header">
+                        <div class="auth-icon">
+                            <i class="fas fa-sign-in-alt"></i>
+                        </div>
+                        <h2>User Login</h2>
+                        <p>Sign in to access your personal toll plaza dashboard</p>
+                    </div>
+                    
+                    <div id="loginErrorMessage" class="error-message" style="display: none;"></div>
+                    
+                    <form id="loginForm" action="/login" method="post" class="auth-form">
+                        <div class="form-group">
+                            <label for="username">
+                                <i class="fas fa-user"></i>
+                                Username
+                            </label>
+                            <input type="text" id="username" name="username" required placeholder="Enter your username">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">
+                                <i class="fas fa-lock"></i>
+                                Password
+                            </label>
+                            <input type="password" id="password" name="password" required placeholder="Enter your password">
+                        </div>
+                        
+                        <div class="form-group checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="remember-me">
+                                <span class="checkmark"></span>
+                                Remember me for 30 days
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn-auth">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Sign In
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p>Don't have an account? <a href="/signup">Sign up here</a></p>
+                    </div>
+                </div>
+                
+                <div class="auth-benefits">
+                    <h3>Why Sign In?</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Track your toll transactions</li>
+                        <li><i class="fas fa-check"></i> Manage your vehicles</li>
+                        <li><i class="fas fa-check"></i> Digital payment history</li>
+                        <li><i class="fas fa-check"></i> Quick toll payments</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+
+    <style>
+    /* Auth Sections Styles */
+    .auth-section {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 80px 0;
+        margin: 0;
+    }
+    
+    .auth-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .auth-form-container {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 40px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .auth-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 2rem;
+    }
+    
+    .auth-header h2 {
+        margin: 0 0 10px;
+        font-size: 2.2rem;
+        font-weight: 700;
+    }
+    
+    .auth-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+    
+    .auth-form {
+        margin-bottom: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        font-size: 1rem;
+    }
+    
+    .form-group label i {
+        margin-right: 8px;
+        color: #667eea;
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        font-size: 16px;
+        box-sizing: border-box;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: #667eea;
+        background: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    
+    .form-group input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+    }
+    
+    .checkbox-group {
+        margin: 20px 0;
+    }
+    
+    .checkbox-label {
+        display: flex !important;
+        align-items: center;
+        cursor: pointer;
+        font-size: 14px;
+        position: relative;
+    }
+    
+    .checkbox-label input[type="checkbox"] {
+        width: auto;
+        margin-right: 12px;
+        margin-bottom: 0;
+    }
+    
+    .btn-auth {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+    }
+    
+    .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-auth i {
+        margin-right: 8px;
+    }
+    
+    .auth-footer {
+        text-align: center;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .auth-footer a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+    
+    .auth-benefits {
+        padding-left: 20px;
+    }
+    
+    .auth-benefits h3 {
+        font-size: 1.8rem;
+        margin-bottom: 25px;
+        color: white;
+    }
+    
+    .auth-benefits ul {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .auth-benefits li {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        font-size: 1.1rem;
+    }
+    
+    .auth-benefits li i {
+        color: #667eea;
+        margin-right: 12px;
+        font-size: 1.2rem;
+    }
+    
+    .error-message {
+        background-color: #ff4757;
+        color: white;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+        border-left: 4px solid #ff3742;
+    }
+    
+    .success-message {
+        background-color: #2ed573;
+        color: white;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+        border-left: 4px solid #27ae60;
+    }
+    
+    /* Signup Button Styles */
+    .btn-signup {
+        background: linear-gradient(135deg, #2ed573 0%, #27ae60 100%);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-signup:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(46, 213, 115, 0.4);
+        background: linear-gradient(135deg, #27ae60 0%, #2ed573 100%);
+    }
+    
+    /* Admin Login Button Styles */
+    .btn-admin-login {
+        background: linear-gradient(135deg, #FF9933 0%, #000080 100%);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-admin-login::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+    
+    .btn-admin-login:hover::before {
+        left: 100%;
+    }
+    
+    .btn-admin-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 153, 51, 0.4);
+        background: linear-gradient(135deg, #000080 0%, #FF9933 100%);
+    }
+    
+    .nav-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .auth-content {
+            grid-template-columns: 1fr;
+            gap: 40px;
+            padding: 0 20px;
+        }
+        
+        .auth-form-container {
+            padding: 30px 20px;
+        }
+        
+        .auth-benefits {
+            padding-left: 0;
+            text-align: center;
+        }
+        
+        .nav-buttons {
+            flex-direction: column;
+            width: 100%;
+            gap: 8px;
+        }
+        
+        .nav-buttons a {
+            width: 100%;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .admin-modal-content {
+            margin: 10% auto;
+            width: 95%;
+        }
+    }
+    </style>
+
+    <script>
+    // Smooth scrolling to sections
+    function scrollToSection(sectionId) {
+        const section = document.getElementById(sectionId);
+        if (section) {
+            section.scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+    }
+    
+    // Show error messages in login section
+    function showLoginError(message) {
+        const errorDiv = document.getElementById('loginErrorMessage');
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+    }
+    
+    
+    // Clear messages
+    function clearLoginMessages() {
+        document.getElementById('loginErrorMessage').style.display = 'none';
+    }
+    
+    
+    
+    // Check for URL parameters to show login section or error messages
+    window.addEventListener('load', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        if (urlParams.get('login') === 'true') {
+            scrollToSection('login-section');
+        }
+        
+        if (urlParams.get('error') === 'true') {
+            scrollToSection('login-section');
+            showLoginError('Invalid username or password. Please try again.');
+        }
+    });
+    
+    // Enhanced login form to handle both user and admin credentials
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const rememberMe = document.querySelector('input[name="remember-me"]').checked;
+        
+        // Clear any previous error messages
+        clearLoginMessages();
+        
+        // Show loading state
+        const submitButton = this.querySelector('button[type="submit"]');
+        const originalText = submitButton.innerHTML;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+        submitButton.disabled = true;
+        
+        try {
+            // First try admin authentication if email format is detected
+            if (username.includes('@')) {
+                console.log('Email detected, trying admin authentication first');
+                
+                const adminResponse = await fetch('/admin/api/authenticate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: username,
+                        password: password
+                    })
+                });
+                
+                if (adminResponse.ok) {
+                    const contentType = adminResponse.headers.get('content-type');
+                    if (contentType && contentType.includes('application/json')) {
+                        const adminData = await adminResponse.json();
+                        
+                        if (adminData.success) {
+                            // Store admin info
+                            localStorage.setItem('admin_user', JSON.stringify(adminData.admin));
+                            localStorage.setItem('admin_authenticated', 'true');
+                            
+                            // Show success message and redirect
+                            document.querySelector('.auth-form-container').innerHTML = `
+                                <div class="success-message" style="display: block;">
+                                    <i class="fas fa-check-circle"></i> Admin login successful! Redirecting to dashboard...
+                                </div>
+                            `;
+                            
+                            setTimeout(() => {
+                                window.location.href = '/admin/dashboard';
+                            }, 2000);
+                            return;
+                        }
+                    }
+                }
+            }
+            
+            // Fall back to regular Spring Security login
+            const formData = new FormData();
+            formData.append('username', username);
+            formData.append('password', password);
+            if (rememberMe) {
+                formData.append('remember-me', 'on');
+            }
+            
+            // Submit to Spring Security login endpoint
+            const loginResponse = await fetch('/login', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (loginResponse.ok) {
+                // Check if redirected to error page
+                const responseText = await loginResponse.text();
+                if (responseText.includes('error') || responseText.includes('login')) {
+                    showLoginError('Invalid username or password. Please try again.');
+                } else {
+                    // Success - redirect to user dashboard or home
+                    window.location.href = '/dashboard';
+                }
+            } else {
+                showLoginError('Login failed. Please check your credentials and try again.');
+            }
+            
+        } catch (error) {
+            console.error('Login error:', error);
+            showLoginError('Connection error. Please try again later.');
+        } finally {
+            // Restore button state
+            submitButton.innerHTML = originalText;
+            submitButton.disabled = false;
+        }
+    });
+    </script>
+
+    <!-- Admin Quick Access Modal -->
+    <div id="adminModal" class="admin-modal">
+        <div class="admin-modal-content">
+            <span class="admin-close">&times;</span>
+            <div class="admin-modal-header">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Administrator Access</h3>
+                <p>Choose your login method</p>
+            </div>
+            <div class="admin-options">
+                <a href="admin-login.html" class="admin-option">
+                    <div class="admin-option-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="admin-option-content">
+                        <h4>Admin Portal</h4>
+                        <p>Secure admin login with 2FA</p>
+                    </div>
+                    <i class="fas fa-arrow-right admin-option-arrow"></i>
+                </a>
+                <a href="#login-section" class="admin-option" onclick="closeAdminModal(); scrollToSection('login-section'); fillAdminEmailHint();">
+                    <div class="admin-option-icon">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <div class="admin-option-content">
+                        <h4>Quick Admin Login</h4>
+                        <p>Use main form with your admin email</p>
+                    </div>
+                    <i class="fas fa-arrow-right admin-option-arrow"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    /* Admin Modal Styles */
+    .admin-modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .admin-modal-content {
+        background-color: white;
+        margin: 5% auto;
+        padding: 0;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+        animation: slideInDown 0.4s ease;
+        overflow: hidden;
+    }
+    
+    .admin-modal-header {
+        background: linear-gradient(135deg, #FF9933 0%, #000080 100%);
+        color: white;
+        padding: 2rem;
+        text-align: center;
+    }
+    
+    .admin-modal-header i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        animation: pulse 2s infinite;
+    }
+    
+    .admin-modal-header h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    
+    .admin-modal-header p {
+        opacity: 0.9;
+        font-size: 1rem;
+    }
+    
+    .admin-options {
+        padding: 2rem;
+    }
+    
+    .admin-option {
+        display: flex;
+        align-items: center;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        background: #f8f9fa;
+        border-radius: 12px;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    
+    .admin-option:hover {
+        background: linear-gradient(135deg, rgba(255, 153, 51, 0.1), rgba(0, 0, 128, 0.1));
+        border-color: #FF9933;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(255, 153, 51, 0.2);
+    }
+    
+    .admin-option-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #FF9933, #000080);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        margin-right: 1rem;
+    }
+    
+    .admin-option-content {
+        flex: 1;
+    }
+    
+    .admin-option-content h4 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+        color: #000080;
+    }
+    
+    .admin-option-content p {
+        font-size: 0.9rem;
+        color: #666;
+        margin: 0;
+    }
+    
+    .admin-option-arrow {
+        color: #FF9933;
+        font-size: 1.2rem;
+        transition: transform 0.3s ease;
+    }
+    
+    .admin-option:hover .admin-option-arrow {
+        transform: translateX(5px);
+    }
+    
+    .admin-close {
+        position: absolute;
+        right: 20px;
+        top: 20px;
+        color: white;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 1;
+        transition: transform 0.3s ease;
+    }
+    
+    .admin-close:hover {
+        transform: scale(1.1);
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes slideInDown {
+        from {
+            transform: translateY(-100px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    </style>
+
+    <script>
+    // Admin modal functionality
+    function openAdminModal() {
+        document.getElementById('adminModal').style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeAdminModal() {
+        document.getElementById('adminModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    // Close modal when clicking outside
+    document.getElementById('adminModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeAdminModal();
+        }
+    });
+    
+    // Close modal with X button
+    document.querySelector('.admin-close').addEventListener('click', closeAdminModal);
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && document.getElementById('adminModal').style.display === 'block') {
+            closeAdminModal();
+        }
+    });
+    
+    // Function to hint admin email in the main form
+    function fillAdminEmailHint() {
+        setTimeout(() => {
+            const usernameField = document.getElementById('username');
+            if (usernameField) {
+                usernameField.placeholder = 'Enter your admin email (e.g., admin@example.com)';
+                usernameField.style.borderColor = '#FF9933';
+                usernameField.focus();
+                
+                // Show a temporary hint
+                const formContainer = document.querySelector('.auth-form-container');
+                if (formContainer && !document.getElementById('adminHint')) {
+                    const hint = document.createElement('div');
+                    hint.id = 'adminHint';
+                    hint.style.cssText = 'background: linear-gradient(135deg, #FF9933, #000080); color: white; padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center; font-size: 14px; animation: slideIn 0.3s ease;';
+                    hint.innerHTML = '<i class="fas fa-info-circle"></i> Admin Login: Use your email address (system detects admin accounts automatically)';
+                    
+                    const authHeader = document.querySelector('.auth-header');
+                    authHeader.after(hint);
+                    
+                    // Remove hint after 5 seconds
+                    setTimeout(() => {
+                        if (hint) hint.remove();
+                        if (usernameField) {
+                            usernameField.placeholder = 'Enter your username';
+                            usernameField.style.borderColor = '';
+                        }
+                    }, 5000);
+                }
+            }
+        }, 100);
+    }
+    </script>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

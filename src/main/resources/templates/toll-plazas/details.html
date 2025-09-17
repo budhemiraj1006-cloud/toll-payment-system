@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Toll Plaza Details - ' + ${tollPlaza.name}">Toll Plaza Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .detail-card {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border: none;
+        }
+        .rate-table {
+            background: white;
+            border-radius: 10px;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <div class="header-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-0">
+                        <i class="fas fa-road"></i>
+                        <span th:text="${tollPlaza.name}">Plaza Name</span>
+                    </h1>
+                    <p class="mb-0 mt-2">
+                        <i class="fas fa-location-dot"></i>
+                        <span th:text="${tollPlaza.location}">Location</span>
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a th:href="@{/toll-plazas}" class="btn btn-light">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Toll Plaza Information -->
+            <div class="col-lg-6 mb-4">
+                <div class="card detail-card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle"></i> Plaza Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Plaza ID:</strong></td>
+                                <td th:text="${tollPlaza.id}">1</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Name:</strong></td>
+                                <td th:text="${tollPlaza.name}">Plaza Name</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Location:</strong></td>
+                                <td th:text="${tollPlaza.location}">Location</td>
+                            </tr>
+                            <tr th:if="${tollPlaza.description}">
+                                <td><strong>Description:</strong></td>
+                                <td th:text="${tollPlaza.description}">Description</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toll Rates -->
+            <div class="col-lg-6 mb-4">
+                <div class="card detail-card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-money-bill"></i> Toll Rates
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${tollPlaza.tollRates != null and !tollPlaza.tollRates.empty}">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Vehicle Type</th>
+                                            <th class="text-end">Rate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="rate : ${tollPlaza.tollRates}">
+                                            <td>
+                                                <i class="fas fa-car text-primary me-2"></i>
+                                                <span th:text="${rate.vehicleType}">Vehicle Type</span>
+                                            </td>
+                                            <td class="text-end">
+                                                <span class="badge bg-success">
+                                                    ₹<span th:text="${rate.rate}">0.00</span>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div th:if="${tollPlaza.tollRates == null or tollPlaza.tollRates.empty}" 
+                             class="text-center py-4">
+                            <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                            <p class="text-muted">No toll rates available for this plaza</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

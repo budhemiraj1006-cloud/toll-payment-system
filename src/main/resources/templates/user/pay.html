@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pay Toll</title>
+  <link rel="stylesheet" href="/toll-plaza-api/css/app.css">
+  <script>
+    // Update vehicle type when vehicle is selected
+    function updateVehicleType() {
+      const vehicleSelect = document.getElementById('vehicleSelect');
+      const vehicleTypeSelect = document.getElementById('vehicleType');
+      
+      if (vehicleSelect.value) {
+        // Find the selected vehicle's type from the option text
+        const selectedOption = vehicleSelect.options[vehicleSelect.selectedIndex];
+        const vehicleText = selectedOption.text;
+        const vehicleTypeMatch = vehicleText.match(/\(([^)]+)\)$/);
+        
+        if (vehicleTypeMatch) {
+          const vehicleType = vehicleTypeMatch[1];
+          vehicleTypeSelect.value = vehicleType;
+          calcFee(); // Recalculate fee
+        }
+      }
+    }
+
+    async function calcFee(){
+      const tollPlazaId = document.getElementById('plazaSelect').value;
+      const vehicleType = document.getElementById('vehicleType').value;
+      
+      if (!tollPlazaId || !vehicleType) {
+        document.getElementById('amount').value = '';
+        return;
+      }
+      
+      try {
+        // Call backend to get actual toll rate
+        const res = await fetch(`/toll-plaza-api/api/toll-rates/plaza/${tollPlazaId}/vehicle-type/${vehicleType}`);
+        if (res.ok) {
+          const rateData = await res.json();
+          document.getElementById('amount').value = rateData.rate || 0;
+        } else {
+          // Fallback to default rates if API fails
+          const defaultRates = {
+            'CAR': 75, 'TRUCK': 240, 'BUS': 120, 'MOTORCYCLE': 25, 'AUTO_RICKSHAW': 35
+          };
+          document.getElementById('amount').value = defaultRates[vehicleType] || 0;
+        }
+      } catch (e) {
+        // Fallback rates
+        const defaultRates = {
+          'CAR': 75, 'TRUCK': 240, 'BUS': 120, 'MOTORCYCLE': 25, 'AUTO_RICKSHAW': 35
+        };
+        document.getElementById('amount').value = defaultRates[vehicleType] || 0;
+      }
+    }
+    async function pay(){
+      const tollPlazaId = document.getElementById('plazaSelect').value;
+      const vehicleId = document.getElementById('vehicleSelect').value;
+      const amount = document.getElementById('amount').value;
+      
+      if (!tollPlazaId || !vehicleId || !amount) {
+        alert('Please select toll plaza, vehicle, and ensure amount is calculated');
+        return;
+      }
+      
+      const body = {
+        amount: Number(amount) * 100, 
+        currency: 'inr', 
+        description: 'Toll payment', 
+        tollPlazaId: Number(tollPlazaId),
+        vehicleId: Number(vehicleId)
+      };
+      
+      const res = await fetch('/toll-plaza-api/api/payments/stripe/create-intent', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      alert(data.clientSecret ? 'Intent created. Integrate Stripe Elements on frontend to confirm.' : 'Payment init failed');
+    }
+
+    async function payFromWallet(){
+      const plazaId = document.getElementById('plazaSelect').value;
+      const vehicleId = document.getElementById('vehicleSelect').value;
+      
+      if(!plazaId || !vehicleId){
+        alert('Please select both toll plaza and vehicle');
+        return;
+      }
+      
+      const res = await fetch('/toll-plaza-api/api/wallet/pay', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ 
+          plazaId: Number(plazaId), 
+          vehicleId: Number(vehicleId) 
+        })
+      });
+      const data = await res.json().catch(()=>({}));
+      if(res.ok){
+        alert(`Paid ₹${data.amount} from wallet. New balance: ₹${data.walletBalance}`);
+      }else{
+        alert(data.message || 'Wallet payment failed');
+      }
+    }
+
+    // QR demo flow
+    let currentTxId = null;
+    async function showQr(){
+      const plazaId = document.getElementById('plazaSelect').value;
+      const vehicleId = document.getElementById('vehicleSelect').value;
+      
+      if(!plazaId || !vehicleId){ 
+        alert('Please select both toll plaza and vehicle'); 
+        return; 
+      }
+      
+      const res = await fetch('/toll-plaza-api/api/payments/qr/init', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          plazaId: Number(plazaId),
+          vehicleId: Number(vehicleId)
+        })
+      });
+      
+      if(!res.ok){ 
+        alert('Failed to initialize payment'); 
+        return; 
+      }
+      
+      const data = await res.json();
+      currentTxId = data.transactionId;
+      const qrEl = document.getElementById('qr');
+      const url = location.origin + data.qrUrl;
+      const src = `https://chart.googleapis.com/chart?cht=qr&chs=220x220&chl=${encodeURIComponent(url)}`;
+      qrEl.innerHTML = `<img alt="Scan to pay" src="${src}" style="width:220px;height:220px;border-radius:8px"/><div class="muted" style="margin-top:8px">Scan to confirm with wallet</div>`;
+      document.getElementById('poll').style.display = 'flex';
+    }
+
+    async function pollStatus(){
+      if(!currentTxId){ alert('No transaction'); return; }
+      const res = await fetch(`/toll-plaza-api/api/payments/qr/status?tx=${currentTxId}`);
+      if(!res.ok){ alert('Status check failed'); return; }
+      const data = await res.json();
+      if(String(data.status) === 'COMPLETED'){
+        location.href = `/toll-plaza-api/api/transactions/${currentTxId}/receipt`;
+      }else{
+        alert('Not completed yet');
+      }
+    }
+
+    // Populate dropdowns
+    document.addEventListener('DOMContentLoaded', async () => {
+      try{
+        // Get vehicle from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const selectedVehicle = urlParams.get('vehicle');
+        
+        // Vehicles of current user
+        const vRes = await fetch('/toll-plaza-api/api/vehicles/me');
+        if(vRes.ok){
+          const vehicles = await vRes.json();
+          const vSel = document.getElementById('vehicleSelect');
+          if(vSel && Array.isArray(vehicles)){
+            vSel.innerHTML = '<option value="">Select your vehicle...</option>' + 
+              vehicles.map(v => `<option value="${v.id}" ${selectedVehicle && v.licensePlate === selectedVehicle ? 'selected' : ''}>${v.licensePlate} (${v.vehicleType})</option>`).join('');
+            
+            // Auto-select vehicle type if vehicle is pre-selected
+            if(selectedVehicle){
+              const selectedVehicleData = vehicles.find(v => v.licensePlate === selectedVehicle);
+              if(selectedVehicleData){
+                document.getElementById('vehicleType').value = selectedVehicleData.vehicleType;
+                calcFee(); // Calculate fee automatically
+              }
+            }
+          }
+        }
+        // Active plazas
+        const pRes = await fetch('/toll-plaza-api/api/v1/toll-plazas');
+        if(pRes.ok){
+          const plazas = await pRes.json();
+          const pSel = document.getElementById('plazaSelect');
+          if(pSel && Array.isArray(plazas)){
+            pSel.innerHTML = '<option value="">Select a toll plaza...</option>' + 
+              plazas.map(p => `<option value="${p.id}">${p.name} - ${p.location} (${p.highway || 'Highway'})</option>`).join('');
+          }
+        }
+      }catch(e){ /* ignore */ }
+    });
+  </script>
+</head>
+<body>
+  <div class="container-center" style="align-items:flex-start">
+    <div class="card" style="max-width:760px">
+      <div class="brand" style="justify-content:flex-start;margin-bottom:10px"><div class="logo">PAY</div><h1>Pay Toll</h1></div>
+      <div class="muted" style="margin-bottom:16px">Choose a toll plaza and your vehicle, review the fee, then pay by wallet or card.</div>
+      <div style="margin-bottom:16px">
+        <a href="/toll-plaza-api/user/vehicles" class="btn btn-secondary" style="padding:8px 16px;font-size:14px;text-decoration:none;display:inline-block">
+          🚗 Manage Vehicles
+        </a>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div>
+          <label>Toll Plaza <span style="color:red">*</span></label>
+          <select id="plazaSelect" class="input" onchange="calcFee()" required>
+            <option value="">Select a toll plaza...</option>
+          </select>
+          <div class="muted" style="margin:6px 0">Choose your current toll plaza location</div>
+        </div>
+        <div>
+          <label>Vehicle <span style="color:red">*</span></label>
+          <select id="vehicleSelect" class="input" onchange="updateVehicleType()" required>
+            <option value="">Select your vehicle...</option>
+          </select>
+          <div class="muted" style="margin:6px 0">Choose the vehicle you're driving</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px">
+        <div>
+          <label>Vehicle Type</label>
+          <select id="vehicleType" class="input" onchange="calcFee()"><option>CAR</option><option>TRUCK</option><option>BUS</option><option>MOTORCYCLE</option><option>AUTO_RICKSHAW</option></select>
+        </div>
+        <div>
+          <label>Amount (₹)</label>
+          <input id="amount" class="input" readonly>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <button class="btn" style="flex:1" onclick="payFromWallet()">Pay from wallet</button>
+        <button class="btn" style="flex:1;filter:hue-rotate(320deg)" onclick="pay()">Pay by card (Stripe)</button>
+        <button class="btn" style="flex:1;filter:hue-rotate(200deg)" onclick="showQr()">Show QR</button>
+      </div>
+
+      <div id="poll" style="display:none;margin-top:16px;gap:10px;align-items:center">
+        <div id="qr"></div>
+        <div>
+          <div class="muted">After scanning with your wallet, click below to check status.</div>
+          <button class="btn" onclick="pollStatus()">Check Payment Status</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+
+

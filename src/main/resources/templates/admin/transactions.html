@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - User Transactions | Toll Plaza System</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3B82F6;
+      --primary-dark: #1D4ED8;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --info: #06B6D4;
+      --dark: #1F2937;
+      --light: #F8FAFC;
+      --white: #FFFFFF;
+      --border: #E5E7EB;
+      --text: #374151;
+      --text-light: #6B7280;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: var(--text);
+    }
+    /* Header */
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 1.5rem 2rem;
+      margin: 1rem 1rem 2rem 1rem;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .back-btn {
+      background: var(--primary);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+    }
+    
+    .back-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    /* Main content */
+    .content {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      margin: 0 1rem 1rem 1rem;
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+    
+    .content-header {
+      padding: 2rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+    
+    .content-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    
+    .content-title h2 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    .content-title .badge {
+      background: var(--primary);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    
+    /* Filters */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      align-items: end;
+    }
+    
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .filter-group label {
+      font-weight: 500;
+      color: var(--text);
+      font-size: 0.875rem;
+    }
+    
+    .input {
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.875rem;
+      transition: all 0.3s ease;
+      background: white;
+    }
+    
+    .input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+      font-size: 0.875rem;
+    }
+    
+    .btn-secondary {
+      background: var(--light);
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--border);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    
+    .btn-warning {
+      background: var(--warning);
+      color: white;
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    /* Table */
+    .table-container {
+      padding: 2rem;
+    }
+    
+    .table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    
+    .table thead {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+    }
+    
+    .table th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+    
+    .table tbody tr {
+      background: white;
+      transition: all 0.3s ease;
+    }
+    
+    .table tbody tr:hover {
+      background: #f8fafc;
+      transform: scale(1.01);
+      box-shadow: var(--shadow);
+    }
+    
+    .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* Status pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .pill.ok {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+    
+    .pill.fail {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+    
+    .pill.warn {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+    }
+    
+    .pill.muted {
+      background: rgba(107, 114, 128, 0.1);
+      color: var(--text-light);
+    }
+    
+    /* User avatar */
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    
+    .user-details {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .user-name {
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    .user-email {
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+    
+    /* Vehicle badge */
+    .vehicle-badge {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0.375rem 0.75rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    
+    /* Amount display */
+    .amount {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--success);
+    }
+    
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .btn-sm {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.75rem;
+      min-width: auto;
+    }
+    
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-light);
+    }
+    
+    .empty-state i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      color: var(--border);
+    }
+    
+    .empty-state h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+    
+    /* Loading state */
+    .loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+      
+      .filters {
+        grid-template-columns: 1fr;
+      }
+      
+      .table-container {
+        padding: 1rem;
+        overflow-x: auto;
+      }
+      
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .btn-sm {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+    
+    /* Stats cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    
+    .stat-card h3 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-card p {
+      color: var(--text-light);
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+  </style>
+  <script>
+    function pill(status){
+      const map = { COMPLETED:'ok', FAILED:'fail', REFUNDED:'warn', PENDING:'muted', CANCELLED:'muted' };
+      const cls = map[status] || 'muted';
+      const icon = { COMPLETED:'check-circle', FAILED:'times-circle', REFUNDED:'undo', PENDING:'clock', CANCELLED:'ban' };
+      return `<span class="pill ${cls}"><i class="fas fa-${icon[status] || 'circle'}"></i> ${status}</span>`;
+    }
+    function fmtDate(d){ try { return new Date(d).toLocaleString(); } catch(e){ return d||'-'; } }
+    async function fetchTx(){
+      const res = await fetch('/api/transactions?originalOnly=true');
+      const data = res.ok ? await res.json() : [];
+      const status = document.getElementById('fStatus').value;
+      const q = (document.getElementById('q')?.value || '').toLowerCase();
+      const from = document.getElementById('from').value;
+      const to = document.getElementById('to').value;
+      return (data||[]).filter(t=>{
+        const okStatus = !status || t.paymentStatus===status;
+        const hay = [t.id, t.transactionType, t.amount, t.paymentStatus,
+                     t.user && t.user.username,
+                     t.vehicle && t.vehicle.licensePlate,
+                     t.tollPlaza && t.tollPlaza.name]
+                     .map(x=> (x||'').toString().toLowerCase()).join(' ');
+        const okQ = !q || hay.includes(q);
+        const time = t.transactionTime ? new Date(t.transactionTime) : null;
+        const okFrom = !from || (time && time >= new Date(from));
+        const okTo = !to || (time && time <= new Date(to+'T23:59:59'));
+        return okStatus && okQ && okFrom && okTo;
+      });
+    }
+    function render(rows){
+      const tbody = document.getElementById('rows');
+      const table = document.getElementById('transactionsTable');
+      const emptyState = document.getElementById('emptyState');
+      const loadingSpinner = document.getElementById('loadingSpinner');
+      
+      // Hide loading spinner
+      loadingSpinner.style.display = 'none';
+      
+      if (!rows || rows.length === 0) {
+        table.style.display = 'none';
+        emptyState.style.display = 'block';
+        updateStats([]);
+        return;
+      }
+      
+      table.style.display = 'table';
+      emptyState.style.display = 'none';
+      tbody.innerHTML = '';
+      
+      rows.forEach(t => {
+        const tr = document.createElement('tr');
+        
+        // User info with avatar
+        const userName = t.user ? t.user.username : 'Unknown';
+        const userEmail = t.user ? t.user.email : '';
+        const userInitials = userName.substring(0, 2).toUpperCase();
+        const userInfo = `
+          <div class="user-info">
+            <div class="avatar">${userInitials}</div>
+            <div class="user-details">
+              <div class="user-name">${userName}</div>
+              ${userEmail ? `<div class="user-email">${userEmail}</div>` : ''}
+            </div>
+          </div>
+        `;
+        
+        // Vehicle info with badge
+        const vehiclePlate = t.vehicle ? t.vehicle.licensePlate : 'N/A';
+        const vehicleInfo = t.vehicle ? 
+          `<div class="vehicle-badge"><i class="fas fa-car"></i> ${vehiclePlate}</div>` : 
+          '<span class="text-muted">N/A</span>';
+        
+        // Plaza info
+        const plazaName = t.tollPlaza ? t.tollPlaza.name : 'N/A';
+        const plazaLocation = t.tollPlaza ? t.tollPlaza.location : '';
+        const plazaInfo = t.tollPlaza ? 
+          `<div><strong>${plazaName}</strong>${plazaLocation ? `<br><small class="text-muted">${plazaLocation}</small>` : ''}</div>` : 
+          '<span class="text-muted">N/A</span>';
+        
+        // Transaction type with icon
+        const typeIcons = {
+          'TOLL_PAYMENT': 'road',
+          'ENTRY': 'sign-in-alt', 
+          'EXIT': 'sign-out-alt'
+        };
+        const typeIcon = typeIcons[t.transactionType] || 'circle';
+        const typeDisplay = `<i class="fas fa-${typeIcon}"></i> ${t.transactionType.replace('_', ' ')}`;
+        
+        // Amount formatting
+        const amount = t.amount ? parseFloat(t.amount).toFixed(2) : '0.00';
+        const amountDisplay = `<div class="amount">₹${amount}</div>`;
+        
+        // Status with failure reason
+        const statusPill = pill(t.paymentStatus);
+        const failureReason = t.failureReason ? 
+          `<div style="font-size:0.75rem;color:var(--danger);margin-top:0.25rem;"><i class="fas fa-exclamation-triangle"></i> ${t.failureReason}</div>` : '';
+        
+        // Date formatting
+        const formattedDate = fmtDate(t.transactionTime);
+        
+        // Actions based on status
+        const actions = createActionButtons(t);
+        
+        tr.innerHTML = `
+          <td><strong>#${t.id}</strong></td>
+          <td>${userInfo}</td>
+          <td>${vehicleInfo}</td>
+          <td>${plazaInfo}</td>
+          <td>${typeDisplay}</td>
+          <td>${amountDisplay}</td>
+          <td>${statusPill}${failureReason}</td>
+          <td><small>${formattedDate}</small></td>
+          <td><div class="actions">${actions}</div></td>
+        `;
+        
+        tbody.appendChild(tr);
+      });
+      
+      // Update stats
+      updateStats(rows);
+    }
+    
+    function createActionButtons(transaction) {
+      const t = transaction;
+      let buttons = [];
+      
+      // Complete/Fail buttons for pending transactions
+      if (t.paymentStatus === 'PENDING') {
+        buttons.push(`<button class="btn btn-success btn-sm" onclick="setStatus(${t.id},'COMPLETED')"><i class="fas fa-check"></i> Complete</button>`);
+        buttons.push(`<button class="btn btn-danger btn-sm" onclick="setStatus(${t.id},'FAILED')"><i class="fas fa-times"></i> Fail</button>`);
+      }
+      
+      // Refund button for completed transactions
+      if (t.paymentStatus === 'COMPLETED' && t.paymentGatewayTransactionId) {
+        buttons.push(`<button class="btn btn-warning btn-sm" onclick="refundTx(${t.id})"><i class="fas fa-undo"></i> Refund</button>`);
+      }
+      
+      // Receipt button (view online)
+      buttons.push(`<a class="btn btn-secondary btn-sm" target="_blank" href="/api/transactions/${t.id}/receipt"><i class="fas fa-receipt"></i> View Receipt</a>`);
+      
+      // Download receipt as PDF (placeholder - would need PDF generation)
+      buttons.push(`<button class="btn btn-info btn-sm" onclick="downloadReceipt(${t.id})"><i class="fas fa-download"></i> Download</button>`);
+      
+      return buttons.join('');
+    }
+    
+    function updateStats(transactions) {
+      const total = transactions.length;
+      const completed = transactions.filter(t => t.paymentStatus === 'COMPLETED').length;
+      const pending = transactions.filter(t => t.paymentStatus === 'PENDING').length;
+      const revenue = transactions
+        .filter(t => t.paymentStatus === 'COMPLETED')
+        .reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+      
+      // Animate counters
+      animateCounter('totalTransactions', total);
+      animateCounter('completedTransactions', completed);
+      animateCounter('pendingTransactions', pending);
+      animateCounter('totalRevenue', revenue, '₹');
+      
+      // Update total count badge
+      document.getElementById('totalCount').textContent = total;
+    }
+    
+    function animateCounter(elementId, targetValue, prefix = '') {
+      const element = document.getElementById(elementId);
+      const startValue = parseInt(element.textContent.replace(/[^0-9]/g, '')) || 0;
+      const duration = 1000;
+      const startTime = performance.now();
+      
+      function updateCounter(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const currentValue = Math.floor(startValue + (targetValue - startValue) * progress);
+        
+        element.textContent = prefix + (prefix === '₹' ? currentValue.toLocaleString() : currentValue);
+        
+        if (progress < 1) {
+          requestAnimationFrame(updateCounter);
+        }
+      }
+      
+      requestAnimationFrame(updateCounter);
+    }
+    async function load() { 
+      // Show loading spinner
+      document.getElementById('loadingSpinner').style.display = 'block';
+      document.getElementById('transactionsTable').style.display = 'none';
+      document.getElementById('emptyState').style.display = 'none';
+      
+      try {
+        const list = await fetchTx(); 
+        render(list || []);
+      } catch (error) {
+        console.error('Error loading transactions:', error);
+        document.getElementById('loadingSpinner').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'block';
+        document.getElementById('emptyState').innerHTML = `
+          <i class="fas fa-exclamation-triangle"></i>
+          <h3>Error Loading Transactions</h3>
+          <p>Unable to load transaction data. Please try refreshing the page.</p>
+          <button onclick="refreshData()" class="btn btn-primary" style="margin-top:1rem;">
+            <i class="fas fa-refresh"></i> Retry
+          </button>
+        `;
+      }
+    }
+    
+    function refreshData() {
+      // Reset filters
+      document.getElementById('fStatus').value = '';
+      document.getElementById('q').value = '';
+      document.getElementById('from').value = '';
+      document.getElementById('to').value = '';
+      
+      // Reload data
+      load();
+    }
+    async function setStatus(id, status) {
+      const ok = confirm(`Are you sure you want to set transaction #${id} to ${status}?`);
+      if (!ok) return;
+      
+      try {
+        const res = await fetch(`/api/transactions/${id}/status?status=${status}`, {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'}
+        });
+        
+        if (res.ok) {
+          showNotification(`Transaction #${id} status updated to ${status}`, 'success');
+          load(); // Reload data
+        } else {
+          const error = await res.text();
+          showNotification(`Failed to update transaction: ${error}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error updating transaction status:', error);
+        showNotification('Error updating transaction status', 'error');
+      }
+    }
+    async function refundTx(id) {
+      const amount = prompt('Refund amount (leave blank for full refund). Enter amount in rupees, e.g. 50.00');
+      let amountCents = null;
+      
+      if (amount && !Number.isNaN(Number(amount))) {
+        amountCents = Math.round(Number(amount) * 100);
+      }
+      
+      const ok = confirm(`Proceed with ${amount ? 'partial' : 'full'} refund for transaction #${id}?`);
+      if (!ok) return;
+      
+      try {
+        const res = await fetch('/api/payments/stripe/refund', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ transactionId: id, amountCents })
+        });
+        
+        if (res.ok) {
+          const result = await res.json();
+          showNotification(`Refund processed successfully for transaction #${id}`, 'success');
+          load(); // Reload data
+        } else {
+          const error = await res.text();
+          showNotification(`Refund failed: ${error}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error processing refund:', error);
+        showNotification('Error processing refund', 'error');
+      }
+    }
+    
+    // Download receipt function
+    function downloadReceipt(transactionId) {
+      // For now, open the receipt in a new window for printing
+      // In a real implementation, this would generate and download a PDF
+      const receiptWindow = window.open(`/api/transactions/${transactionId}/receipt`, '_blank');
+      
+      // Add print functionality
+      receiptWindow.onload = function() {
+        setTimeout(() => {
+          receiptWindow.print();
+        }, 1000);
+      };
+      
+      showNotification(`Receipt for transaction #${transactionId} opened for download/printing`, 'info');
+    }
+    
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initial load
+      load();
+      
+      // Set up periodic refresh every 30 seconds
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          load();
+        }
+      }, 30000);
+      
+      // Show page load message
+      setTimeout(() => {
+        showNotification('Transaction data loaded successfully!', 'success');
+      }, 1000);
+    });
+    
+    // Add notification system
+    function showNotification(message, type = 'success') {
+      // Remove existing notifications
+      const existing = document.querySelectorAll('.notification');
+      existing.forEach(n => n.remove());
+      
+      const notification = document.createElement('div');
+      notification.className = `notification notification-${type}`;
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--danger)' : 'var(--info)'};
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow-lg);
+        z-index: 9999;
+        font-weight: 500;
+        max-width: 350px;
+        animation: slideInRight 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      `;
+      
+      const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'times-circle' : 'info-circle';
+      notification.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+      }, 4000);
+    }
+    
+    // Add CSS animations for notifications
+    const notificationStyles = document.createElement('style');
+    notificationStyles.textContent = `
+      @keyframes slideInRight {
+        from { transform: translateX(400px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(400px); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(notificationStyles);
+  </script>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <h1>
+      <i class="fas fa-receipt"></i>
+      Transaction Management
+    </h1>
+    <a href="/admin" class="back-btn">
+      <i class="fas fa-arrow-left"></i>
+      Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content">
+    <!-- Content Header -->
+    <div class="content-header">
+      <div class="content-title">
+        <h2>
+          <i class="fas fa-list-alt"></i>
+          User Transactions
+        </h2>
+        <span class="badge" id="totalCount">Loading...</span>
+      </div>
+      <p style="color: var(--text-light); margin-bottom: 1rem; font-size: 0.9rem;">
+        <i class="fas fa-info-circle"></i>
+        Showing only genuine user transactions (excludes test/system transactions)
+      </p>
+      
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3 id="totalTransactions">0</h3>
+          <p>Total Transactions</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="completedTransactions">0</h3>
+          <p>Completed</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="pendingTransactions">0</h3>
+          <p>Pending</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="totalRevenue">₹0</h3>
+          <p>Total Revenue</p>
+        </div>
+      </div>
+      
+      <!-- Filters -->
+      <div class="filters">
+        <div class="filter-group">
+          <label>Status</label>
+          <select id="fStatus" class="input" onchange="load()">
+            <option value="">All Status</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="PENDING">Pending</option>
+            <option value="FAILED">Failed</option>
+            <option value="REFUNDED">Refunded</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Search</label>
+          <input id="q" class="input" placeholder="Search user/vehicle/plaza" oninput="load()"/>
+        </div>
+        <div class="filter-group">
+          <label>From Date</label>
+          <input id="from" type="date" class="input" onchange="load()"/>
+        </div>
+        <div class="filter-group">
+          <label>To Date</label>
+          <input id="to" type="date" class="input" onchange="load()"/>
+        </div>
+        <div class="filter-group">
+          <label style="opacity:0;">Actions</label>
+          <div style="display:flex;gap:0.5rem;">
+            <button onclick="refreshData()" class="btn btn-secondary">
+              <i class="fas fa-refresh"></i>
+              Refresh
+            </button>
+            <a class="btn btn-success" href="/api/transactions/export.csv" download>
+              <i class="fas fa-download"></i>
+              Export CSV
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Table Container -->
+    <div class="table-container">
+      <div id="loadingSpinner" style="text-align:center;padding:2rem;display:none;">
+        <div class="loading" style="width:32px;height:32px;margin:0 auto 1rem;"></div>
+        <p>Loading transactions...</p>
+      </div>
+      
+      <table class="table" id="transactionsTable" style="display:none;">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>User</th>
+            <th>Vehicle</th>
+            <th>Plaza</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date/Time</th>
+            <th style="text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <i class="fas fa-inbox"></i>
+        <h3>No User Transactions Found</h3>
+        <p>There are no genuine user transactions matching your current filters.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+
+

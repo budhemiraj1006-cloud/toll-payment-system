@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Payment History - Toll Plaza System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF9933;
+            --white: #FFFFFF;
+            --green: #138808;
+            --green-light: #4CAF50;
+            --navy: #000080;
+            --navy-light: #1E3A8A;
+            --navy-dark: #000066;
+            --red: #EF4444;
+            --yellow: #F59E0B;
+            --shadow: rgba(0, 0, 128, 0.15);
+            --gradient-primary: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            --gradient-card: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+            --border-radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #FF9933, #138808, #000080, #FFD700);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            color: var(--navy-dark);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .header {
+            background: var(--gradient-card);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(255, 153, 51, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-left h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-left p {
+            color: var(--navy-light);
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 153, 51, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--navy-dark);
+            border: 1px solid rgba(0, 0, 128, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: var(--white);
+            border-color: var(--saffron);
+            color: var(--saffron);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--navy-light);
+            text-decoration: none;
+            margin-bottom: 2rem;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--saffron);
+        }
+
+        .history-card {
+            background: var(--gradient-card);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(255, 153, 51, 0.2);
+            overflow: hidden;
+        }
+
+        .filter-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(0, 0, 128, 0.1);
+            background: rgba(255, 153, 51, 0.05);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .form-control {
+            padding: 0.75rem 1rem;
+            border: 2px solid rgba(0, 0, 128, 0.2);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: var(--white);
+            transition: all 0.3s ease;
+            min-width: 180px;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--saffron);
+            box-shadow: 0 0 0 3px rgba(255, 153, 51, 0.15);
+        }
+
+        .session-list {
+            padding: 1rem;
+        }
+
+        .session-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 12px;
+            background: var(--white);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 128, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .session-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border-color: var(--saffron);
+        }
+
+        .session-info {
+            flex: 1;
+        }
+
+        .session-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .session-id {
+            font-family: 'Poppins', monospace;
+            font-weight: 600;
+            color: var(--navy-dark);
+            font-size: 1.1rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-completed {
+            background: rgba(19, 136, 8, 0.1);
+            color: var(--green);
+            border: 1px solid var(--green);
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--yellow);
+            border: 1px solid var(--yellow);
+        }
+
+        .status-failed {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--red);
+            border: 1px solid var(--red);
+        }
+
+        .status-cancelled {
+            background: rgba(107, 114, 128, 0.1);
+            color: #6B7280;
+            border: 1px solid #6B7280;
+        }
+
+        .status-expired {
+            background: rgba(107, 114, 128, 0.1);
+            color: #6B7280;
+            border: 1px solid #6B7280;
+        }
+
+        .session-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .session-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--navy-dark);
+        }
+
+        .session-description {
+            color: var(--navy-light);
+            font-size: 0.9rem;
+        }
+
+        .session-date {
+            color: var(--navy-light);
+            font-size: 0.85rem;
+        }
+
+        .session-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-icon {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+            color: var(--navy-light);
+        }
+
+        .empty-state h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            color: var(--navy-dark);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: var(--navy-light);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+            padding: 1rem;
+        }
+
+        .page-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(0, 0, 128, 0.2);
+            background: var(--white);
+            color: var(--navy-dark);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-btn:hover {
+            background: var(--saffron);
+            color: var(--white);
+            border-color: var(--saffron);
+        }
+
+        .page-btn.active {
+            background: var(--gradient-primary);
+            color: var(--white);
+            border-color: var(--saffron);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem 0.5rem;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .header-left h1 {
+                font-size: 2rem;
+            }
+            
+            .session-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            
+            .session-actions {
+                align-items: center;
+            }
+            
+            .filter-row {
+                flex-direction: column;
+            }
+            
+            .form-control {
+                width: 100%;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/user/dashboard" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+        
+        <div class="header">
+            <div class="header-left">
+                <h1><i class="fas fa-qrcode"></i> QR Payment History</h1>
+                <p>View your recent QR payment transactions</p>
+            </div>
+            <div class="header-actions">
+                <a href="/qr-payment" class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    New QR Payment
+                </a>
+            </div>
+        </div>
+        
+        <div class="history-card">
+            <div class="filter-section">
+                <div class="filter-row">
+                    <input type="text" class="form-control" id="search" placeholder="🔍 Search by session ID or description">
+                    <select class="form-control" id="status-filter">
+                        <option value="">All Statuses</option>
+                        <option value="COMPLETED">Completed</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="FAILED">Failed</option>
+                        <option value="CANCELLED">Cancelled</option>
+                        <option value="EXPIRED">Expired</option>
+                    </select>
+                    <input type="date" class="form-control" id="date-from">
+                    <input type="date" class="form-control" id="date-to">
+                    <button class="btn btn-secondary" onclick="filterSessions()">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+                </div>
+            </div>
+            
+            <div class="session-list">
+                <div th:if="${paymentSessions != null and !paymentSessions.empty}">
+                    <div th:each="session : ${paymentSessions}" class="session-item">
+                        <div class="session-info">
+                            <div class="session-header">
+                                <span class="session-id" th:text="${session.sessionId}">ABC-123-XYZ</span>
+                                <span class="status-badge" 
+                                      th:class="'status-' + ${#strings.toLowerCase(session.status)}" 
+                                      th:text="${session.status}">COMPLETED</span>
+                            </div>
+                            <div class="session-details">
+                                <div class="session-description" th:text="${session.description ?: 'Toll Payment'}">Toll Payment</div>
+                                <div class="session-date" th:text="${#temporals.format(session.createdAt, 'dd MMM yyyy, HH:mm')}">01 Jan 2024, 10:30</div>
+                                <div class="session-date" th:if="${session.paidAt}" th:text="'Paid: ' + ${#temporals.format(session.paidAt, 'dd MMM yyyy, HH:mm')}">Paid: 01 Jan 2024, 10:35</div>
+                            </div>
+                        </div>
+                        <div class="session-actions">
+                            <div class="session-amount">₹<span th:text="${session.amount}">100.00</span></div>
+                            <div th:if="${session.status == T(com.example.toll_plaza_system.entity.PaymentStatus).PENDING}">
+                                <a th:href="@{${session.paymentUrl}}" target="_blank" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    Pay Now
+                                </a>
+                            </div>
+                            <div th:if="${session.status == T(com.example.toll_plaza_system.entity.PaymentStatus).COMPLETED}">
+                                <span style="color: var(--green); font-size: 0.875rem;">
+                                    <i class="fas fa-check-circle"></i> Completed
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${paymentSessions == null or paymentSessions.empty}" class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                    <h3>No QR Payment History</h3>
+                    <p>You haven't made any QR payments yet. Create your first QR payment to get started!</p>
+                    <a href="/qr-payment" class="btn btn-primary">
+                        <i class="fas fa-qrcode"></i>
+                        Create QR Payment
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Pagination would go here if needed -->
+            <div class="pagination" th:if="${paymentSessions != null and paymentSessions.size() > 10}" style="display: none;">
+                <button class="page-btn">Previous</button>
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">Next</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function filterSessions() {
+            const search = document.getElementById('search').value.toLowerCase();
+            const status = document.getElementById('status-filter').value;
+            const dateFrom = document.getElementById('date-from').value;
+            const dateTo = document.getElementById('date-to').value;
+            
+            const sessions = document.querySelectorAll('.session-item');
+            let visibleCount = 0;
+            
+            sessions.forEach(session => {
+                const sessionId = session.querySelector('.session-id').textContent.toLowerCase();
+                const description = session.querySelector('.session-description').textContent.toLowerCase();
+                const sessionStatus = session.querySelector('.status-badge').textContent.trim();
+                const sessionDate = session.querySelector('.session-date').textContent;
+                
+                let visible = true;
+                
+                // Search filter
+                if (search && !sessionId.includes(search) && !description.includes(search)) {
+                    visible = false;
+                }
+                
+                // Status filter
+                if (status && sessionStatus !== status) {
+                    visible = false;
+                }
+                
+                // Date filters (basic implementation)
+                // In a real application, you'd want more sophisticated date filtering
+                
+                if (visible) {
+                    session.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    session.style.display = 'none';
+                }
+            });
+            
+            // Show/hide empty state
+            const emptyState = document.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+        }
+        
+        // Real-time search
+        document.getElementById('search').addEventListener('input', filterSessions);
+        document.getElementById('status-filter').addEventListener('change', filterSessions);
+        document.getElementById('date-from').addEventListener('change', filterSessions);
+        document.getElementById('date-to').addEventListener('change', filterSessions);
+        
+        // Auto-refresh for pending payments
+        function refreshPendingPayments() {
+            const pendingSessions = document.querySelectorAll('.status-pending').length;
+            if (pendingSessions > 0) {
+                setTimeout(() => {
+                    window.location.reload();
+                }, 30000); // Refresh every 30 seconds if there are pending payments
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshPendingPayments();
+        });
+    </script>
+</body>
+</html>

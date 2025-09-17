@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Guide - Smart Toll Plaza System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FF9933 0%, #FFFFFF 50%, #138808 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #000080 0%, #FF9933 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        
+        .login-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            border-left: 5px solid;
+        }
+        
+        .admin-section { border-left-color: #FF9933; }
+        .user-section { border-left-color: #138808; }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .admin-section .section-title { color: #000080; }
+        .user-section .section-title { color: #138808; }
+        
+        .credentials {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .credential-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .credential-item:last-child { border-bottom: none; }
+        
+        .credential-label {
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .credential-value {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: black;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .nav-menu {
+            background: #333;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            transition: background 0.3s ease;
+        }
+        
+        .nav-menu a:hover {
+            background: #555;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .steps {
+            counter-reset: step-counter;
+            list-style: none;
+            padding: 0;
+        }
+        
+        .steps li {
+            counter-increment: step-counter;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+            position: relative;
+        }
+        
+        .steps li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: -15px;
+            top: 15px;
+            background: #007bff;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .nav-menu {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <i class="fas fa-road" style="font-size: 3rem; margin-bottom: 15px;"></i>
+            <h1>Smart Toll Plaza System</h1>
+            <p style="font-size: 1.2rem;">Complete Login Guide - भारत की स्मार्ट टोल प्रणाली</p>
+        </div>
+        
+        <div class="content">
+            <!-- Admin Login Section -->
+            <div class="login-section admin-section">
+                <div class="section-title">
+                    <i class="fas fa-shield-alt"></i>
+                    Administrator Login
+                </div>
+                
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Admin Access:</strong> Use your admin email address. The system automatically detects admin accounts.
+                </div>
+                
+                <div class="credentials">
+                    <h4 style="margin-bottom: 15px; color: #000080;">
+                        <i class="fas fa-crown"></i> Single Admin Account (Complete System Access)
+                    </h4>
+                    <div class="credential-item">
+                        <span class="credential-label">Username/Email:</span>
+                        <span class="credential-value">budhemiraj26@gmail.com</span>
+                    </div>
+                    <div class="credential-item">
+                        <span class="credential-label">Password:</span>
+                        <span class="credential-value">india@11</span>
+                    </div>
+                    <div class="credential-item">
+                        <span class="credential-label">Name:</span>
+                        <span class="credential-value">Miraj Manoj Budhe</span>
+                    </div>
+                    <div class="credential-item">
+                        <span class="credential-label">Access:</span>
+                        <span class="credential-value">Full Admin - Users, Transactions, Payments, Reports</span>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="/admin-login.html" class="btn btn-warning">
+                        <i class="fas fa-shield-alt"></i> Admin Portal
+                    </a>
+                    <a href="/#login-section" class="btn btn-primary">
+                        <i class="fas fa-bolt"></i> Quick Login
+                    </a>
+                    <a href="/admin/dashboard" class="btn btn-success">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </div>
+            </div>
+            
+            <!-- User Login Section -->
+            <div class="login-section user-section">
+                <div class="section-title">
+                    <i class="fas fa-users"></i>
+                    User Login
+                </div>
+                
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>User Access:</strong> Regular users can login with username and manage their toll transactions.
+                </div>
+                
+                <div class="credentials">
+                    <h4 style="margin-bottom: 15px; color: #138808;">
+                        <i class="fas fa-user"></i> Test User Accounts
+                    </h4>
+                    <div class="credential-item">
+                        <span class="credential-label">Username:</span>
+                        <span class="credential-value">johndoe</span>
+                    </div>
+                    <div class="credential-item">
+                        <span class="credential-label">Email:</span>
+                        <span class="credential-value">john.doe@email.com</span>
+                    </div>
+                    <div class="credential-item">
+                        <span class="credential-label">Password:</span>
+                        <span class="credential-value">password123</span>
+                    </div>
+                </div>
+                
+                <div class="credentials">
+                    <h4 style="margin-bottom: 15px; color: #138808;">
+                        <i class="fas fa-user"></i> More Test Users
+                    </h4>
+                    <div class="credential-item">
+                        <span class="credential-label">Username:</span>
+                        <span class="credential-value">janesmith</span>
+                    </div>
+                    <div class="credential-item">
+                        <span class="credential-label">Username:</span>
+                        <span class="credential-value">mikejohnson</span>
+                    </div>
+                    <div class="credential-item">
+                        <span class="credential-label">Password:</span>
+                        <span class="credential-value">password123</span>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="/#login-section" class="btn btn-success">
+                        <i class="fas fa-sign-in-alt"></i> User Login
+                    </a>
+                    <a href="/signup" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Sign Up
+                    </a>
+                    <a href="/user-login.html" class="btn btn-warning">
+                        <i class="fas fa-user"></i> User Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- How to Login Steps -->
+        <div style="padding: 40px; background: #f8f9fa;">
+            <h2 style="text-align: center; margin-bottom: 30px; color: #333;">
+                <i class="fas fa-list-ol"></i> How to Login
+            </h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                <div>
+                    <h3 style="color: #000080; margin-bottom: 20px;">
+                        <i class="fas fa-shield-alt"></i> Admin Login Steps
+                    </h3>
+                    <ol class="steps">
+                        <li>Go to the <strong>main website</strong> at <code>localhost:8080</code></li>
+                        <li>Click the <strong>"Admin Login"</strong> button in navigation</li>
+                        <li>Choose <strong>"Quick Admin Login"</strong> from the modal</li>
+                        <li>Enter your <strong>admin email</strong>: <code>budhemiraj26@gmail.com</code></li>
+                        <li>Enter password: <code>india@11</code></li>
+                        <li>System detects email format and authenticates as admin</li>
+                        <li>Redirected to <strong>Admin Dashboard</strong></li>
+                    </ol>
+                </div>
+                
+                <div>
+                    <h3 style="color: #138808; margin-bottom: 20px;">
+                        <i class="fas fa-user"></i> User Login Steps
+                    </h3>
+                    <ol class="steps">
+                        <li>Go to the <strong>main website</strong> at <code>localhost:8080</code></li>
+                        <li>Scroll down to the <strong>login section</strong> or click "User Login"</li>
+                        <li>Enter <strong>username</strong>: <code>johndoe</code></li>
+                        <li>Enter password: <code>password123</code></li>
+                        <li>Click <strong>"Sign In"</strong></li>
+                        <li>System authenticates as regular user</li>
+                        <li>Redirected to <strong>User Dashboard</strong></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-menu">
+            <a href="/"><i class="fas fa-home"></i> Main Website</a>
+            <a href="/#login-section"><i class="fas fa-sign-in-alt"></i> Login Section</a>
+            <a href="/admin-login.html"><i class="fas fa-shield-alt"></i> Admin Portal</a>
+            <a href="/admin/dashboard"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</a>
+            <a href="/signup"><i class="fas fa-user-plus"></i> User Registration</a>
+            <a href="/admin-test.html"><i class="fas fa-flask"></i> Admin Test Page</a>
+        </div>
+    </div>
+    
+    <script>
+        // Add some interactivity to copy credentials
+        document.addEventListener('DOMContentLoaded', function() {
+            const credentialValues = document.querySelectorAll('.credential-value');
+            
+            credentialValues.forEach(element => {
+                element.style.cursor = 'pointer';
+                element.title = 'Click to copy';
+                
+                element.addEventListener('click', function() {
+                    const text = this.textContent;
+                    navigator.clipboard.writeText(text).then(function() {
+                        const original = element.textContent;
+                        element.textContent = 'Copied!';
+                        element.style.background = '#28a745';
+                        element.style.color = 'white';
+                        
+                        setTimeout(() => {
+                            element.textContent = original;
+                            element.style.background = '#f8f9fa';
+                            element.style.color = '#333';
+                        }, 1000);
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

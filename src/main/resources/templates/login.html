@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Toll Plaza - Login</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF9933;
+            --white: #FFFFFF;
+            --green: #138808;
+            --navy-blue: #000080;
+            --dark-green: #0F6000;
+            --light-saffron: #FFB366;
+            --light-green: #4CAF50;
+            --gray: #666;
+            --light-gray: #f5f5f5;
+            --dark-gray: #333;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --gradient-saffron: linear-gradient(135deg, #FF9933, #FFB366);
+            --gradient-green: linear-gradient(135deg, #138808, #4CAF50);
+            --gradient-blue: linear-gradient(135deg, #000080, #1976D2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #FF9933 0%, #FFFFFF 50%, #138808 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .brand {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-saffron);
+            border-radius: 15px;
+            margin-bottom: 15px;
+            font-size: 24px;
+            color: white;
+            font-weight: 700;
+        }
+        
+        .brand h1 {
+            color: var(--dark-gray);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        
+        .mode-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            background: white;
+            color: var(--gray);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .mode-btn.active {
+            background: var(--gradient-green);
+            color: white;
+            border-color: var(--green);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(19, 136, 8, 0.3);
+        }
+        
+        .mode-btn.admin.active {
+            background: var(--gradient-saffron);
+            border-color: var(--saffron);
+            box-shadow: 0 5px 15px rgba(255, 153, 51, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: var(--dark-gray);
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .input {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            font-size: 16px;
+            color: var(--dark-gray);
+            background: white;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        
+        .input:focus {
+            outline: none;
+            border-color: var(--saffron);
+            box-shadow: 0 0 0 4px rgba(255, 153, 51, 0.1);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--saffron);
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            font-size: 14px;
+            color: var(--gray);
+            cursor: pointer;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-green);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: var(--dark-green);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(19, 136, 8, 0.3);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alert.error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        
+        .alert.success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e5e5;
+        }
+        
+        .form-footer a {
+            color: var(--saffron);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        
+        .form-footer a:hover {
+            color: var(--green);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 30px 25px;
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="brand">
+            <div class="logo">
+                <i class="fas fa-road"></i>
+            </div>
+            <h1>Smart Toll Plaza</h1>
+            <div class="subtitle">Sign in to your account</div>
+        </div>
+        <!-- User Login Only - No Toggle -->
+        <!-- Removed admin toggle to keep this page user-only -->
+        <!-- Admin login is available at /admin/login -->
+
+        <!-- User Login Title -->
+        <div style="text-align: center; margin-bottom: 20px; padding: 15px; background: rgba(19, 136, 8, 0.1); border-radius: 10px; border-left: 4px solid var(--green);">
+            <h3 style="margin: 0; color: var(--green); font-size: 18px; font-weight: 600;">
+                <i class="fas fa-user"></i>
+                User Login Portal
+            </h3>
+            <p style="margin: 5px 0 0 0; color: var(--gray); font-size: 13px;">Enter your user credentials to access your dashboard</p>
+            <p style="margin: 5px 0 0 0; color: var(--saffron); font-size: 12px; font-weight: 500;">
+                <i class="fas fa-info-circle"></i> For admin access, use the Admin Login button on the main page
+            </p>
+        </div>
+
+        <form id="userForm" th:action="@{/login}" method="post">
+            <input type="hidden" id="loginMode" name="loginMode" value="user">
+            <div class="form-group">
+                <label for="username">
+                    <i class="fas fa-envelope"></i> Username or Email
+                </label>
+                <input class="input" type="text" id="username" name="username" 
+                       placeholder="Enter your username or email" 
+                       required list="savedUsernames">
+                <datalist id="savedUsernames">
+                    <!-- Saved usernames will be populated by JavaScript -->
+                </datalist>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                <input class="input" type="password" id="password" name="password" 
+                       placeholder="Enter your password" required>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" id="rememberMe" name="rememberMe">
+                <label for="rememberMe">Remember me for 30 days</label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+            
+            <div th:if="${param.error}" class="alert error">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span th:if="${param.error[0] == 'access_denied'}" th:text="${param.message != null ? param.message[0] : 'Access denied. Please use the correct login type.'}"></span>
+                <span th:unless="${param.error[0] == 'access_denied'}">Invalid username/email or password. Please try again.</span>
+            </div>
+            <div th:if="${param.message != null and param.error == null}" class="alert warning" style="background: rgba(255, 193, 7, 0.1); border-color: #ffc107; color: #856404;">
+                <i class="fas fa-info-circle"></i>
+                <span th:text="${param.message[0]}"></span>
+            </div>
+            <div th:if="${param.logout}" class="alert success">
+                <i class="fas fa-check-circle"></i>
+                You have been logged out successfully.
+            </div>
+            <div th:if="${param.signup}" class="alert success">
+                <i class="fas fa-party-horn"></i>
+                Account created successfully! You can now log in.
+            </div>
+        </form>
+
+        <!-- Admin form removed from user login page -->
+        
+        <div class="form-footer">
+            <span style="color: var(--gray);">Need an account? </span>
+            <a href="/signup">Sign up here</a>
+        </div>
+        <script>
+          // User-only login page - no mode switching needed
+          
+          // Load saved usernames on page load
+          document.addEventListener('DOMContentLoaded', function() {
+            loadSavedUsernames();
+            setupLoginForm();
+            
+            // Check for signup success in URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('signup') === 'success') {
+              const username = urlParams.get('username');
+              if (username) {
+                document.getElementById('username').value = decodeURIComponent(username);
+              }
+            }
+          });
+          
+          function setupLoginForm() {
+            const loginForm = document.getElementById('userForm');
+            const loginBtn = document.getElementById('loginBtn');
+            
+            loginForm.addEventListener('submit', function(e) {
+              const originalText = loginBtn.innerHTML;
+              loginBtn.disabled = true;
+              loginBtn.innerHTML = '<i class="fas fa-spinner" style="animation: spin 1s linear infinite;"></i> Signing In...';
+              
+              // Allow form submission to continue normally
+              // The loading state will be visible during server processing
+            });
+            
+            // Add CSS for spinning animation
+            const style = document.createElement('style');
+            style.textContent = `
+              @keyframes spin {
+                to { transform: rotate(360deg); }
+              }
+            `;
+            document.head.appendChild(style);
+          }
+
+          async function loadSavedUsernames() {
+            try {
+              const response = await fetch('/api/saved-usernames');
+              if (response.ok) {
+                const usernames = await response.json();
+                const datalist = document.getElementById('savedUsernames');
+                datalist.innerHTML = '';
+                usernames.forEach(username => {
+                  const option = document.createElement('option');
+                  option.value = username;
+                  datalist.appendChild(option);
+                });
+              }
+            } catch (error) {
+              console.log('Could not load saved usernames:', error);
+            }
+          }
+        </script>
+      </div>
+    </div>
+</body>
+</html>

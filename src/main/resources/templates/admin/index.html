@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="admin-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">ADM</div><h1>Admin</h1></div>
+    <div class="nav">
+      <a href="/admin"><span>🏠</span>Dashboard</a>
+      <a href="/admin/plazas"><span>🏗️</span>Indian Toll Plazas</a>
+      <a href="/admin/rates"><span>💸</span>Toll Rates</a>
+      <a href="/admin/transactions"><span>📄</span>Transactions</a>
+      <a href="/admin/users"><span>👤</span>Users</a>
+      <a href="/admin/reports/daily"><span>📊</span>Daily Report</a>
+      <a href="/admin/reports/monthly"><span>📈</span>Monthly Report</a>
+      <a href="/logout"><span>🚪</span>Logout</a>
+    </div>
+  </aside>
+  <main class="content">
+    <h2>Indian Toll Plaza Management System</h2>
+    <p class="muted">Welcome to the admin dashboard. Use the navigation to manage Indian toll plazas, rates, users, transactions and view reports.</p>
+    <div style="margin-top:24px">
+      <h3>Quick Stats</h3>
+      <div style="display: flex; gap: 16px; margin-top: 12px;">
+        <div style="background: #f3f4f6; padding: 16px; border-radius: 8px; min-width: 150px;">
+          <div style="font-size: 24px; font-weight: bold; color: #1f2937;">15+</div>
+          <div style="color: #6b7280; font-size: 14px;">Indian Toll Plazas</div>
+        </div>
+        <div style="background: #f3f4f6; padding: 16px; border-radius: 8px; min-width: 150px;">
+          <div style="font-size: 24px; font-weight: bold; color: #1f2937;">₹50-₹145</div>
+          <div style="color: #6b7280; font-size: 14px;">Rate Range (Cars)</div>
+        </div>
+        <div style="background: #f3f4f6; padding: 16px; border-radius: 8px; min-width: 150px;">
+          <div style="font-size: 24px; font-weight: bold; color: #1f2937;">5+</div>
+          <div style="color: #6b7280; font-size: 14px;">Vehicle Types</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:20px">
+      <span class="pill">Environment: Development</span>
+      <span class="pill" style="background: #10b981; margin-left: 8px;">Indian Toll System</span>
+    </div>
+  </main>
+</body>
+</html>
+
+

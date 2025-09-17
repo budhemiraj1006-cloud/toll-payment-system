@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Toll Plaza System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #FF9933 0%, #FFFFFF 25%, #138808 75%, #000080 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(255, 153, 51, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(19, 136, 8, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 60%, rgba(0, 0, 128, 0.05) 0%, transparent 50%);
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(20px);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+            min-height: 600px;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #FF9933 0%, #FFFFFF 50%, #138808 100%);
+            position: relative;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #FF9933, #138808);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        
+        .header p {
+            color: #34495e;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .login-sections {
+            display: flex;
+            min-height: 500px;
+        }
+        
+        .section {
+            flex: 1;
+            padding: 40px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, #e0e0e0 20%, #e0e0e0 80%, transparent);
+            transform: translateX(-50%);
+        }
+        
+        .section:hover {
+            background: rgba(255, 153, 51, 0.02);
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .section-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .admin-section .section-icon {
+            color: #e74c3c;
+        }
+        
+        .user-section .section-icon {
+            color: #3498db;
+        }
+        
+        .section h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+        
+        .section .subtitle {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .form-control {
+            border: 2px solid #e8ecef;
+            border-radius: 15px;
+            padding: 15px 20px 15px 55px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+        
+        .form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+            background: white;
+            transform: translateY(-1px);
+        }
+        
+        .admin-section .form-control:focus {
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 0.2rem rgba(231, 76, 60, 0.25);
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            z-index: 2;
+        }
+        
+        .admin-section .input-icon {
+            color: #e74c3c;
+        }
+        
+        .user-section .input-icon {
+            color: #3498db;
+        }
+        
+        .btn-login {
+            border: none;
+            border-radius: 15px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-admin {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+        
+        .btn-user {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-login:hover::before {
+            left: 100%;
+        }
+        
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+        
+        .form-check-input:checked {
+            background-color: #3498db;
+            border-color: #3498db;
+        }
+        
+        .admin-section .form-check-input:checked {
+            background-color: #e74c3c;
+            border-color: #e74c3c;
+        }
+        
+        .forgot-link {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-section .forgot-link {
+            color: #e74c3c;
+        }
+        
+        .forgot-link:hover {
+            text-decoration: underline;
+            transform: translateX(3px);
+        }
+        
+        .demo-credentials {
+            background: rgba(52, 152, 219, 0.1);
+            border: 1px solid rgba(52, 152, 219, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .demo-credentials:hover {
+            background: rgba(52, 152, 219, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .admin-section .demo-credentials {
+            background: rgba(231, 76, 60, 0.1);
+            border-color: rgba(231, 76, 60, 0.2);
+        }
+        
+        .admin-section .demo-credentials:hover {
+            background: rgba(231, 76, 60, 0.15);
+        }
+        
+        .demo-credentials h6 {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .demo-credentials div {
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 1px solid #ecf0f1;
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        .register-link a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .register-link a:hover {
+            color: #2980b9;
+            transform: translateY(-1px);
+        }
+        
+        
+        .indian-pattern {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            color: rgba(255, 153, 51, 0.3);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .login-sections {
+                flex-direction: column;
+            }
+            
+            .section::before {
+                left: 0;
+                right: 0;
+                top: 0;
+                bottom: auto;
+                width: auto;
+                height: 1px;
+                transform: none;
+            }
+            
+            .section {
+                padding: 30px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .logo {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="indian-pattern">
+        <i class="fas fa-dharmachakra"></i>
+    </div>
+    
+    <div class="login-container">
+        <div class="main-card">
+            <div class="header">
+                <div class="header-content">
+                    <div class="logo">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <h1>Indian Toll Plaza System</h1>
+                    <p>भारत की स्मार्ट टोल प्रणाली | India's Smart Toll System</p>
+                </div>
+            </div>
+            
+            
+            <div class="login-sections">
+                <!-- Admin Login Section -->
+                <div class="section admin-section">
+                    <div class="section-header">
+                        <i class="fas fa-user-shield section-icon"></i>
+                        <h3>Admin Login</h3>
+                        <p class="subtitle">प्रशासक लॉगइन | Administrator Access</p>
+                    </div>
+                    
+                    <form th:action="@{/login}" method="post" id="adminForm">
+                        <div class="form-group">
+                            <i class="fas fa-user-tie input-icon"></i>
+                            <input type="text" class="form-control" name="username" 
+                                   placeholder="Admin Username" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <i class="fas fa-shield-alt input-icon"></i>
+                            <input type="password" class="form-control" name="password" 
+                                   placeholder="Admin Password" required>
+                        </div>
+                        
+                        <div class="remember-forgot">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" name="remember-me">
+                                <label class="form-check-label">Remember me</label>
+                            </div>
+                            <a href="#" class="forgot-link">Forgot Password?</a>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-login btn-admin">
+                            <i class="fas fa-sign-in-alt me-2"></i>Admin Login
+                        </button>
+                    </form>
+                    
+                    <div class="demo-credentials" onclick="fillAdminCredentials()">
+                        <h6><i class="fas fa-key me-1"></i> Admin Demo:</h6>
+                        <div><strong>Username:</strong> admin</div>
+                        <div><strong>Password:</strong> admin123</div>
+                        <small style="color: #7f8c8d;">Click to auto-fill</small>
+                    </div>
+                </div>
+                
+                <!-- User Login Section -->
+                <div class="section user-section">
+                    <div class="section-header">
+                        <i class="fas fa-users section-icon"></i>
+                        <h3>User Login</h3>
+                        <p class="subtitle">उपयोगकर्ता लॉगइन | User Access</p>
+                    </div>
+                    
+                    <form th:action="@{/login}" method="post" id="userForm">
+                        <div class="form-group">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" class="form-control" name="username" 
+                                   placeholder="Username" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" class="form-control" name="password" 
+                                   placeholder="Password" required>
+                        </div>
+                        
+                        <div class="remember-forgot">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" name="remember-me">
+                                <label class="form-check-label">Remember me</label>
+                            </div>
+                            <a href="#" class="forgot-link">Forgot Password?</a>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-login btn-user">
+                            <i class="fas fa-sign-in-alt me-2"></i>User Login
+                        </button>
+                    </form>
+                    
+                    <div class="demo-credentials" onclick="fillUserCredentials()">
+                        <h6><i class="fas fa-key me-1"></i> User Demo:</h6>
+                        <div><strong>Username:</strong> john.doe</div>
+                        <div><strong>Password:</strong> password123</div>
+                        <small style="color: #7f8c8d;">Click to auto-fill</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="register-link">
+                <p style="margin-bottom: 10px; color: #7f8c8d;">Don't have an account?</p>
+                <a th:href="@{/register}">
+                    <i class="fas fa-user-plus me-2"></i>Create New Account | नया खाता बनाएं
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function fillAdminCredentials() {
+            const adminForm = document.getElementById('adminForm');
+            adminForm.querySelector('input[name="username"]').value = 'admin';
+            adminForm.querySelector('input[name="password"]').value = 'admin123';
+            
+            // Add visual feedback
+            const inputs = adminForm.querySelectorAll('.form-control');
+            inputs.forEach(input => {
+                input.style.background = '#f8f9fa';
+                setTimeout(() => {
+                    input.style.background = 'rgba(255, 255, 255, 0.9)';
+                }, 500);
+            });
+        }
+        
+        function fillUserCredentials() {
+            const userForm = document.getElementById('userForm');
+            userForm.querySelector('input[name="username"]').value = 'john.doe';
+            userForm.querySelector('input[name="password"]').value = 'password123';
+            
+            // Add visual feedback
+            const inputs = userForm.querySelectorAll('.form-control');
+            inputs.forEach(input => {
+                input.style.background = '#f8f9fa';
+                setTimeout(() => {
+                    input.style.background = 'rgba(255, 255, 255, 0.9)';
+                }, 500);
+            });
+        }
+        
+        // Add floating animation to pattern
+        document.addEventListener('DOMContentLoaded', function() {
+            const pattern = document.querySelector('.indian-pattern');
+            let offset = 0;
+            
+            setInterval(() => {
+                offset += 0.5;
+                pattern.style.transform = `translateY(${Math.sin(offset * 0.1) * 10}px) rotate(${offset}deg)`;
+            }, 50);
+        });
+    </script>
+</body>
+</html>

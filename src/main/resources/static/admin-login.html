@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Smart Toll Plaza</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-login-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #000080 0%, #FF9933 50%, #138808 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .admin-login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><polygon fill="rgba(0,0,0,0.1)" points="0,1000 1000,0 1000,1000"/></svg>');
+        }
+
+        .admin-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+            border: 2px solid rgba(255, 153, 51, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .admin-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--navy-blue);
+            margin-bottom: 1rem;
+        }
+
+        .admin-logo i {
+            margin-right: 0.5rem;
+            font-size: 2.5rem;
+            color: var(--saffron);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .admin-badge {
+            display: inline-flex;
+            align-items: center;
+            background: var(--gradient-saffron);
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .admin-badge i {
+            margin-right: 0.5rem;
+        }
+
+        .admin-title {
+            font-size: 1.8rem;
+            color: var(--navy-blue);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .admin-subtitle {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .security-notice {
+            background: linear-gradient(135deg, rgba(255, 153, 51, 0.1), rgba(19, 136, 8, 0.1));
+            border: 1px solid var(--saffron);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+            color: var(--dark-gray);
+        }
+
+        .security-notice i {
+            color: var(--saffron);
+            margin-right: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.8rem;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            color: var(--navy-blue);
+            font-size: 0.95rem;
+        }
+
+        .required-indicator {
+            color: #d32f2f;
+            font-size: 0.8rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1.2rem 1.2rem 1.2rem 3.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--navy-blue);
+            font-size: 1.2rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--saffron);
+            box-shadow: 0 0 0 4px rgba(255, 153, 51, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .form-input:focus + .input-icon {
+            color: var(--saffron);
+        }
+
+        .password-strength {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .strength-indicator {
+            display: flex;
+            gap: 0.2rem;
+            margin-top: 0.3rem;
+        }
+
+        .strength-bar {
+            height: 3px;
+            flex: 1;
+            background: #e0e0e0;
+            border-radius: 2px;
+            transition: background-color 0.3s ease;
+        }
+
+        .strength-bar.active.weak { background: #f44336; }
+        .strength-bar.active.medium { background: #ff9800; }
+        .strength-bar.active.strong { background: var(--green); }
+
+        .two-factor-section {
+            background: rgba(0, 0, 128, 0.05);
+            border: 2px solid rgba(0, 0, 128, 0.1);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .two-factor-title {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            color: var(--navy-blue);
+            margin-bottom: 1rem;
+        }
+
+        .two-factor-title i {
+            margin-right: 0.5rem;
+            color: var(--saffron);
+        }
+
+        .otp-inputs {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .otp-input {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .otp-input:focus {
+            outline: none;
+            border-color: var(--saffron);
+            box-shadow: 0 0 0 3px rgba(255, 153, 51, 0.1);
+        }
+
+        .resend-otp {
+            color: var(--saffron);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 1rem;
+            display: inline-block;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--gradient-blue);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .login-button:hover::before {
+            left: 100%;
+        }
+
+        .login-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 128, 0.4);
+        }
+
+        .security-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .security-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--gray);
+            padding: 0.8rem;
+            background: rgba(0, 0, 128, 0.03);
+            border-radius: 10px;
+        }
+
+        .security-feature i {
+            color: var(--green);
+            font-size: 1rem;
+        }
+
+        .admin-links {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .admin-links a {
+            color: var(--navy-blue);
+            text-decoration: none;
+            font-weight: 600;
+            margin: 0 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .admin-links a:hover {
+            color: var(--saffron);
+        }
+
+        .back-home {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--navy-blue);
+        }
+
+        .back-home:hover {
+            background: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .error-message, .success-message {
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #d32f2f;
+            border-left: 4px solid #d32f2f;
+        }
+
+        .success-message {
+            background: #e8f5e8;
+            color: var(--green);
+            border-left: 4px solid var(--green);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .session-info {
+            background: rgba(255, 153, 51, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: var(--dark-gray);
+        }
+
+        .session-info i {
+            color: var(--saffron);
+            margin-right: 0.5rem;
+        }
+
+        @media (max-width: 480px) {
+            .admin-login-container {
+                padding: 1rem;
+            }
+            
+            .admin-card {
+                padding: 2rem;
+            }
+            
+            .back-home {
+                top: 1rem;
+                left: 1rem;
+                padding: 0.6rem 1rem;
+            }
+
+            .security-features {
+                grid-template-columns: 1fr;
+            }
+
+            .otp-inputs {
+                gap: 0.3rem;
+            }
+
+            .otp-input {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-login-container">
+        <button class="back-home" onclick="window.location.href='index.html'">
+            <i class="fas fa-arrow-left"></i>
+            Back to Home
+        </button>
+
+        <div class="admin-card">
+            <div class="admin-header">
+                <div class="admin-logo">
+                    <i class="fas fa-shield-alt"></i>
+                    Smart Toll Plaza
+                </div>
+                <div class="admin-badge">
+                    <i class="fas fa-crown"></i>
+                    Administrator Portal
+                </div>
+                <h2 class="admin-title">Secure Admin Access</h2>
+                <p class="admin-subtitle">High-security login for system administrators</p>
+            </div>
+
+            <div class="security-notice">
+                <i class="fas fa-info-circle"></i>
+                <strong>Security Notice:</strong> Admin access requires valid administrator credentials and is monitored for security compliance. All login attempts are logged and tracked.
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label class="form-label" for="adminId">
+                        Admin Email or Username
+                        <span class="required-indicator">* Required</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            id="adminId" 
+                            class="form-input" 
+                            placeholder="Enter admin email or username"
+                            required
+                            autocomplete="username"
+                        >
+                        <i class="fas fa-user-shield input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="adminPassword">
+                        Secure Password
+                        <span class="required-indicator">* Required</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="password" 
+                            id="adminPassword" 
+                            class="form-input" 
+                            placeholder="Enter your secure password"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <i class="fas fa-key input-icon"></i>
+                        <i class="fas fa-eye password-toggle" id="passwordToggle"></i>
+                    </div>
+                    <div class="password-strength">
+                        <div class="strength-indicator">
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                            <div class="strength-bar"></div>
+                        </div>
+                        <span class="strength-text">Enter password to check strength</span>
+                    </div>
+                </div>
+
+                <!-- Two-Factor Authentication Section (Hidden for now) -->
+                <div class="two-factor-section" id="twoFactorSection" style="display: none;">
+                    <div class="two-factor-title">
+                        <i class="fas fa-mobile-alt"></i>
+                        Two-Factor Authentication
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--gray); margin-bottom: 1rem;">
+                        Enter the 6-digit code from your authenticator app
+                    </p>
+                    <div class="otp-inputs">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]">
+                        <input type="text" class="otp-input" maxlength="1" pattern="[0-9]">
+                    </div>
+                    <a href="#" class="resend-otp" id="resendOtp">Resend Code</a>
+                </div>
+
+                <button type="submit" class="login-button" id="loginButton">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Secure Login
+                </button>
+            </form>
+
+            <div class="security-features">
+                <div class="security-feature">
+                    <i class="fas fa-lock"></i>
+                    <span>End-to-End Encryption</span>
+                </div>
+                <div class="security-feature">
+                    <i class="fas fa-eye"></i>
+                    <span>Session Monitoring</span>
+                </div>
+                <div class="security-feature">
+                    <i class="fas fa-history"></i>
+                    <span>Audit Logging</span>
+                </div>
+                <div class="security-feature">
+                    <i class="fas fa-shield-virus"></i>
+                    <span>Threat Protection</span>
+                </div>
+            </div>
+
+            <div class="session-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>Session Information:</strong> Your session will be secured with 256-bit encryption and automatically expire after 30 minutes of inactivity.
+            </div>
+
+            <div class="admin-links">
+                <a href="#">System Status</a>
+                <a href="#">Security Docs</a>
+                <a href="user-login.html">User Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let loginStep = 1; // 1: credentials, 2: 2FA
+
+        // Password toggle functionality
+        const passwordToggle = document.getElementById('passwordToggle');
+        const passwordInput = document.getElementById('adminPassword');
+
+        passwordToggle.addEventListener('click', function() {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                passwordToggle.classList.remove('fa-eye');
+                passwordToggle.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                passwordToggle.classList.remove('fa-eye-slash');
+                passwordToggle.classList.add('fa-eye');
+            }
+        });
+
+        // Password strength checker
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            const strengthBars = document.querySelectorAll('.strength-bar');
+            const strengthText = document.querySelector('.strength-text');
+            
+            let strength = 0;
+            let strengthLabel = '';
+
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            // Reset bars
+            strengthBars.forEach(bar => {
+                bar.classList.remove('active', 'weak', 'medium', 'strong');
+            });
+
+            if (password.length === 0) {
+                strengthLabel = 'Enter password to check strength';
+            } else if (strength <= 1) {
+                strengthLabel = 'Weak password';
+                strengthBars[0].classList.add('active', 'weak');
+            } else if (strength <= 2) {
+                strengthLabel = 'Medium password';
+                for (let i = 0; i < 2; i++) {
+                    strengthBars[i].classList.add('active', 'medium');
+                }
+            } else if (strength <= 3) {
+                strengthLabel = 'Strong password';
+                for (let i = 0; i < 3; i++) {
+                    strengthBars[i].classList.add('active', 'strong');
+                }
+            } else {
+                strengthLabel = 'Very strong password';
+                for (let i = 0; i < 4; i++) {
+                    strengthBars[i].classList.add('active', 'strong');
+                }
+            }
+
+            strengthText.textContent = strengthLabel;
+        });
+
+        // OTP input handling
+        const otpInputs = document.querySelectorAll('.otp-input');
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('input', function() {
+                if (this.value.length === 1 && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+            });
+
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && this.value === '' && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+            });
+        });
+
+        // Form submission
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleCredentialLogin();
+        });
+
+        async function handleCredentialLogin() {
+            const adminId = document.getElementById('adminId').value;
+            const password = document.getElementById('adminPassword').value;
+
+            if (!adminId || !password) {
+                showMessage('Please fill in all required fields.', 'error');
+                return;
+            }
+
+            // Show loading state
+            const submitButton = document.getElementById('loginButton');
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying Credentials...';
+            submitButton.disabled = true;
+
+            try {
+                // Use only Spring Security API for single admin authentication
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: adminId, // Using email as username
+                        password: password
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Check if user has admin role
+                        const hasAdminRole = data.roles && data.roles.some(role => 
+                            role.includes('ADMIN') || role.includes('admin')
+                        );
+
+                        if (hasAdminRole) {
+                            // Store admin credentials
+                            localStorage.setItem('admin_jwt', data.token);
+                            localStorage.setItem('admin_user', JSON.stringify({
+                                username: data.username,
+                                roles: data.roles
+                            }));
+                            localStorage.setItem('admin_authenticated', 'true');
+
+                            showMessage('Admin login successful! Redirecting to dashboard...', 'success');
+                            
+                            // Redirect to admin dashboard
+                            setTimeout(() => {
+                                window.location.href = '/admin/dashboard';
+                            }, 1500);
+                            return;
+                        } else {
+                            showMessage('Access denied. This account does not have administrator privileges.', 'error');
+                            return;
+                        }
+                    }
+                }
+                
+                // If authentication fails
+                showMessage('Invalid admin credentials. Please check your email and password.', 'error');
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                showMessage('Connection error. Please try again later.', 'error');
+            } finally {
+                // Restore button state
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+            }
+        }
+
+        function handleTwoFactorLogin() {
+            const otpCode = Array.from(otpInputs).map(input => input.value).join('');
+
+            if (otpCode.length !== 6) {
+                showMessage('Please enter the complete 6-digit verification code.', 'error');
+                return;
+            }
+
+            // Show loading state
+            const submitButton = document.getElementById('loginButton');
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying 2FA...';
+            submitButton.disabled = true;
+
+            // Simulate API call
+            setTimeout(() => {
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+
+                // For demo purposes, show success
+                showMessage('Two-factor authentication successful! Redirecting to admin dashboard...', 'success');
+                
+                // Simulate redirect after 2 seconds
+                setTimeout(() => {
+                    window.location.href = 'admin-dashboard.html';
+                }, 2000);
+            }, 1500);
+        }
+
+        function showMessage(message, type) {
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            
+            // Hide both messages first
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            
+            if (type === 'error') {
+                errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+                errorDiv.style.display = 'block';
+            } else {
+                successDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+                successDiv.style.display = 'block';
+            }
+
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+                successDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Resend OTP handler
+        document.getElementById('resendOtp').addEventListener('click', function(e) {
+            e.preventDefault();
+            showMessage('New verification code sent to your registered device.', 'success');
+            
+            // Clear OTP inputs
+            otpInputs.forEach(input => input.value = '');
+            otpInputs[0].focus();
+        });
+
+        // Prevent right-click and F12 (basic protection)
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+                e.preventDefault();
+                showMessage('Developer tools are restricted in admin portal for security.', 'error');
+            }
+        });
+
+        // Session timeout warning (demo)
+        setTimeout(() => {
+            if (loginStep === 1) {
+                showMessage('For security, please complete your login within 5 minutes.', 'error');
+            }
+        }, 300000); // 5 minutes
+    </script>
+</body>
+</html>

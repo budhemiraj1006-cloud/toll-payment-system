@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Confirmation Test - Toll Plaza System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            padding: 10px;
+            border: 1px solid #bee5eb;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .hidden {
+            display: none;
+        }
+        .status-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        .otp-input {
+            text-align: center;
+            font-size: 18px;
+            letter-spacing: 2px;
+            width: 120px !important;
+        }
+        .step {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-left: 4px solid #3498db;
+            background-color: #ecf0f1;
+        }
+        .step h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        pre {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Payment Confirmation Workflow Test</h1>
+        
+        <!-- Step 1: Pre-validation -->
+        <div class="step">
+            <h3>Step 1: Pre-validate Payment</h3>
+            <div class="form-group">
+                <label for="tollPlazaId">Toll Plaza ID:</label>
+                <input type="number" id="tollPlazaId" value="1" required>
+            </div>
+            <div class="form-group">
+                <label for="vehicleId">Vehicle ID:</label>
+                <input type="number" id="vehicleId" value="1" required>
+            </div>
+            <div class="form-group">
+                <label for="paymentMethod">Payment Method:</label>
+                <select id="paymentMethod">
+                    <option value="WALLET">Wallet</option>
+                    <option value="UPI">UPI</option>
+                    <option value="CARD">Card</option>
+                    <option value="NETBANKING">Net Banking</option>
+                </select>
+            </div>
+            <button onclick="preValidatePayment()">Pre-validate Payment</button>
+            <div id="preValidationResult"></div>
+        </div>
+
+        <!-- Step 2: Initiate Payment Confirmation -->
+        <div class="step">
+            <h3>Step 2: Initiate Payment Confirmation</h3>
+            <button id="initiateBtn" onclick="initiatePaymentConfirmation()" disabled>Initiate Payment Confirmation</button>
+            <div id="initiateResult"></div>
+        </div>
+
+        <!-- Step 3: OTP Verification -->
+        <div class="step" id="otpStep" style="display: none;">
+            <h3>Step 3: OTP Verification</h3>
+            <div class="form-group">
+                <label for="otpInput">Enter OTP:</label>
+                <input type="text" id="otpInput" class="otp-input" maxlength="6" placeholder="123456">
+            </div>
+            <button onclick="verifyOTP()">Verify OTP</button>
+            <button onclick="resendOTP()">Resend OTP</button>
+            <div id="otpResult"></div>
+        </div>
+
+        <!-- Step 4: Payment Status -->
+        <div class="step">
+            <h3>Step 4: Payment Status</h3>
+            <button id="statusBtn" onclick="checkPaymentStatus()" disabled>Check Status</button>
+            <button onclick="cancelPayment()" id="cancelBtn" disabled>Cancel Payment</button>
+            <div id="statusResult"></div>
+        </div>
+
+        <!-- Real-time Status Updates -->
+        <div class="status-section">
+            <h3>Current Session Status</h3>
+            <div id="sessionStatus">No active session</div>
+        </div>
+    </div>
+
+    <script>
+        let currentSessionId = null;
+        let statusCheckInterval = null;
+
+        // Pre-validate payment
+        async function preValidatePayment() {
+            const tollPlazaId = document.getElementById('tollPlazaId').value;
+            const vehicleId = document.getElementById('vehicleId').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+
+            const requestBody = {
+                tollPlazaId: parseInt(tollPlazaId),
+                vehicleId: parseInt(vehicleId),
+                paymentMethod: paymentMethod
+            };
+
+            try {
+                const response = await fetch('/api/payments/confirmation/pre-validate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const result = await response.json();
+                displayResult('preValidationResult', result, response.ok);
+
+                if (response.ok && result.valid) {
+                    document.getElementById('initiateBtn').disabled = false;
+                    showInfo('preValidationResult', `✅ Validation successful! Amount: ₹${result.validatedAmount}`);
+                }
+            } catch (error) {
+                displayError('preValidationResult', 'Pre-validation failed: ' + error.message);
+            }
+        }
+
+        // Initiate payment confirmation
+        async function initiatePaymentConfirmation() {
+            const tollPlazaId = document.getElementById('tollPlazaId').value;
+            const vehicleId = document.getElementById('vehicleId').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+
+            const requestBody = {
+                tollPlazaId: parseInt(tollPlazaId),
+                vehicleId: parseInt(vehicleId),
+                paymentMethod: paymentMethod
+            };
+
+            try {
+                const response = await fetch('/api/payments/confirmation/initiate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const result = await response.json();
+                displayResult('initiateResult', result, response.ok);
+
+                if (response.ok && result.success) {
+                    currentSessionId = result.sessionId;
+                    document.getElementById('statusBtn').disabled = false;
+                    document.getElementById('cancelBtn').disabled = false;
+
+                    if (result.requiresOtp) {
+                        document.getElementById('otpStep').style.display = 'block';
+                        showSuccess('initiateResult', `✅ Payment initiated! Session ID: ${currentSessionId}. OTP sent to your phone.`);
+                    } else if (result.redirectUrl) {
+                        showInfo('initiateResult', `🔄 Redirecting to: ${result.redirectUrl}`);
+                    } else {
+                        showSuccess('initiateResult', `✅ Payment initiated! Session ID: ${currentSessionId}`);
+                    }
+
+                    // Start status checking
+                    startStatusChecking();
+                }
+            } catch (error) {
+                displayError('initiateResult', 'Payment initiation failed: ' + error.message);
+            }
+        }
+
+        // Verify OTP
+        async function verifyOTP() {
+            if (!currentSessionId) {
+                displayError('otpResult', 'No active session');
+                return;
+            }
+
+            const otp = document.getElementById('otpInput').value;
+            if (!otp || otp.length !== 6) {
+                displayError('otpResult', 'Please enter a valid 6-digit OTP');
+                return;
+            }
+
+            const requestBody = {
+                sessionId: currentSessionId,
+                otp: otp
+            };
+
+            try {
+                const response = await fetch('/api/payments/confirmation/verify-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const result = await response.json();
+                displayResult('otpResult', result, response.ok);
+
+                if (response.ok && result.success) {
+                    showSuccess('otpResult', '✅ OTP verified successfully! Processing payment...');
+                    document.getElementById('otpInput').disabled = true;
+                }
+            } catch (error) {
+                displayError('otpResult', 'OTP verification failed: ' + error.message);
+            }
+        }
+
+        // Resend OTP
+        async function resendOTP() {
+            if (!currentSessionId) {
+                displayError('otpResult', 'No active session');
+                return;
+            }
+
+            const requestBody = {
+                sessionId: currentSessionId
+            };
+
+            try {
+                const response = await fetch('/api/payments/confirmation/resend-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    showSuccess('otpResult', '📱 OTP resent successfully!');
+                } else {
+                    displayError('otpResult', result.message || 'Failed to resend OTP');
+                }
+            } catch (error) {
+                displayError('otpResult', 'OTP resend failed: ' + error.message);
+            }
+        }
+
+        // Check payment status
+        async function checkPaymentStatus() {
+            if (!currentSessionId) {
+                displayError('statusResult', 'No active session');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/payments/confirmation/status/${currentSessionId}`);
+                const result = await response.json();
+                
+                displayResult('statusResult', result, response.ok);
+                updateSessionStatus(result);
+
+            } catch (error) {
+                displayError('statusResult', 'Status check failed: ' + error.message);
+            }
+        }
+
+        // Cancel payment
+        async function cancelPayment() {
+            if (!currentSessionId) {
+                displayError('statusResult', 'No active session');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to cancel this payment?')) {
+                return;
+            }
+
+            const requestBody = {
+                sessionId: currentSessionId
+            };
+
+            try {
+                const response = await fetch('/api/payments/confirmation/cancel', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const result = await response.json();
+                displayResult('statusResult', result, response.ok);
+
+                if (response.ok && result.success) {
+                    showInfo('statusResult', '❌ Payment cancelled successfully');
+                    stopStatusChecking();
+                    currentSessionId = null;
+                    document.getElementById('statusBtn').disabled = true;
+                    document.getElementById('cancelBtn').disabled = true;
+                }
+            } catch (error) {
+                displayError('statusResult', 'Payment cancellation failed: ' + error.message);
+            }
+        }
+
+        // Start automatic status checking
+        function startStatusChecking() {
+            if (statusCheckInterval) {
+                clearInterval(statusCheckInterval);
+            }
+
+            statusCheckInterval = setInterval(() => {
+                if (currentSessionId) {
+                    checkPaymentStatus();
+                } else {
+                    stopStatusChecking();
+                }
+            }, 3000); // Check every 3 seconds
+        }
+
+        // Stop automatic status checking
+        function stopStatusChecking() {
+            if (statusCheckInterval) {
+                clearInterval(statusCheckInterval);
+                statusCheckInterval = null;
+            }
+        }
+
+        // Update session status display
+        function updateSessionStatus(statusData) {
+            const statusDiv = document.getElementById('sessionStatus');
+            if (statusData) {
+                statusDiv.innerHTML = `
+                    <strong>Session ID:</strong> ${statusData.sessionId}<br>
+                    <strong>Status:</strong> ${statusData.status}<br>
+                    <strong>Message:</strong> ${statusData.message || 'N/A'}<br>
+                    <strong>Transaction ID:</strong> ${statusData.transactionId || 'N/A'}<br>
+                    <strong>Confirmation Method:</strong> ${statusData.confirmationMethod || 'N/A'}<br>
+                    <strong>OTP Verified:</strong> ${statusData.otpVerified ? 'Yes' : 'No'}<br>
+                    <strong>Is Terminal:</strong> ${statusData.isTerminal ? 'Yes' : 'No'}
+                `;
+
+                // Stop checking if terminal state reached
+                if (statusData.isTerminal) {
+                    stopStatusChecking();
+                    document.getElementById('cancelBtn').disabled = true;
+                }
+            }
+        }
+
+        // Helper functions
+        function displayResult(elementId, result, isSuccess) {
+            const element = document.getElementById(elementId);
+            const resultDiv = document.createElement('div');
+            resultDiv.innerHTML = `
+                <pre>${JSON.stringify(result, null, 2)}</pre>
+            `;
+            
+            // Clear previous results
+            const existingPre = element.querySelector('pre');
+            if (existingPre) {
+                existingPre.remove();
+            }
+            
+            element.appendChild(resultDiv);
+        }
+
+        function showSuccess(elementId, message) {
+            const element = document.getElementById(elementId);
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.textContent = message;
+            element.appendChild(successDiv);
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            element.appendChild(errorDiv);
+        }
+
+        function showInfo(elementId, message) {
+            const element = document.getElementById(elementId);
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'info';
+            infoDiv.textContent = message;
+            element.appendChild(infoDiv);
+        }
+
+        function displayError(elementId, message) {
+            showError(elementId, message);
+        }
+
+        // Clear results when page loads
+        window.onload = function() {
+            // You can add any initialization logic here
+            console.log('Payment Confirmation Test Page Loaded');
+        };
+
+        // Clean up on page unload
+        window.onbeforeunload = function() {
+            stopStatusChecking();
+        };
+    </script>
+</body>
+</html>

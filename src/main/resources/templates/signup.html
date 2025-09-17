@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toll Plaza System - Sign Up</title>
+    <style>
+        body{font-family:Arial,Helvetica,sans-serif;background:#f8fafc;margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh}
+        .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,.05);padding:24px;max-width:420px;width:100%}
+        h2{margin:0 0 16px}
+        .form-group{margin-bottom:12px}
+        label{display:block;margin:0 0 6px;color:#374151;font-weight:600}
+        input{width:100%;padding:10px;border:2px solid #e5e7eb;border-radius:6px;font-size:14px}
+        input:focus{outline:none;border-color:#6366f1}
+        .btn{width:100%;padding:12px;background:#6366f1;color:#fff;border:none;border-radius:8px;cursor:pointer}
+        .muted{margin-top:10px;color:#6b7280;font-size:12px;text-align:center}
+        .error{color:#dc2626;text-align:center;margin:8px 0}
+        .ok{color:#16a34a;text-align:center;margin:8px 0}
+    </style>
+    <script>
+        function validateForm() {
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const fullName = document.getElementById('fullName').value.trim();
+            
+            // Clear previous errors
+            clearErrors();
+            
+            let isValid = true;
+            
+            // Username validation
+            if (!username || username.length < 3) {
+                showFieldError('username', 'Username must be at least 3 characters long');
+                isValid = false;
+            } else if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                showFieldError('username', 'Username can only contain letters, numbers, and underscores');
+                isValid = false;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email) {
+                showFieldError('email', 'Email is required');
+                isValid = false;
+            } else if (!emailRegex.test(email)) {
+                showFieldError('email', 'Please enter a valid email address');
+                isValid = false;
+            }
+            
+            // Password validation
+            if (!password || password.length < 6) {
+                showFieldError('password', 'Password must be at least 6 characters long');
+                isValid = false;
+            } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) {
+                showFieldError('password', 'Password must contain at least one uppercase letter, one lowercase letter, and one number');
+                isValid = false;
+            }
+            
+            // Full name validation
+            if (!fullName || fullName.length < 2) {
+                showFieldError('fullName', 'Full name must be at least 2 characters long');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        function clearErrors() {
+            document.querySelectorAll('.field-error').forEach(el => el.remove());
+            document.querySelectorAll('.error-border').forEach(el => el.classList.remove('error-border'));
+        }
+        
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            field.classList.add('error-border');
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'field-error';
+            errorDiv.style.color = '#dc2626';
+            errorDiv.style.fontSize = '12px';
+            errorDiv.style.marginTop = '4px';
+            errorDiv.textContent = message;
+            field.parentNode.appendChild(errorDiv);
+        }
+        
+        async function submitSignup(e){
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            const submitBtn = document.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span style="animation: spin 1s linear infinite;">⏳</span> Creating Account...';
+            
+            const payload={
+                username: document.getElementById('username').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value,
+                fullName: document.getElementById('fullName').value.trim()
+            };
+            
+            try {
+                const res = await fetch('/api/auth/signup',{
+                    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
+                });
+                
+                const box=document.getElementById('msg');
+                
+                if(res.ok) { 
+                    const data = await res.json();
+                    box.className='ok'; 
+                    box.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #16a34a;">✅</span>
+                            <span>Account created successfully! Redirecting to login...</span>
+                        </div>
+                    `;
+                    
+                    // Redirect to login page after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = '/login?signup=success&username=' + encodeURIComponent(payload.username);
+                    }, 2000);
+                } else {
+                    let errorMessage = 'Signup failed';
+                    try {
+                        const errorData = await res.json();
+                        errorMessage = errorData.message || errorData.error || errorMessage;
+                    } catch {
+                        errorMessage = await res.text() || errorMessage;
+                    }
+                    
+                    box.className='error';
+                    box.innerHTML = `
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #dc2626;">❌</span>
+                            <span>${errorMessage}</span>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                const box=document.getElementById('msg');
+                box.className='error';
+                box.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="color: #dc2626;">❌</span>
+                        <span>Network error. Please check your connection and try again.</span>
+                    </div>
+                `;
+                console.error('Signup error:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        }
+        
+        // Add CSS for animations and error styling
+        document.addEventListener('DOMContentLoaded', function() {
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes spin { 
+                    to { transform: rotate(360deg); } 
+                }
+                .error-border {
+                    border-color: #dc2626 !important;
+                    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
+                }
+                .password-strength {
+                    margin-top: 8px;
+                    font-size: 12px;
+                }
+                .strength-indicator {
+                    display: flex;
+                    gap: 4px;
+                    margin: 4px 0;
+                }
+                .strength-bar {
+                    height: 4px;
+                    flex: 1;
+                    background: #e5e7eb;
+                    border-radius: 2px;
+                    transition: background-color 0.3s ease;
+                }
+                .strength-bar.weak { background: #dc2626; }
+                .strength-bar.medium { background: #f59e0b; }
+                .strength-bar.strong { background: #16a34a; }
+            `;
+            document.head.appendChild(style);
+            
+            // Add password strength indicator
+            const passwordField = document.getElementById('password');
+            const strengthDiv = document.createElement('div');
+            strengthDiv.className = 'password-strength';
+            strengthDiv.innerHTML = `
+                <div class="strength-indicator">
+                    <div class="strength-bar"></div>
+                    <div class="strength-bar"></div>
+                    <div class="strength-bar"></div>
+                </div>
+                <div id="strength-text" style="color: #6b7280;">Password strength will appear here</div>
+            `;
+            passwordField.parentNode.appendChild(strengthDiv);
+            
+            passwordField.addEventListener('input', function() {
+                const password = this.value;
+                const bars = strengthDiv.querySelectorAll('.strength-bar');
+                const strengthText = document.getElementById('strength-text');
+                
+                let strength = 0;
+                let strengthLabel = 'Very Weak';
+                
+                if (password.length >= 6) strength++;
+                if (/[a-z]/.test(password)) strength++;
+                if (/[A-Z]/.test(password)) strength++;
+                if (/\d/.test(password)) strength++;
+                if (/[^\w\s]/.test(password)) strength++;
+                
+                bars.forEach(bar => {
+                    bar.className = 'strength-bar';
+                });
+                
+                if (strength <= 2) {
+                    strengthLabel = 'Weak';
+                    bars[0].classList.add('weak');
+                } else if (strength <= 3) {
+                    strengthLabel = 'Medium';
+                    bars[0].classList.add('medium');
+                    bars[1].classList.add('medium');
+                } else {
+                    strengthLabel = 'Strong';
+                    bars[0].classList.add('strong');
+                    bars[1].classList.add('strong');
+                    bars[2].classList.add('strong');
+                }
+                
+                strengthText.textContent = password.length > 0 ? `Password strength: ${strengthLabel}` : 'Password strength will appear here';
+            });
+        });
+    </script>
+</head>
+<body>
+    <div class="card">
+        <h2>Create your account</h2>
+        <form onsubmit="submitSignup(event)">
+            <div class="form-group"><label>Full Name</label><input id="fullName" placeholder="e.g. Raj Kumar" required></div>
+            <div class="form-group"><label>Username</label><input id="username" placeholder="e.g. raj_kumar" required></div>
+            <div class="form-group"><label>Email</label><input id="email" type="email" placeholder="you@example.com" required></div>
+            <div class="form-group"><label>Password</label><input id="password" type="password" minlength="6" placeholder="At least 6 characters" required></div>
+            <button class="btn" type="submit">Sign Up</button>
+            <div id="msg" class="muted"></div>
+        </form>
+        <p class="muted">Already have an account? <a href="/login">Sign in</a></p>
+    </div>
+</body>
+</html>
+
+

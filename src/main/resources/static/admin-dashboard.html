@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Admin Dashboard - Toll Plaza System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Indian Flag Inspired Colors */
+            --saffron: #FF9933;
+            --saffron-light: #FFB366;
+            --saffron-dark: #E6851F;
+            --white: #FFFFFF;
+            --green: #138808;
+            --green-light: #4CAF50;
+            --green-dark: #0F6B07;
+            --navy: #000080;
+            --navy-light: #1E3A8A;
+            --navy-dark: #000066;
+            --gold: #FFD700;
+            --cream: #FFF8E1;
+            --light-gray: #F8FAFC;
+            --shadow: rgba(0, 0, 128, 0.15);
+            --shadow-hover: rgba(255, 153, 51, 0.25);
+            --gradient-tricolor: linear-gradient(180deg, var(--saffron) 0%, var(--white) 50%, var(--green) 100%);
+            --gradient-primary: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            --gradient-secondary: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            --border-radius: 16px;
+            --animation-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--navy-dark);
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #FF9933, #138808, #000080, #FFD700);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2rem;
+            margin: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(255, 153, 51, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .admin-icon {
+            font-size: 2rem;
+            color: var(--saffron);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .title-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .title-text p {
+            color: var(--navy-light);
+            opacity: 0.8;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all var(--animation-speed);
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--shadow-hover);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all var(--animation-speed);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 48px var(--shadow-hover);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .card-content h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--navy-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-content p {
+            color: var(--navy-light);
+            opacity: 0.8;
+        }
+
+        .stats-number {
+            font-size: 3rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            background: var(--gradient-secondary);
+            color: white;
+            padding: 1rem;
+            border-radius: 12px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            transition: all var(--animation-speed);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--shadow-hover);
+            color: white;
+        }
+
+        /* Recent Activity */
+        .activity-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content h4 {
+            font-weight: 500;
+            color: var(--navy-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-content p {
+            font-size: 0.9rem;
+            color: var(--navy-light);
+            opacity: 0.8;
+        }
+
+        .activity-time {
+            color: var(--navy-light);
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .admin-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                padding: 0.5rem;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="admin-title">
+            <div class="admin-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="title-text">
+                <h1>Admin Dashboard</h1>
+                <p>Toll Plaza Management System</p>
+            </div>
+        </div>
+        <div class="admin-actions">
+            <a href="#" class="btn btn-secondary">
+                <i class="fas fa-bell"></i>
+                Notifications
+            </a>
+            <a href="index.html" class="btn btn-primary">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </div>
+    </header>
+
+    <!-- Dashboard Container -->
+    <main class="dashboard-container">
+        <!-- Statistics Cards -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-road"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Toll Plazas</h3>
+                    <p>Active toll collection points</p>
+                </div>
+            </div>
+            <div class="stats-number" id="totalPlazas">0</div>
+            <div class="quick-actions">
+                <a href="/admin/plazas" class="action-btn">
+                    <i class="fas fa-eye"></i>
+                    View All
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-plus"></i>
+                    Add New
+                </a>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Total Users</h3>
+                    <p>Registered system users</p>
+                </div>
+            </div>
+            <div class="stats-number" id="totalUsers">0</div>
+            <div class="quick-actions">
+                <a href="/admin/users" class="action-btn">
+                    <i class="fas fa-list"></i>
+                    User List
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-user-plus"></i>
+                    Add User
+                </a>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Daily Revenue</h3>
+                    <p>Today's toll collection</p>
+                </div>
+            </div>
+            <div class="stats-number" id="dailyRevenue">₹0</div>
+            <div class="quick-actions">
+                <a href="/admin/transactions" class="action-btn">
+                    <i class="fas fa-chart-line"></i>
+                    View Details
+                </a>
+                <a href="/admin/reports/daily" class="action-btn">
+                    <i class="fas fa-file-alt"></i>
+                    Reports
+                </a>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-car"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Vehicles Today</h3>
+                    <p>Processed through tolls</p>
+                </div>
+            </div>
+            <div class="stats-number" id="vehiclesToday">0</div>
+            <div class="quick-actions">
+                <a href="#" class="action-btn">
+                    <i class="fas fa-traffic-light"></i>
+                    Live Traffic
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-history"></i>
+                    History
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="dashboard-card" style="grid-column: span 2;">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Recent Activity</h3>
+                    <p>Latest system events and transactions</p>
+                </div>
+            </div>
+            <div class="activity-list">
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>New User Registration</h4>
+                        <p>Rajesh Kumar registered with vehicle MH12AB1234</p>
+                    </div>
+                    <div class="activity-time">2 minutes ago</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>Payment Processed</h4>
+                        <p>₹85 toll payment at Mumbai-Pune Plaza</p>
+                    </div>
+                    <div class="activity-time">5 minutes ago</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>Toll Plaza Status</h4>
+                        <p>Delhi-Jaipur Plaza came online after maintenance</p>
+                    </div>
+                    <div class="activity-time">15 minutes ago</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>System Alert</h4>
+                        <p>High traffic detected at Bangalore-Chennai Plaza</p>
+                    </div>
+                    <div class="activity-time">23 minutes ago</div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>Daily Report Generated</h4>
+                        <p>Revenue report for October 9, 2025 is ready</p>
+                    </div>
+                    <div class="activity-time">1 hour ago</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Management -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Quick Management</h3>
+                    <p>System administration tools</p>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <a href="/admin/rates" class="action-btn">
+                    <i class="fas fa-rupee-sign"></i>
+                    Toll Rates
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-wrench"></i>
+                    Settings
+                </a>
+                <a href="#" class="action-btn">
+                    <i class="fas fa-database"></i>
+                    Backup
+                </a>
+                <a href="/admin/reports/monthly" class="action-btn">
+                    <i class="fas fa-chart-bar"></i>
+                    Analytics
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Fetch real data and update dashboard
+        async function fetchDashboardData() {
+            try {
+                // Fetch dashboard stats from admin API
+                const statsResponse = await fetch('/admin/api/stats');
+                if (statsResponse.ok) {
+                    const stats = await statsResponse.json();
+                    
+                    // Update dashboard with real stats
+                    animateNumber(document.getElementById('dailyRevenue'), stats.todayRevenue || 0, '₹');
+                    animateNumber(document.getElementById('totalUsers'), stats.totalUsers || 0);
+                    animateNumber(document.getElementById('totalPlazas'), stats.totalPlazas || 0);
+                    animateNumber(document.getElementById('vehiclesToday'), stats.vehiclesToday || 0);
+                    
+                    console.log('Dashboard stats updated:', stats);
+                } else {
+                    console.warn('Failed to fetch admin stats, falling back to transaction-based calculation');
+                    await fetchTransactionBasedData();
+                }
+                
+                // Fetch transactions for recent activity
+                const transactionsResponse = await fetch('/api/transactions');
+                if (transactionsResponse.ok) {
+                    const transactions = await transactionsResponse.json();
+                    updateRecentActivity(transactions.slice(0, 5));
+                }
+                
+                // Fetch and display user data summary (for additional features)
+                await fetchUserDataSummary();
+                
+            } catch (error) {
+                console.error('Error fetching dashboard data:', error);
+                // Fallback to transaction-based calculation
+                await fetchTransactionBasedData();
+            }
+        }
+        
+        // Fallback function using transaction-based calculation
+        async function fetchTransactionBasedData() {
+            try {
+                const transactionsResponse = await fetch('/api/transactions');
+                const transactions = transactionsResponse.ok ? await transactionsResponse.json() : [];
+                
+                // Calculate today's revenue (completed transactions from today)
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const todayTransactions = transactions.filter(t => {
+                    const txDate = new Date(t.transactionTime);
+                    return txDate >= today && t.paymentStatus === 'COMPLETED';
+                });
+                
+                const dailyRevenue = todayTransactions.reduce((sum, t) => sum + (parseFloat(t.amount) || 0), 0);
+                const vehiclesToday = todayTransactions.length;
+                
+                // Fetch user count (approximate from transaction users)
+                const uniqueUsers = new Set(transactions.map(t => t.user?.id).filter(id => id)).size;
+                
+                // Fetch plaza count (approximate from transaction plazas)
+                const uniquePlazas = new Set(transactions.map(t => t.tollPlaza?.id).filter(id => id)).size;
+                
+                // Update dashboard with calculated data
+                animateNumber(document.getElementById('dailyRevenue'), dailyRevenue, '₹');
+                animateNumber(document.getElementById('totalUsers'), uniqueUsers);
+                animateNumber(document.getElementById('totalPlazas'), uniquePlazas);
+                animateNumber(document.getElementById('vehiclesToday'), vehiclesToday);
+                
+            } catch (error) {
+                console.error('Error in fallback data fetch:', error);
+                // Final fallback to zero values
+                document.getElementById('dailyRevenue').textContent = '₹0';
+                document.getElementById('totalUsers').textContent = '0';
+                document.getElementById('totalPlazas').textContent = '0';
+                document.getElementById('vehiclesToday').textContent = '0';
+            }
+        }
+        
+        // Fetch user data summary for additional dashboard features
+        async function fetchUserDataSummary() {
+            try {
+                const usersResponse = await fetch('/admin/api/users/stats');
+                if (usersResponse.ok) {
+                    const userStats = await usersResponse.json();
+                    console.log('User statistics:', userStats);
+                    // You can use userStats.activeUsers, userStats.inactiveUsers, etc.
+                    // for additional dashboard features if needed
+                }
+            } catch (error) {
+                console.warn('Could not fetch detailed user statistics:', error);
+            }
+        }
+        
+        // Update recent activity with real transaction data
+        function updateRecentActivity(recentTransactions) {
+            const activityList = document.querySelector('.activity-list');
+            if (!recentTransactions || recentTransactions.length === 0) return;
+            
+            activityList.innerHTML = '';
+            
+            recentTransactions.forEach((tx, index) => {
+                const activityItem = document.createElement('div');
+                activityItem.className = 'activity-item';
+                
+                const timeAgo = getTimeAgo(tx.transactionTime);
+                const userName = tx.user?.fullName || tx.user?.username || 'Unknown User';
+                const vehiclePlate = tx.vehicle?.licensePlate || 'N/A';
+                const plazaName = tx.tollPlaza?.name || 'Unknown Plaza';
+                const amount = tx.amount ? `₹${parseFloat(tx.amount).toFixed(0)}` : '₹0';
+                
+                let icon, title, description;
+                
+                switch (tx.transactionType) {
+                    case 'TOLL_PAYMENT':
+                        icon = 'credit-card';
+                        title = 'Payment Processed';
+                        description = `${amount} toll payment at ${plazaName}`;
+                        break;
+                    case 'ENTRY':
+                        icon = 'sign-in-alt';
+                        title = 'Vehicle Entry';
+                        description = `${vehiclePlate} entered at ${plazaName}`;
+                        break;
+                    case 'EXIT':
+                        icon = 'sign-out-alt';
+                        title = 'Vehicle Exit';
+                        description = `${vehiclePlate} exited from ${plazaName}`;
+                        break;
+                    default:
+                        icon = 'circle';
+                        title = 'Transaction';
+                        description = `${userName} - ${vehiclePlate}`;
+                }
+                
+                activityItem.innerHTML = `
+                    <div class="activity-icon">
+                        <i class="fas fa-${icon}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>${title}</h4>
+                        <p>${description}</p>
+                    </div>
+                    <div class="activity-time">${timeAgo}</div>
+                `;
+                
+                activityList.appendChild(activityItem);
+            });
+        }
+        
+        // Helper function to format time ago
+        function getTimeAgo(dateString) {
+            try {
+                const date = new Date(dateString);
+                const now = new Date();
+                const diffMinutes = Math.floor((now - date) / (1000 * 60));
+                
+                if (diffMinutes < 1) return 'Just now';
+                if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes > 1 ? 's' : ''} ago`;
+                
+                const diffHours = Math.floor(diffMinutes / 60);
+                if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+                
+                const diffDays = Math.floor(diffHours / 24);
+                return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+            } catch (error) {
+                return 'Unknown';
+            }
+        }
+        
+        // Add some interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Fetch and display real dashboard data
+            fetchDashboardData();
+            
+            // Refresh data every 30 seconds
+            setInterval(fetchDashboardData, 30000);
+        });
+
+        function animateNumber(element, target, prefix = '') {
+            if (!element) return;
+            
+            let current = 0;
+            const increment = target / 100;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    if (prefix === '₹') {
+                        element.textContent = '₹' + Math.floor(target).toLocaleString();
+                    } else {
+                        element.textContent = Math.floor(target).toLocaleString();
+                    }
+                    clearInterval(timer);
+                } else {
+                    if (prefix === '₹') {
+                        element.textContent = '₹' + Math.floor(current).toLocaleString();
+                    } else {
+                        element.textContent = Math.floor(current).toLocaleString();
+                    }
+                }
+            }, 20);
+        }
+
+        // Update time for activity items
+        function updateActivityTimes() {
+            const times = document.querySelectorAll('.activity-time');
+            times.forEach((time, index) => {
+                const minutes = [2, 5, 15, 23, 60][index] + Math.floor(Date.now() / 60000);
+                if (minutes < 60) {
+                    time.textContent = minutes + ' minutes ago';
+                } else if (minutes < 1440) {
+                    time.textContent = Math.floor(minutes / 60) + ' hours ago';
+                } else {
+                    time.textContent = Math.floor(minutes / 1440) + ' days ago';
+                }
+            });
+        }
+
+        // Update activity times every minute
+        setInterval(updateActivityTimes, 60000);
+    </script>
+</body>
+</html>

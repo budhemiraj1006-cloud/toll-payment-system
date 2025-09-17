@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toll Plaza Information System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .toll-plaza-card {
+            transition: transform 0.2s ease-in-out;
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .toll-plaza-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        .rate-badge {
+            font-size: 0.8rem;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <div class="header-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-0"><i class="fas fa-road"></i> Toll Plaza Information System</h1>
+                    <p class="mb-0 mt-2">Find toll rates and plaza information</p>
+                </div>
+                <div class="col-md-4">
+                    <form th:action="@{/toll-plazas}" method="get" class="d-flex">
+                        <input type="text" class="form-control" name="search" 
+                               th:value="${searchTerm}" placeholder="Search by name or location...">
+                        <button class="btn btn-light ms-2" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <!-- Search Results Info -->
+        <div th:if="${searchTerm}" class="alert alert-info">
+            <i class="fas fa-info-circle"></i> 
+            Showing results for: <strong th:text="${searchTerm}"></strong>
+            <a th:href="@{/toll-plazas}" class="btn btn-sm btn-outline-primary ms-2">Clear Search</a>
+        </div>
+
+        <!-- Error Message -->
+        <div th:if="${param.error}" class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i> 
+            Toll plaza not found!
+        </div>
+
+        <!-- Toll Plazas Grid -->
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4" th:each="tollPlaza : ${tollPlazas}">
+                <div class="card toll-plaza-card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span th:text="${tollPlaza.name}">Plaza Name</span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted mb-2">
+                            <i class="fas fa-location-dot"></i>
+                            <span th:text="${tollPlaza.location}">Location</span>
+                        </p>
+                        
+                        <p class="card-text" th:if="${tollPlaza.description}" 
+                           th:text="${tollPlaza.description}">Description</p>
+                        
+                        <div class="toll-rates mb-3">
+                            <h6 class="text-primary">
+                                <i class="fas fa-money-bill"></i> Toll Rates
+                            </h6>
+                            <div th:if="${tollPlaza.tollRates != null and !tollPlaza.tollRates.empty}">
+                                <span th:each="rate : ${tollPlaza.tollRates}" 
+                                      class="badge bg-secondary me-1 mb-1 rate-badge">
+                                    <span th:text="${rate.vehicleType}">Vehicle</span>: 
+                                    ₹<span th:text="${rate.rate}">0.00</span>
+                                </span>
+                            </div>
+                            <div th:if="${tollPlaza.tollRates == null or tollPlaza.tollRates.empty}">
+                                <span class="text-muted">No rates available</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a th:href="@{'/toll-plazas/' + ${tollPlaza.id}}" 
+                           class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Results Message -->
+        <div th:if="${tollPlazas.empty}" class="text-center py-5">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No toll plazas found</h4>
+            <p class="text-muted">Try adjusting your search criteria</p>
+            <a th:href="@{/toll-plazas}" class="btn btn-primary">View All Toll Plazas</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
