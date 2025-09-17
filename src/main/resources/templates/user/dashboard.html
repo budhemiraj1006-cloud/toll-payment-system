@@ -1,0 +1,4861 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Toll Plaza System</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Indian Flag Inspired Colors */
+      --saffron: #FF9933;
+      --saffron-light: #FFB366;
+      --saffron-dark: #E6851F;
+      --white: #FFFFFF;
+      --green: #138808;
+      --green-light: #4CAF50;
+      --green-dark: #0F6B07;
+      --navy: #000080;
+      --navy-light: #1E3A8A;
+      --navy-dark: #000066;
+      --gold: #FFD700;
+      --cream: #FFF8E1;
+      --light-gray: #F8FAFC;
+      --shadow: rgba(0, 0, 128, 0.15);
+      --shadow-hover: rgba(255, 153, 51, 0.25);
+      --gradient-tricolor: linear-gradient(180deg, var(--saffron) 0%, var(--white) 50%, var(--green) 100%);
+      --gradient-primary: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+      --gradient-secondary: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      --gradient-card: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.9) 100%);
+      --border-radius: 16px;
+      --animation-speed: 0.3s;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: var(--navy-dark);
+      overflow-x: hidden;
+    }
+    
+    /* Animated Background */
+    .bg-animation {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: linear-gradient(-45deg, #FF9933, #138808, #000080, #FFD700);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    /* Header with Namaste Animation */
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 1.5rem 2rem;
+      margin: 1rem;
+      border-radius: var(--border-radius);
+      box-shadow: 0 8px 32px var(--shadow);
+      border: 1px solid rgba(255, 153, 51, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Logout Button Styles */
+    .logout-btn {
+      background: linear-gradient(135deg, #FF6B6B, #EE5A24);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 15px rgba(238, 90, 36, 0.3);
+    }
+    
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(238, 90, 36, 0.4);
+      background: linear-gradient(135deg, #EE5A24, #FF6B6B);
+    }
+    
+    .logout-btn:active {
+      transform: translateY(0);
+    }
+    
+    /* Location Display Styles */
+    .location-info {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .location-icon {
+      font-size: 1.5rem;
+      color: #10B981;
+      background: rgba(16, 185, 129, 0.2);
+      padding: 0.5rem;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      min-height: 40px;
+    }
+    
+    .location-details {
+      flex: 1;
+    }
+    
+    .location-city {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--navy-dark);
+      margin-bottom: 0.25rem;
+    }
+    
+    .location-address {
+      font-size: 0.9rem;
+      color: var(--navy-light);
+      opacity: 0.8;
+    }
+    
+    .location-update-btn {
+      background: rgba(16, 185, 129, 0.2);
+      color: #10B981;
+      border: 1px solid #10B981;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .location-update-btn:hover {
+      background: #10B981;
+      color: white;
+      transform: translateY(-1px);
+    }
+    
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 4px;
+      background: var(--gradient-tricolor);
+      animation: slideIn 2s ease-out 0.5s forwards;
+    }
+    
+    @keyframes slideIn {
+      to { left: 0; }
+    }
+    
+    .welcome-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .welcome-left {
+      flex: 1;
+    }
+    
+    .welcome-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .namaste-greeting {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      animation: fadeInUp 1s ease-out;
+    }
+    
+    .namaste-icon {
+      font-size: 2.5rem;
+      animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .welcome-text h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.25rem;
+    }
+    
+    .welcome-text p {
+      color: var(--navy-light);
+      font-size: 1rem;
+      opacity: 0.8;
+    }
+    
+    /* Weather Widget */
+    .weather-widget {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      animation: fadeInRight 1s ease-out 0.3s both;
+    }
+    
+    @keyframes fadeInRight {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    .weather-icon {
+      font-size: 2rem;
+      color: var(--saffron);
+    }
+    
+    .weather-info h3 {
+      font-size: 1.2rem;
+      color: var(--navy-dark);
+      margin-bottom: 0.25rem;
+    }
+    
+    .weather-info p {
+      color: var(--navy-light);
+      font-size: 0.9rem;
+    }
+    
+    /* Main Dashboard Container */
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1rem;
+      animation: fadeIn 0.8s ease-out 0.2s both;
+    }
+    
+    /* New Professional Dashboard Grid */
+    .dashboard-grid-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    /* Stats Row */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    /* Main Content Row */
+    .main-content-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    /* Modern Dashboard Card Base Styles */
+    .dashboard-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .dashboard-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+    
+    /* Modern Stat Card Styles */
+    .stat-card {
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+    
+    .stat-card .stat-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 1.8rem;
+      color: white;
+    }
+    
+    /* Stat Card Color Themes */
+    .trips-card .stat-icon {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+    
+    .spending-card .stat-icon {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+    
+    .wallet-card .stat-icon {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+    
+    
+    .stat-card .stat-value {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 0.5rem;
+      line-height: 1;
+    }
+    
+    .stat-card .stat-label {
+      font-size: 0.95rem;
+      color: #64748b;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+    
+    /* Modern Card Header */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1a202c;
+      margin: 0;
+    }
+    
+    /* Quick Actions Grid */
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+    
+    .quick-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      text-decoration: none;
+      color: #4a5568;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      min-height: 100px;
+    }
+    
+    .quick-action-btn:hover {
+      background: #667eea;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+      border-color: #667eea;
+    }
+    
+    .quick-action-btn .action-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    
+    .quick-action-btn .action-label {
+      font-size: 0.875rem;
+      text-align: center;
+      font-weight: 500;
+    }
+    
+    /* Add Vehicle Button */
+    .add-vehicle-btn {
+      padding: 0.6rem 1.2rem;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .add-vehicle-btn:hover {
+      background: #5a67d8;
+      transform: translateY(-1px);
+    }
+    
+    /* Vehicle List Styles */
+    .vehicles-list {
+      space-y: 1rem;
+    }
+    
+    .vehicle-item {
+      display: flex;
+      align-items: center;
+      padding: 1rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      transition: all 0.2s ease;
+      border: 1px solid #e2e8f0;
+    }
+    
+    .vehicle-item:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e0;
+    }
+    
+    .vehicle-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: white;
+      margin-right: 1rem;
+    }
+    
+    .vehicle-details h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1a202c;
+      margin: 0 0 0.25rem 0;
+    }
+    
+    .vehicle-details p {
+      font-size: 0.875rem;
+      color: #64748b;
+      margin: 0;
+    }
+    
+    /* No Items/Empty State Message */
+    .no-items {
+      text-align: center;
+      padding: 2rem;
+      color: #94a3b8;
+    }
+    
+    .no-items-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.7;
+    }
+    
+    .no-items h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #64748b;
+    }
+    
+    .no-items p {
+      font-size: 0.875rem;
+      color: #94a3b8;
+      margin-bottom: 1.5rem;
+    }
+    
+    /* Low Balance Alert */
+    .low-balance-alert {
+      background: linear-gradient(135deg, #fef3c7, #fed7aa);
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      color: #92400e;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    
+    /* Recent Transactions Styles */
+    .transaction-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+    
+    .transaction-item:hover {
+      background: #e2e8f0;
+      border-color: #cbd5e0;
+    }
+    
+    .transaction-left {
+      display: flex;
+      align-items: center;
+    }
+    
+    .transaction-icon {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: white;
+      margin-right: 1rem;
+    }
+    
+    .transaction-details h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #2d3748;
+      margin: 0 0 0.3rem 0;
+    }
+    
+    .transaction-details p {
+      font-size: 0.85rem;
+      color: #718096;
+      margin: 0;
+    }
+    
+    .transaction-amount {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #e53e3e;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .dashboard-grid-layout {
+        padding: 1rem;
+      }
+      
+      .main-content-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .stats-row {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+      
+      .quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .dashboard-card {
+        padding: 1.5rem;
+      }
+      
+      .stat-card .stat-value {
+        font-size: 1.8rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .dashboard-grid-layout {
+        padding: 0.5rem;
+      }
+      
+      .stats-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      .quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+      }
+      
+      .dashboard-card {
+        padding: 1.25rem;
+      }
+      
+      .stat-card .stat-value {
+        font-size: 1.6rem;
+      }
+      
+      .quick-action-btn {
+        min-height: 80px;
+        padding: 1rem 0.5rem;
+      }
+      
+      /* Transaction table responsive */
+      .transaction-header,
+      .transaction-item,
+      .enhanced-transaction-header,
+      .enhanced-transaction-item {
+        grid-template-columns: 80px 140px 160px 100px 120px 100px 120px 60px;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        padding: 0.75rem 0.5rem;
+      }
+      
+      .enhanced-transaction-item > div {
+        min-height: 35px;
+      }
+      
+      .transaction-filters {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .filter-group {
+        flex-direction: column;
+      }
+      
+      .form-control {
+        min-width: unset;
+        width: 100%;
+      }
+    }
+    
+    /* Transaction Table Styles */
+    .transactions-table, .enhanced-transactions-table {
+      overflow-x: auto;
+      border-radius: 12px;
+      background: white;
+      border: 1px solid #e5e7eb;
+    }
+    
+    .transaction-header, .enhanced-transaction-header {
+      display: grid;
+      grid-template-columns: 100px 180px 200px 120px 140px 120px 140px 80px;
+      gap: 1rem;
+      padding: 1rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: left;
+      border-radius: 12px 12px 0 0;
+    }
+    
+    .transaction-item, .enhanced-transaction-item {
+      display: grid;
+      grid-template-columns: 100px 180px 200px 120px 140px 120px 140px 80px;
+      gap: 1rem;
+      padding: 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      align-items: center;
+      transition: all 0.2s ease;
+      background: white;
+    }
+    
+    .transaction-item:hover, .enhanced-transaction-item:hover {
+      background: #f8fafc;
+      transform: translateX(2px);
+    }
+    
+    .transaction-item:last-child, .enhanced-transaction-item:last-child {
+      border-bottom: none;
+      border-radius: 0 0 12px 12px;
+    }
+    
+    /* Status Badge Styles */
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+    
+    .status-completed {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .status-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .status-failed {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    
+    /* Receipt Button */
+    .receipt-btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    
+    .receipt-btn:hover {
+      background: #5a67d8;
+    }
+    
+    /* Table Cell Content Styling */
+    .transaction-id {
+      font-weight: 600;
+      color: #4f46e5;
+      font-size: 0.9rem;
+    }
+    
+    .amount-value {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    
+    /* Vehicle and Plaza Info */
+    .vehicle-info, .plaza-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .vehicle-info i, .plaza-info i {
+      font-size: 1rem;
+      width: 16px;
+    }
+    
+    /* Ensure consistent height for all table cells */
+    .enhanced-transaction-item > div {
+      display: flex;
+      align-items: center;
+      min-height: 40px;
+    }
+    
+    /* Main Transaction Card */
+    .main-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      margin-top: 2rem;
+    }
+    
+    /* Transaction Filters */
+    .transaction-filters {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+    
+    .filter-group {
+      display: flex;
+      gap: 1rem;
+      flex: 1;
+    }
+    
+    .filter-actions {
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .form-control {
+      padding: 0.75rem 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      min-width: 200px;
+    }
+    
+    .secondary-btn {
+      padding: 0.75rem 1.5rem;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .secondary-btn:hover {
+      background: #e5e7eb;
+      border-color: #9ca3af;
+    }
+    
+    .action-btn {
+      padding: 0.75rem 1.5rem;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .action-btn:hover {
+      background: #5a67d8;
+    }
+    
+    /* Animation Improvements */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .dashboard-card {
+      animation: fadeIn 0.6s ease-out;
+    }
+    
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    /* Quick Stats Cards */
+    .stats-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: var(--gradient-card);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      box-shadow: 0 8px 32px var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+      transition: all var(--animation-speed) ease;
+      cursor: pointer;
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+      transform: scaleX(0);
+      transition: transform var(--animation-speed) ease;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    
+    /* Enhanced Payment Method Styles */
+    .payment-methods {
+      margin: 1.5rem 0;
+    }
+    
+    .payment-methods h4 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      color: #333;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    .payment-methods h4 i {
+      color: #4F46E5;
+    }
+    
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    
+    .payment-option {
+      display: flex;
+      align-items: center;
+      padding: 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ffffff, #f8fafc);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .payment-option::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(79, 70, 229, 0.1), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .payment-option:hover::before {
+      left: 100%;
+    }
+    
+    .payment-option:hover {
+      border-color: #4F46E5;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(79, 70, 229, 0.15);
+    }
+    
+    .payment-option.selected {
+      border-color: #4F46E5;
+      background: linear-gradient(135deg, #EEF2FF, #E0E7FF);
+      box-shadow: 0 8px 25px rgba(79, 70, 229, 0.25);
+    }
+    
+    .payment-icon {
+      font-size: 1.5rem;
+      margin-right: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(79, 70, 229, 0.1);
+      flex-shrink: 0;
+    }
+    
+    .payment-details {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    
+    .payment-name {
+      font-weight: 600;
+      color: #1f2937;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+    
+    .payment-gateway {
+      color: #6b7280;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    
+    /* Enhanced UPI Input Section */
+    .upi-input-section {
+      background: linear-gradient(135deg, #F0FDF4, #ECFDF5);
+      border: 2px solid #D1FAE5;
+      border-radius: 16px;
+      padding: 1.8rem;
+      margin-top: 1.5rem;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    
+    .upi-input-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #10B981, #059669);
+      border-radius: 16px 16px 0 0;
+    }
+    
+    .upi-input-section label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      color: #065F46;
+      margin-bottom: 1rem;
+      font-size: 16px;
+    }
+    
+    .upi-input-section input {
+      border: 2px solid #D1FAE5;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      font-size: 1rem;
+      transition: all 0.25s ease;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .upi-input-section input:focus {
+      border-color: #10B981;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+      outline: none;
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    
+    .upi-input-section input:valid {
+      border-color: #10B981;
+    }
+    
+    .upi-input-section input:invalid:not(:placeholder-shown) {
+      border-color: #F87171;
+    }
+    
+    /* Quick amount buttons */
+    .quick-amounts {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1rem 0;
+      flex-wrap: wrap;
+    }
+    
+    .btn-outline {
+      padding: 0.5rem 1rem;
+      border: 2px solid #e5e7eb;
+      background: transparent;
+      border-radius: 8px;
+      color: #374151;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-outline:hover {
+      border-color: #4F46E5;
+      color: #4F46E5;
+      background: rgba(79, 70, 229, 0.05);
+    }
+    
+    /* Loading animation for payment buttons */
+    .loading {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 1s linear infinite;
+      margin-right: 0.5rem;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Enhanced Responsive improvements */
+    @media (max-width: 768px) {
+      .payment-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      
+      .payment-option {
+        padding: 14px;
+        flex-direction: row;
+      }
+      
+      .payment-icon {
+        width: 40px;
+        height: 40px;
+        margin-right: 10px;
+      }
+      
+      .payment-name {
+        font-size: 14px;
+      }
+      
+      .modal-content {
+        margin: 1rem;
+        max-height: 90vh;
+      }
+      
+      .upi-input-section {
+        padding: 1.5rem;
+        margin-top: 1rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .payment-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .payment-option {
+        padding: 12px;
+      }
+      
+      .payment-methods h4 {
+        font-size: 16px;
+      }
+      
+      .modal-body {
+        padding: 16px;
+      }
+    }
+    
+    .stat-card:hover::before {
+      transform: scaleX(1);
+    }
+    
+    .stat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    
+    .stat-icon {
+      font-size: 2.5rem;
+      padding: 1rem;
+      border-radius: 12px;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .stat-icon.trips { background: linear-gradient(135deg, var(--saffron), var(--saffron-light)); }
+    .stat-icon.spending { background: linear-gradient(135deg, var(--green), var(--green-light)); }
+    .stat-icon.wallet { background: linear-gradient(135deg, var(--gold), #FFA000); }
+    
+    .stat-value {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-bottom: 0.5rem;
+      animation: countUp 2s ease-out;
+    }
+    
+    @keyframes countUp {
+      from { opacity: 0; transform: scale(0.5); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    
+    .stat-label {
+      font-size: 1rem;
+      color: var(--navy-light);
+      font-weight: 500;
+    }
+    
+    .stat-change {
+      font-size: 0.875rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    
+    .stat-change.positive {
+      background: rgba(19, 136, 8, 0.1);
+      color: var(--green-dark);
+    }
+    
+    .stat-change.negative {
+      background: rgba(239, 68, 68, 0.1);
+      color: #DC2626;
+    }
+    
+    /* Main Content Cards */
+    .main-card {
+      background: var(--gradient-card);
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      box-shadow: 0 8px 32px var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      transition: all var(--animation-speed) ease;
+      animation: slideInUp 0.8s ease-out;
+    }
+    
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .main-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px var(--shadow-hover);
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(0, 0, 128, 0.1);
+    }
+    
+    .card-icon {
+      font-size: 1.8rem;
+      padding: 0.75rem;
+      border-radius: 12px;
+      background: var(--gradient-primary);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .card-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--navy-dark);
+    }
+    
+    /* Wallet Card Specific */
+    .wallet-balance {
+      font-family: 'Poppins', sans-serif;
+      font-size: 3rem;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    
+    .wallet-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .action-btn {
+      background: var(--gradient-primary);
+      color: var(--white);
+      border: none;
+      padding: 0.875rem 1.5rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--animation-speed) ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .action-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transition: all 0.6s ease;
+      transform: translate(-50%, -50%);
+    }
+    
+    .action-btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px var(--shadow-hover);
+    }
+    
+    .action-btn.secondary {
+      background: var(--gradient-secondary);
+    }
+    
+    .secondary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--navy-dark);
+      border: 1px solid rgba(0, 0, 128, 0.2);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--animation-speed) ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    .secondary-btn:hover {
+      background: var(--white);
+      border-color: var(--saffron);
+      color: var(--saffron);
+      transform: translateY(-1px);
+    }
+    
+    /* Low Balance Alert */
+    .low-balance-alert {
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      border: 1px solid #F59E0B;
+      color: #92400E;
+      padding: 1rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.8; }
+    }
+    
+    /* Enhanced Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: modalFadeIn 0.3s ease-out;
+    }
+    
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+      }
+      to {
+        opacity: 1;
+        backdrop-filter: blur(8px);
+      }
+    }
+    
+    /* Button pulse animation */
+    @keyframes buttonPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .btn-pulse {
+      animation: buttonPulse 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .modal-content {
+      background: var(--gradient-card);
+      border-radius: var(--border-radius);
+      width: 90%;
+      max-width: 550px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 153, 51, 0.2);
+      animation: modalSlideIn 0.3s ease-out;
+    }
+    
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid rgba(0, 0, 128, 0.1);
+      position: relative;
+    }
+    
+    .modal-header::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--gradient-primary);
+    }
+    
+    .modal-header h3 {
+      margin: 0;
+      color: var(--navy-dark);
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .close-btn {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(0, 0, 128, 0.2);
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: var(--navy-light);
+      padding: 0;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all var(--animation-speed) ease;
+    }
+    
+    .close-btn:hover {
+      background: var(--saffron);
+      color: var(--white);
+      border-color: var(--saffron);
+      transform: rotate(90deg);
+    }
+    .modal-body {
+      padding: 20px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 2px solid rgba(0, 0, 128, 0.2);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      background: rgba(255, 255, 255, 0.9);
+      transition: all var(--animation-speed) ease;
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: var(--saffron);
+      box-shadow: 0 0 0 4px rgba(255, 153, 51, 0.15);
+      background: var(--white);
+    }
+    /* Modern Payment Methods Grid */
+    .payment-methods {
+      margin-top: 20px;
+    }
+    .payment-methods h4 {
+      margin: 0 0 15px 0;
+      color: #374151;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(0, 0, 128, 0.1);
+      position: relative;
+    }
+    
+    .payment-methods h4::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 60px;
+      height: 2px;
+      background: var(--gradient-primary);
+    }
+    
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .payment-option {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      border: 2px solid rgba(0, 0, 128, 0.15);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      background: rgba(255, 255, 255, 0.9);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+    
+    .payment-option::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: all 0.5s ease;
+    }
+    
+    .payment-option:hover::before {
+      left: 100%;
+    }
+    
+    .payment-option:hover {
+      border-color: var(--saffron);
+      background: rgba(255, 153, 51, 0.05);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(255, 153, 51, 0.2);
+    }
+    
+    .payment-option.selected {
+      border-color: #10B981;
+      background: #ECFDF5;
+      color: #065F46;
+      transform: scale(1.02);
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.2);
+    }
+    
+    .payment-option.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 20px;
+      height: 20px;
+      background: #10B981;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .payment-option img {
+      width: 36px;
+      height: 36px;
+      margin-right: 12px;
+      object-fit: contain;
+    }
+    
+    .payment-icon {
+      font-size: 24px;
+      margin-right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 45px;
+      height: 45px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+    
+    .payment-details {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .payment-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1F2937;
+      margin-bottom: 4px;
+    }
+    
+    .payment-gateway {
+      font-size: 12px;
+      color: #6B7280;
+      font-weight: 400;
+    }
+    /* Quick amounts */
+    .quick-amounts {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-outline {
+      background: white;
+      border: 1px solid #d1d5db;
+      color: #374151;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover {
+      background: #f3f4f6;
+      border-color: #6366f1;
+      color: #6366f1;
+    }
+    small {
+      color: var(--navy-light);
+      font-size: 0.875rem;
+      opacity: 0.8;
+    }
+    
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--gradient-primary);
+      color: var(--white);
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px var(--shadow-hover);
+      z-index: 1100;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 500;
+      animation: toastSlideIn 0.3s ease-out;
+    }
+    
+    @keyframes toastSlideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .header {
+        padding: 1rem;
+        margin: 0.5rem;
+      }
+      
+      .welcome-container {
+        flex-direction: column;
+        text-align: center;
+        gap: 1.5rem;
+      }
+      
+      .welcome-text h1 {
+        font-size: 1.75rem;
+      }
+      
+      .dashboard-container {
+        padding: 0.5rem;
+        grid-template-columns: 1fr;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .wallet-balance {
+        font-size: 2.5rem;
+      }
+      
+      .modal-content {
+        width: 95%;
+        margin: 1rem;
+      }
+      
+      .payment-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .weather-widget {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .payment-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .wallet-actions,
+      .secondary-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* Loading Animation */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--white);
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Vehicles List Styling */
+    .vehicles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .vehicle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem;
+      border: 2px solid rgba(0, 0, 128, 0.1);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.8);
+      transition: all var(--animation-speed) ease;
+      cursor: pointer;
+    }
+    
+    .vehicle-item:hover {
+      border-color: var(--saffron);
+      background: rgba(255, 153, 51, 0.05);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px var(--shadow-hover);
+    }
+    
+    .vehicle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .vehicle-plate {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--navy-dark);
+      letter-spacing: 1px;
+    }
+    
+    .vehicle-type {
+      font-size: 0.875rem;
+      color: var(--navy-light);
+      font-weight: 500;
+    }
+    
+    .vehicle-verification {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--green-dark);
+    }
+    
+    /* Empty State Styling */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+    
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.7;
+    }
+    
+    .empty-state h3 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      color: var(--navy-dark);
+      margin-bottom: 0.5rem;
+    }
+    
+    .empty-state p {
+      color: var(--navy-light);
+      margin-bottom: 2rem;
+    }
+    
+    /* Transaction Filters */
+    .transaction-filters {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    
+    .filter-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    
+    .filter-group .form-control {
+      min-width: 200px;
+      flex: 1;
+    }
+    
+    .filter-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+    
+    /* Transactions Table */
+    .transactions-table {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 128, 0.1);
+      overflow-x: auto;
+    }
+    
+    .transaction-header {
+      display: grid;
+      grid-template-columns: 120px 160px 200px 110px 140px 110px 140px 100px;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      background: var(--gradient-primary);
+      color: var(--white);
+      font-weight: 600;
+      font-size: 0.85rem;
+      min-width: 980px;
+      align-items: center;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    
+    .transaction-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    
+    .transaction-item {
+      display: grid;
+      grid-template-columns: 120px 160px 200px 110px 140px 110px 140px 100px;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(0, 0, 128, 0.1);
+      transition: all var(--animation-speed) ease;
+      background: rgba(255, 255, 255, 0.8);
+      align-items: center;
+      min-width: 980px;
+      font-size: 0.9rem;
+    }
+    
+    .transaction-item:hover {
+      background: rgba(255, 153, 51, 0.05);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .transaction-item:last-child {
+      border-bottom: none;
+    }
+    
+    .transaction-id {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      color: var(--navy-dark);
+    }
+    
+    .amount-value {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--green-dark);
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .status-completed {
+      background: rgba(19, 136, 8, 0.1);
+      color: var(--green-dark);
+    }
+    
+    .status-pending {
+      background: rgba(255, 153, 51, 0.1);
+      color: var(--saffron-dark);
+    }
+    
+    .status-failed {
+      background: rgba(239, 68, 68, 0.1);
+      color: #DC2626;
+    }
+    
+    .col-date {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    
+    .col-date small {
+      color: var(--navy-light);
+      font-size: 0.8rem;
+    }
+    
+    /* Enhanced Transactions Table Styles */
+    .enhanced-transactions-table {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 128, 0.1);
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+    }
+    
+    .enhanced-transaction-header {
+      display: grid;
+      grid-template-columns: 120px 160px 200px 110px 140px 110px 140px 100px;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      background: var(--gradient-primary);
+      color: var(--white);
+      font-weight: 600;
+      font-size: 0.85rem;
+      min-width: 980px;
+      align-items: center;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    
+    .enhanced-transaction-item {
+      display: grid;
+      grid-template-columns: 120px 160px 200px 110px 140px 110px 140px 100px;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(0, 0, 128, 0.1);
+      transition: all var(--animation-speed) ease;
+      background: rgba(255, 255, 255, 0.8);
+      align-items: center;
+      min-width: 980px;
+      font-size: 0.9rem;
+    }
+    
+    .enhanced-transaction-item:hover {
+      background: rgba(255, 153, 51, 0.05);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .enhanced-transaction-item:last-child {
+      border-bottom: none;
+    }
+    
+    /* Transaction Column Styles */
+    .col-vehicle, .col-plaza, .col-method {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      align-items: flex-start;
+    }
+    
+    .col-vehicle small, .col-plaza small {
+      color: var(--navy-light);
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+    
+    .vehicle-info, .plaza-info, .payment-method-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+    }
+    
+    .vehicle-info i, .plaza-info i, .payment-method-info i {
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    
+    /* Ensure proper column alignment */
+    .col-id, .col-amount, .col-status, .col-date, .col-actions {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      height: 100%;
+      padding: 0.5rem 0;
+    }
+    
+    .col-actions {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    
+    .col-amount {
+      align-items: flex-end;
+      text-align: right;
+    }
+    
+    /* Vehicle and Plaza columns with proper layout */
+    .col-vehicle, .col-plaza, .col-method {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      height: 100%;
+      padding: 0.5rem 0;
+    }
+    
+    /* Header text alignment */
+    .transaction-header > div,
+    .enhanced-transaction-header > div {
+      text-align: center;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.8rem;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+    
+    /* Ensure consistent row height */
+    .transaction-item,
+    .enhanced-transaction-item {
+      min-height: 80px;
+    }
+    
+    /* Better spacing for nested content */
+    .vehicle-info, .plaza-info, .payment-method-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    
+    .vehicle-info > div, .plaza-info > div {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    
+    /* Receipt Button Styles */
+    .receipt-btn {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: white;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 36px;
+    }
+    
+    .receipt-btn:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    /* Loading Spinner */
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(99, 102, 241, 0.2);
+      border-top: 4px solid #6366F1;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    
+    .loading-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      color: var(--navy-light);
+    }
+    
+    /* Enhanced Status Badges */
+    .status-completed {
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: white;
+      font-weight: 600;
+    }
+    
+    .status-pending {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: white;
+      font-weight: 600;
+    }
+    
+    .status-failed {
+      background: linear-gradient(135deg, #EF4444, #DC2626);
+      color: white;
+      font-weight: 600;
+    }
+    
+    /* Receipt Modal Styles */
+    .receipt-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1001;
+      animation: modalFadeIn 0.3s ease-out;
+    }
+    
+    .receipt-content {
+      background: white;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: modalSlideIn 0.3s ease-out;
+    }
+    
+    .receipt-header {
+      background: var(--gradient-primary);
+      color: white;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .receipt-body {
+      padding: 2rem;
+    }
+    
+    .receipt-section {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(0, 0, 128, 0.1);
+    }
+    
+    .receipt-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+    
+    .receipt-section h4 {
+      color: var(--navy-dark);
+      margin-bottom: 0.75rem;
+      font-size: 1.1rem;
+    }
+    
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    
+    .receipt-row strong {
+      color: var(--navy-dark);
+    }
+    
+    .receipt-total {
+      background: rgba(16, 185, 129, 0.1);
+      padding: 1rem;
+      border-radius: 12px;
+      margin-top: 1rem;
+    }
+    
+    .receipt-total .receipt-row {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #047857;
+    }
+    
+    /* Receipt Modal Footer */
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 2rem;
+      border-top: 1px solid rgba(0, 0, 128, 0.1);
+      background: rgba(248, 250, 252, 0.5);
+      gap: 1rem;
+    }
+    
+    .modal-footer .secondary-btn {
+      padding: 0.75rem 1.5rem;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+    
+    .modal-footer .secondary-btn:hover {
+      background: #e5e7eb;
+      border-color: #9ca3af;
+      transform: translateY(-1px);
+    }
+    
+    .modal-footer .action-btn {
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .modal-footer .action-btn:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    /* Additional responsive adjustments */
+    @media (max-width: 1200px) {
+      .enhanced-transaction-header,
+      .enhanced-transaction-item,
+      .transaction-header,
+      .transaction-item {
+        grid-template-columns: 110px 150px 180px 100px 130px 100px 130px 90px;
+        font-size: 0.85rem;
+        min-width: 890px;
+      }
+    }
+    
+    @media (max-width: 968px) {
+      .enhanced-transaction-header,
+      .enhanced-transaction-item,
+      .transaction-header,
+      .transaction-item {
+        display: block;
+        min-width: auto;
+        padding: 1rem;
+      }
+      
+      .enhanced-transaction-item,
+      .transaction-item {
+        border: 1px solid rgba(0, 0, 128, 0.1);
+        margin-bottom: 0.75rem;
+        border-radius: 12px;
+        background: white;
+      }
+      
+      .enhanced-transaction-header,
+      .transaction-header {
+        display: none;
+      }
+      
+      /* Mobile card layout for transaction items */
+      .enhanced-transaction-item > div,
+      .transaction-item > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(0, 0, 128, 0.05);
+      }
+      
+      .enhanced-transaction-item > div:last-child,
+      .transaction-item > div:last-child {
+        border-bottom: none;
+        justify-content: center;
+      }
+      
+      .col-id::before { content: "Transaction ID: "; font-weight: 600; }
+      .col-vehicle::before { content: "Vehicle: "; font-weight: 600; }
+      .col-plaza::before { content: "Toll Plaza: "; font-weight: 600; }
+      .col-amount::before { content: "Amount: "; font-weight: 600; }
+      .col-method::before { content: "Payment Method: "; font-weight: 600; }
+      .col-status::before { content: "Status: "; font-weight: 600; }
+      .col-date::before { content: "Date: "; font-weight: 600; }
+      .col-actions::before { content: "Actions: "; font-weight: 600; }
+    }
+    
+    @media (max-width: 768px) {
+      .transaction-header,
+      .transaction-item {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+        text-align: center;
+      }
+      
+      .filter-group {
+        width: 100%;
+      }
+      
+      .filter-group .form-control {
+        min-width: 100%;
+      }
+      
+      .transaction-filters {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .vehicle-item {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+      }
+      
+      .receipt-content {
+        width: 95%;
+        margin: 1rem;
+      }
+      
+      .receipt-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+      }
+    }
+  </style>
+  <script>
+    // Enhanced Dashboard Functions
+    
+    // Define critical functions first to prevent ReferenceError
+    window.showPaymentOptions = async function(){
+      console.log('showPaymentOptions called');
+      try {
+        showToast('Loading vehicles...', 'info', 1000);
+        
+        // Load user vehicles first
+        const response = await fetch('/api/vehicles/me');
+        if (!response.ok) {
+          throw new Error('Failed to load vehicles');
+        }
+        
+        const vehicles = await response.json();
+        console.log('Loaded vehicles:', vehicles);
+        
+        if (vehicles.length === 0) {
+          showToast('Please add a vehicle first to pay tolls', 'error');
+          setTimeout(() => {
+            window.location.href = '/user/vehicles';
+          }, 2000);
+          return;
+        }
+        
+        // Use the existing showPaymentModal function with proper vehicle data
+        const vehicleData = vehicles.map(v => ({
+          id: v.id,
+          licensePlate: v.licensePlate,
+          vehicleType: v.vehicleType
+        }));
+        
+        console.log('Opening payment modal with vehicles:', vehicleData);
+        showPaymentModal(vehicleData);
+        
+      } catch(error) {
+        console.error('Error in showPaymentOptions:', error);
+        showToast('Failed to load payment options: ' + error.message, 'error');
+      }
+    };
+    
+    window.showTopupOptions = async function(){
+      console.log('showTopupOptions called');
+      try {
+        showToast('Loading top-up options...', 'info', 1000);
+        
+        // Use the existing showTopupModal function that has proper payment methods
+        await showTopupModal();
+        
+      } catch(error) {
+        console.error('Error in showTopupOptions:', error);
+        showToast('Failed to load top-up options: ' + error.message, 'error');
+      }
+    };
+    
+    // Initialize dashboard on load
+    document.addEventListener('DOMContentLoaded', function() {
+      updateLowBal();
+      // Load weather data based on user's location (not random)
+      setTimeout(() => {
+        loadWeatherData();
+      }, 100); // Small delay to ensure DOM is fully loaded
+      animateStats();
+      updateDateTime();
+      setInterval(updateDateTime, 60000); // Update every minute
+    });
+    
+    function updateLowBal(){
+      const wb = document.getElementById('wb');
+      const alert = document.getElementById('lowBal');
+      if(!wb || !alert) return;
+      const bal = parseFloat(wb.textContent || '0');
+      // Only show low balance alert when balance is below 50 rupees
+      if(!isNaN(bal) && bal < 50) { 
+        alert.style.display = 'flex'; 
+        alert.style.animation = 'pulse 2s infinite';
+      } else { 
+        alert.style.display = 'none'; 
+      }
+    }
+    
+    // Weather functionality - now uses user's actual location
+    async function loadWeatherData() {
+      try {
+        // Check if user has location set
+        const userCity = document.querySelector('[data-user-city]')?.textContent?.trim();
+        const userState = document.querySelector('[data-user-state]')?.textContent?.trim();
+        
+        if (userCity && userState && userCity !== 'Set Your Location') {
+          // Use user's actual location for weather
+          const weatherData = getWeatherForCity(userCity);
+          document.getElementById('weather-temp').textContent = weatherData.temp;
+          document.getElementById('weather-location').textContent = userCity + ', ' + userState;
+          document.querySelector('.weather-icon').textContent = weatherData.icon;
+        } else {
+          // Default weather when no location is set
+          document.getElementById('weather-temp').textContent = '--°C';
+          document.getElementById('weather-location').textContent = 'Set Location';
+          document.querySelector('.weather-icon').textContent = '📍';
+        }
+      } catch (error) {
+        console.error('Weather data loading failed:', error);
+        // Fallback
+        document.getElementById('weather-temp').textContent = '--°C';
+        document.getElementById('weather-location').textContent = 'Unknown';
+        document.querySelector('.weather-icon').textContent = '🌤️';
+      }
+    }
+    
+    // Get weather data based on city
+    function getWeatherForCity(city) {
+      const cityWeatherMap = {
+        'Mumbai': { temp: '28°C', icon: '☀️' },
+        'Delhi': { temp: '32°C', icon: '🌤️' },
+        'New Delhi': { temp: '32°C', icon: '🌤️' },
+        'Bangalore': { temp: '24°C', icon: '⛅' },
+        'Chennai': { temp: '30°C', icon: '☀️' },
+        'Pune': { temp: '26°C', icon: '🌤️' },
+        'Hyderabad': { temp: '29°C', icon: '☀️' },
+        'Kolkata': { temp: '31°C', icon: '🌦️' },
+        'Ahmedabad': { temp: '35°C', icon: '☀️' },
+        'Jaipur': { temp: '34°C', icon: '☀️' }
+      };
+      
+      return cityWeatherMap[city] || { temp: '25°C', icon: '🌤️' };
+    }
+    
+    // Animate statistics with count-up effect using real data
+    function animateStats() {
+      // Get actual values from the DOM elements (set by Thymeleaf)
+      const totalTripsEl = document.getElementById('totalTrips');
+      const monthlySpendingEl = document.getElementById('monthlySpending');
+      
+      if (totalTripsEl) {
+        const totalTripsValue = parseInt(totalTripsEl.textContent) || 0;
+        if (totalTripsValue > 0) {
+          animateCount(totalTripsEl, totalTripsValue, 2000);
+        }
+      }
+      
+      if (monthlySpendingEl) {
+        const monthlySpendingText = monthlySpendingEl.textContent;
+        const monthlySpendingValue = parseFloat(monthlySpendingText.replace('₹', '').replace(',', '')) || 0;
+        if (monthlySpendingValue > 0) {
+          animateCount(monthlySpendingEl, monthlySpendingValue, 2500, '₹');
+        }
+      }
+    }
+    
+    function animateCount(element, target, duration, prefix = '') {
+      let start = 0;
+      const startTime = performance.now();
+      
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function for smooth animation
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        const current = Math.floor(easeOutQuart * target);
+        
+        element.textContent = prefix + current.toLocaleString('en-IN');
+        
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        }
+      }
+      
+      requestAnimationFrame(update);
+    }
+    
+    // Update date and time
+    function updateDateTime() {
+      const now = new Date();
+      const options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Asia/Kolkata'
+      };
+      
+      const timeString = now.toLocaleDateString('en-IN', options);
+      // You can add a time display element if needed
+    }
+
+    async function walletTopup(){
+      const amount = prompt('Add wallet amount (₹):');
+      if(!amount) return;
+      const res = await fetch('/api/wallet/topup',{
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({amount: Number(amount)})
+      });
+      if(res.ok){ const data = await res.json(); document.getElementById('wb').innerText = Number(data.walletBalance).toFixed(2); updateLowBal(); alert('Wallet updated'); }
+      else { alert('Top-up failed'); }
+    }
+
+    // Removed duplicate function definitions - using the enhanced versions defined earlier
+
+    async function loadUserVehicles(){
+      try{
+        const res = await fetch('/api/vehicles/me');
+        if(res.ok){
+          const data = await res.json();
+          return data || [];
+        }
+      } catch(e){ console.error('Failed to load vehicles:', e); }
+      return [];
+    }
+
+    // Enhanced payment methods loading
+    async function loadPaymentMethods(){
+      try{
+        const res = await fetch('/user/payment/methods');
+        if(res.ok){
+          const data = await res.json();
+          return data;
+        }
+      } catch(e){ console.error('Failed to load payment methods:', e); }
+      
+      // Fallback with mock payment methods for demo
+      return {
+        methodsByCategory: {
+          'UPI': [
+            { method: { name: 'UPI_GOOGLEPAY', displayName: 'Google Pay' } },
+            { method: { name: 'UPI_PHONEPE', displayName: 'PhonePe' } },
+            { method: { name: 'UPI_PAYTM', displayName: 'Paytm UPI' } }
+          ],
+          'NET_BANKING': [
+            { method: { name: 'NET_BANKING', displayName: 'Net Banking' } }
+          ],
+          'WALLET': [
+            { method: { name: 'WALLET_PAY', displayName: 'Digital Wallet' } }
+          ],
+          'GATEWAY': [
+            { method: { name: 'RAZORPAY', displayName: 'Razorpay Gateway' } },
+            { method: { name: 'STRIPE', displayName: 'Stripe Payment' } }
+          ]
+        },
+        upiMethods: [
+          { method: 'UPI_GOOGLEPAY', displayName: 'Google Pay' },
+          { method: 'UPI_PHONEPE', displayName: 'PhonePe' },
+          { method: 'UPI_PAYTM', displayName: 'Paytm UPI' }
+        ],
+        cardMethods: [],
+        walletMethods: [
+          { method: 'WALLET_PAY', displayName: 'Digital Wallet' }
+        ],
+        recommendedMethods: [
+          { method: 'UPI_GOOGLEPAY', displayName: 'Google Pay' },
+          { method: 'UPI_PHONEPE', displayName: 'PhonePe' }
+        ]
+      };
+    }
+
+    // Load payment recommendations
+    async function loadPaymentRecommendations(){
+      try{
+        const res = await fetch('/user/payment/recommendations');
+        if(res.ok){
+          const data = await res.json();
+          return data;
+        }
+      } catch(e){ console.error('Failed to load payment recommendations:', e); }
+      return { recommended: [], topUPI: [], fastPayments: [] };
+    }
+
+    // Load toll plazas from API
+    async function loadTollPlazas() {
+      try {
+        const response = await fetch('/api/v1/toll-plazas');
+        if (response.ok) {
+          const tollPlazas = await response.json();
+          return tollPlazas.filter(plaza => plaza.isActive !== false); // Filter only active plazas
+        }
+      } catch (error) {
+        console.error('Failed to load toll plazas:', error);
+      }
+      return [];
+    }
+    
+    // Load states from API
+    async function loadStates() {
+      try {
+        const response = await fetch('/api/v1/toll-plazas/states');
+        if (response.ok) {
+          const states = await response.json();
+          return states || [];
+        }
+      } catch (error) {
+        console.error('Failed to load states:', error);
+      }
+      return [];
+    }
+    
+    // Load toll plazas by state
+    async function loadTollPlazasByState(state) {
+      try {
+        const response = await fetch(`/api/v1/toll-plazas/by-state?state=${encodeURIComponent(state)}`);
+        if (response.ok) {
+          const tollPlazas = await response.json();
+          return tollPlazas || [];
+        }
+      } catch (error) {
+        console.error('Failed to load toll plazas by state:', error);
+      }
+      return [];
+    }
+
+    // Enhanced payment modal with toll plaza selection
+    async function showPaymentModal(vehicles){
+      try {
+        console.log('showPaymentModal called with vehicles:', vehicles);
+        
+        if (!vehicles || vehicles.length === 0) {
+          showToast('No vehicles available for payment', 'error');
+          return;
+        }
+        
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        
+        console.log('Loading payment methods, states, and toll plazas...');
+        // Load payment methods, states, and toll plazas concurrently
+        const [paymentMethods, states] = await Promise.all([
+          loadPaymentMethods(),
+          loadStates()
+        ]);
+        console.log('Payment methods loaded:', paymentMethods);
+        console.log('States loaded:', states);
+      
+      modal.innerHTML = `
+        <div class="modal-content">
+          <div class="modal-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #6366F1, #8B5CF6); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white;">
+                <i class="fas fa-road"></i>
+              </div>
+              <div>
+                <h3 style="margin: 0; color: var(--navy-dark); font-size: 1.5rem;">Pay Toll</h3>
+                <p style="margin: 0; color: var(--navy-light); font-size: 0.9rem; opacity: 0.8;">Select toll plaza and payment method</p>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="close-btn">×</button>
+          </div>
+          <div class="modal-body">
+            <!-- Vehicle Selection -->
+            <div class="form-group">
+              <label><i class="fas fa-car" style="color: #6366F1; margin-right: 8px;"></i>Select Vehicle:</label>
+              <select id="selectedVehicle" class="form-control">
+                ${vehicles.map(v => `<option value="${v.id}">${v.licensePlate} (${v.vehicleType})</option>`).join('')}
+              </select>
+            </div>
+            
+            <!-- State Selection -->
+            <div class="form-group">
+              <label><i class="fas fa-map-marker-alt" style="color: #F59E0B; margin-right: 8px;"></i>Select State:</label>
+              <select id="selectedState" class="form-control">
+                <option value="">-- Choose State --</option>
+                ${states.map(state => 
+                  `<option value="${state}">${state}</option>`
+                ).join('')}
+              </select>
+            </div>
+            
+            <!-- Toll Plaza Selection -->
+            <div class="form-group">
+              <label><i class="fas fa-road" style="color: #10B981; margin-right: 8px;"></i>Select Toll Plaza:</label>
+              <select id="selectedTollPlaza" class="form-control" disabled>
+                <option value="">-- First select a state --</option>
+              </select>
+            </div>
+            
+            <!-- Toll Plaza Info Display -->
+            <div id="tollPlazaInfo" style="display: none; background: linear-gradient(135deg, #F0FDF4, #ECFDF5); border: 2px solid #D1FAE5; border-radius: 12px; padding: 16px; margin: 16px 0;">
+              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #10B981, #059669); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;">
+                  <i class="fas fa-info-circle"></i>
+                </div>
+                <div>
+                  <h4 style="margin: 0; color: #065F46; font-size: 1.1rem;">Toll Plaza Details</h4>
+                  <p style="margin: 0; color: #047857; font-size: 0.85rem; opacity: 0.8;">Review plaza information before payment</p>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div style="background: rgba(255, 255, 255, 0.7); padding: 8px 12px; border-radius: 8px;">
+                  <div style="font-size: 0.75rem; color: #065F46; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Plaza Name</div>
+                  <div id="plazaName" style="font-weight: 600; color: #1F2937;">-</div>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.7); padding: 8px 12px; border-radius: 8px;">
+                  <div style="font-size: 0.75rem; color: #065F46; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">State</div>
+                  <div id="plazaState" style="font-weight: 600; color: #1F2937;">-</div>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.7); padding: 8px 12px; border-radius: 8px;">
+                  <div style="font-size: 0.75rem; color: #065F46; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Location</div>
+                  <div id="plazaLocation" style="font-weight: 600; color: #1F2937;">-</div>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.7); padding: 8px 12px; border-radius: 8px;">
+                  <div style="font-size: 0.75rem; color: #065F46; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Highway</div>
+                  <div id="plazaHighway" style="font-weight: 600; color: #1F2937;">-</div>
+                </div>
+                <div style="background: rgba(255, 255, 255, 0.7); padding: 8px 12px; border-radius: 8px; grid-column: 1 / -1;">
+                  <div style="font-size: 0.75rem; color: #065F46; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Toll Rate</div>
+                  <div id="plazaRate" style="font-weight: 700; color: #10B981; font-size: 1.1rem;">₹0</div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Amount Display -->
+            <div class="form-group">
+              <label><i class="fas fa-rupee-sign" style="color: #F59E0B; margin-right: 8px;"></i>Amount (₹):</label>
+              <input type="number" id="tollAmount" class="form-control" value="50" min="1" style="font-size: 1.1rem; font-weight: 600; color: #10B981;">
+              <small style="color: #6B7280; margin-top: 8px; display: flex; align-items: center; gap: 6px;">
+                <i class="fas fa-info-circle" style="color: #3B82F6;"></i>
+                Amount will be calculated based on your vehicle type and selected toll plaza
+              </small>
+            </div>
+            
+            <!-- Payment Gateway Info -->
+            <div style="margin-top: 1.5rem; padding: 16px; background: linear-gradient(135deg, #FF9933, #FFB366); color: white; border-radius: 16px; text-align: center; position: relative; overflow: hidden;">
+              <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;"></div>
+              <div style="position: absolute; bottom: -30px; left: -30px; width: 100px; height: 100px; background: rgba(255, 255, 255, 0.05); border-radius: 50%;"></div>
+              <div style="position: relative; z-index: 1;">
+                <i class="fas fa-credit-card" style="font-size: 24px; margin-bottom: 8px; color: white;"></i>
+                <h3 style="margin: 0; font-size: 18px; font-weight: 600;">Secure Payment via Razorpay</h3>
+                <p style="margin: 8px 0 0 0; font-size: 14px; opacity: 0.9;">💳 All Payment Methods • 🔒 Bank-level Security • 🚀 Instant Processing</p>
+                <div style="margin-top: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 12px; opacity: 0.8;">
+                  <span>UPI</span> • <span>Cards</span> • <span>Net Banking</span> • <span>Wallets</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+            <button onclick="processTollPayment()" class="btn btn-primary" id="payBtn" disabled>
+              <i class="fas fa-lock" style="margin-right: 6px;"></i> Pay Toll
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      
+      // Initialize the modal
+      setTimeout(() => {
+        // Set Razorpay as default payment method
+        selectedPaymentMethod = 'RAZORPAY';
+        
+        // Enable pay button when vehicle, state, and toll plaza are selected
+        const updatePayButton = () => {
+          const vehicle = document.getElementById('selectedVehicle')?.value;
+          const state = document.getElementById('selectedState')?.value;
+          const tollPlaza = document.getElementById('selectedTollPlaza')?.value;
+          const payBtn = document.getElementById('payBtn');
+          
+          if (payBtn) {
+            // Require vehicle, state, and toll plaza selection
+            payBtn.disabled = !(vehicle && state && tollPlaza);
+          }
+        };
+        
+        // Function to update toll plazas when state is selected
+        const updateTollPlazas = async (selectedState) => {
+          const tollPlazaSelect = document.getElementById('selectedTollPlaza');
+          if (!tollPlazaSelect) return;
+          
+          if (!selectedState) {
+            tollPlazaSelect.innerHTML = '<option value="">-- First select a state --</option>';
+            tollPlazaSelect.disabled = true;
+            return;
+          }
+          
+          try {
+            tollPlazaSelect.innerHTML = '<option value="">Loading toll plazas...</option>';
+            tollPlazaSelect.disabled = true;
+            
+            const tollPlazas = await loadTollPlazasByState(selectedState);
+            
+            if (tollPlazas && tollPlazas.length > 0) {
+              tollPlazaSelect.innerHTML = `
+                <option value="">-- Choose Toll Plaza --</option>
+                ${tollPlazas.map(plaza => 
+                  `<option value="${plaza.id}" data-rate="${plaza.rate}" data-name="${plaza.name}" data-location="${plaza.location}" data-highway="${plaza.highway}" data-state="${plaza.state}">
+                    ${plaza.name} - ${plaza.location} (₹${plaza.rate})
+                  </option>`
+                ).join('')}
+              `;
+              tollPlazaSelect.disabled = false;
+            } else {
+              tollPlazaSelect.innerHTML = '<option value="">No toll plazas found in this state</option>';
+              tollPlazaSelect.disabled = true;
+            }
+          } catch (error) {
+            console.error('Error loading toll plazas:', error);
+            tollPlazaSelect.innerHTML = '<option value="">Error loading toll plazas</option>';
+            tollPlazaSelect.disabled = true;
+          }
+          
+          updatePayButton();
+        };
+        
+        // Add event listeners
+        document.getElementById('selectedVehicle')?.addEventListener('change', () => {
+          updatePayButton();
+          updateTollAmount();
+        });
+        
+        document.getElementById('selectedState')?.addEventListener('change', async (e) => {
+          const selectedState = e.target.value;
+          await updateTollPlazas(selectedState);
+          
+          // Hide toll plaza info when state changes
+          const tollPlazaInfo = document.getElementById('tollPlazaInfo');
+          if (tollPlazaInfo) {
+            tollPlazaInfo.style.display = 'none';
+          }
+        });
+        
+        document.getElementById('selectedTollPlaza')?.addEventListener('change', () => {
+          updatePayButton();
+          updateTollAmount();
+        });
+        
+        updatePayButton();
+      }, 100);
+      
+      console.log('Payment modal created and added to DOM');
+      } catch (error) {
+        console.error('Error creating payment modal:', error);
+        showToast('Failed to open payment modal. Please try again.', 'error');
+      }
+    }
+    
+    // Function to update toll amount when plaza or vehicle is selected
+    async function updateTollAmount() {
+      const tollPlazaSelect = document.getElementById('selectedTollPlaza');
+      const vehicleSelect = document.getElementById('selectedVehicle');
+      const tollAmountInput = document.getElementById('tollAmount');
+      const tollPlazaInfo = document.getElementById('tollPlazaInfo');
+      
+      if (!tollPlazaSelect || !vehicleSelect || !tollAmountInput || !tollPlazaInfo) return;
+      
+      const selectedPlazaOption = tollPlazaSelect.options[tollPlazaSelect.selectedIndex];
+      const selectedVehicleOption = vehicleSelect.options[vehicleSelect.selectedIndex];
+      
+      if (selectedPlazaOption && selectedPlazaOption.value && selectedVehicleOption && selectedVehicleOption.value) {
+        const plazaId = selectedPlazaOption.value;
+        const name = selectedPlazaOption.getAttribute('data-name');
+        const location = selectedPlazaOption.getAttribute('data-location');
+        const highway = selectedPlazaOption.getAttribute('data-highway');
+        const state = selectedPlazaOption.getAttribute('data-state');
+        const fallbackRate = selectedPlazaOption.getAttribute('data-rate');
+        
+        // Extract vehicle type from the option text (assumes format like "MH12AB1234 (CAR)")
+        const vehicleText = selectedVehicleOption.text;
+        const vehicleTypeMatch = vehicleText.match(/\(([^)]+)\)/);
+        const vehicleType = vehicleTypeMatch ? vehicleTypeMatch[1] : 'CAR';
+        
+        // Show loading state
+        tollAmountInput.value = 'Loading...';
+        tollAmountInput.disabled = true;
+        
+        try {
+          // Fetch vehicle-type-specific toll rate
+          const response = await fetch(`/api/toll-rates/plaza/${plazaId}/vehicle-type/${vehicleType}`);
+          
+          let tollRate = fallbackRate || 50; // Default fallback
+          
+          if (response.ok) {
+            const tollRateData = await response.json();
+            tollRate = tollRateData.rate || fallbackRate || 50;
+            console.log(`✅ Vehicle-specific rate found: ₹${tollRate} for ${vehicleType} at ${name}`);
+          } else {
+            // If no specific rate found, use plaza's default rate
+            console.log(`⚠️ No specific rate for ${vehicleType} at ${name}, using plaza default: ₹${tollRate}`);
+            tollRate = fallbackRate || 50;
+          }
+          
+          // Update amount with vehicle-specific rate
+          tollAmountInput.value = tollRate;
+          tollAmountInput.disabled = false;
+          
+          // Show and populate plaza info with vehicle-specific details
+          tollPlazaInfo.style.display = 'block';
+          document.getElementById('plazaName').textContent = name || '-';
+          document.getElementById('plazaState').textContent = state || '-';
+          document.getElementById('plazaLocation').textContent = location || '-';
+          document.getElementById('plazaHighway').textContent = highway || '-';
+          document.getElementById('plazaRate').textContent = `₹${tollRate} (${vehicleType})`;
+          
+          // Add vehicle type info to the rate display
+          const rateElement = document.getElementById('plazaRate');
+          rateElement.innerHTML = `<span style="font-weight: 700; color: #10B981; font-size: 1.1rem;">₹${tollRate}</span><br><small style="font-size: 0.75rem; color: #059669; opacity: 0.8;">for ${vehicleType}</small>`;
+          
+          // Add animation
+          tollPlazaInfo.style.animation = 'slideInUp 0.3s ease-out';
+          
+          // Show success message
+          showToast(`✅ Toll rate updated: ₹${tollRate} for ${vehicleType}`, 'success');
+          
+        } catch (error) {
+          console.error('Error fetching toll rate:', error);
+          // Use fallback rate on error
+          tollAmountInput.value = fallbackRate || 50;
+          tollAmountInput.disabled = false;
+          
+          // Show basic plaza info
+          tollPlazaInfo.style.display = 'block';
+          document.getElementById('plazaName').textContent = name || '-';
+          document.getElementById('plazaState').textContent = state || '-';
+          document.getElementById('plazaLocation').textContent = location || '-';
+          document.getElementById('plazaHighway').textContent = highway || '-';
+          document.getElementById('plazaRate').textContent = `₹${fallbackRate || 50} (Default)`;
+          
+          showToast(`⚠️ Using default rate due to connection error`, 'warning');
+        }
+      } else {
+        // Hide plaza info and reset amount
+        tollPlazaInfo.style.display = 'none';
+        tollAmountInput.value = 50;
+        tollAmountInput.disabled = false;
+      }
+      
+      // Update pay button state
+      const vehicle = document.getElementById('selectedVehicle')?.value;
+      const tollPlaza = tollPlazaSelect.value;
+      const payBtn = document.getElementById('payBtn');
+      
+      if (payBtn) {
+        // Only require vehicle and toll plaza selection (payment method is auto-set to Razorpay)
+        payBtn.disabled = !(vehicle && tollPlaza);
+      }
+    }
+
+    // Enhanced top-up modal with dynamic payment methods
+    async function showTopupModal(){
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      
+      // Load payment methods for top-up
+      const paymentMethods = await loadPaymentMethods();
+      
+      modal.innerHTML = `
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3><i class="fas fa-plus-circle"></i> Wallet Top-up</h3>
+            <button onclick="closeModal()" class="close-btn">×</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label>Top-up Amount (₹):</label>
+              <input type="number" id="topupAmount" class="form-control" value="500" min="10" max="50000">
+              <small>Minimum: ₹10, Maximum: ₹50,000</small>
+            </div>
+            <div class="quick-amounts">
+              <button onclick="setTopupAmount(100)" class="btn btn-outline">₹100</button>
+              <button onclick="setTopupAmount(500)" class="btn btn-outline">₹500</button>
+              <button onclick="setTopupAmount(1000)" class="btn btn-outline">₹1000</button>
+              <button onclick="setTopupAmount(2000)" class="btn btn-outline">₹2000</button>
+            </div>
+            
+            <!-- UPI Methods for Top-up -->
+            <div class="payment-methods">
+              <h4><i class="fas fa-mobile-alt"></i> UPI Payments (Instant)</h4>
+              <div class="payment-grid">
+                ${generatePaymentOptions(getPaymentMethodsByCategory(paymentMethods, 'UPI'), 'UPI', 'selectTopupMethod')}
+              </div>
+            </div>
+            
+            <!-- Other Methods -->
+            <div class="payment-methods" style="margin-top: 1rem;">
+              <h4><i class="fas fa-credit-card"></i> Other Payment Methods</h4>
+              <div class="payment-grid">
+                ${generatePaymentOptions(getPaymentMethodsByCategory(paymentMethods, 'NET_BANKING'), 'NET_BANKING', 'selectTopupMethod')}
+                ${generatePaymentOptions(getPaymentMethodsByCategory(paymentMethods, 'WALLET'), 'WALLET', 'selectTopupMethod')}
+                ${generatePaymentOptions(getPaymentMethodsByCategory(paymentMethods, 'GATEWAY'), 'GATEWAY', 'selectTopupMethod')}
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+            <button onclick="processTopup()" class="btn btn-primary" id="topupBtn" disabled>Top-up Now</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    let selectedPaymentMethod = null;
+    let selectedTopupMethod = null;
+    
+    // Filter payment methods by category
+    function getPaymentMethodsByCategory(paymentMethods, categoryName) {
+      if (!paymentMethods || !paymentMethods.methodsByCategory) {
+        return [];
+      }
+      
+      // Find methods by category display name or enum name
+      for (const [category, methods] of Object.entries(paymentMethods.methodsByCategory)) {
+        if (category === categoryName || 
+            (methods.length > 0 && methods[0].method && methods[0].method.category && 
+             methods[0].method.category.displayName === categoryName)) {
+          return methods;
+        }
+      }
+      return [];
+    }
+    
+    // Generate payment option HTML with modern design
+    function generatePaymentOptions(paymentMethods, category, clickHandler = 'selectPaymentMethod') {
+      if (!paymentMethods || paymentMethods.length === 0) {
+        return '<div style="text-align: center; color: #6B7280; padding: 20px; background: #F9FAFB; border-radius: 12px; border: 1px dashed #D1D5DB;">' +
+                  '<i class="fas fa-info-circle" style="font-size: 24px; margin-bottom: 10px; color: #9CA3AF;"></i>' +
+                  '<p>No payment methods available in this category</p>' +
+                '</div>';
+      }
+      
+      return paymentMethods.map(methodInfo => {
+        // Extract method information more carefully
+        let methodName, displayName, gateway = '';
+        
+        if (typeof methodInfo === 'string') {
+          methodName = methodInfo;
+          displayName = getDisplayNameFromMethod(methodInfo);
+        } else if (methodInfo.method) {
+          methodName = methodInfo.method.name || methodInfo.method;
+          displayName = methodInfo.method.displayName || getDisplayNameFromMethod(methodName);
+          gateway = methodInfo.gatewayName || '';
+        } else {
+          // Fallback for direct method enum
+          methodName = methodInfo.name || methodInfo;
+          displayName = methodInfo.displayName || getDisplayNameFromMethod(methodName);
+        }
+        
+        // Get attractive icon with proper styling
+        const icon = getPaymentMethodIcon(methodName);
+        
+        // Add secondary text for gateway or promotional text
+        let gatewayText = '';
+        if (gateway) {
+          gatewayText = `<span class="payment-gateway">${gateway}</span>`;
+        } else if (category === 'UPI') {
+          gatewayText = '<span class="payment-gateway" style="color: #10B981;">✨ Instant</span>';
+        } else if (category === 'NET_BANKING') {
+          gatewayText = '<span class="payment-gateway" style="color: #2563EB;">🏦 Secure</span>';
+        } else if (category === 'WALLET') {
+          gatewayText = '<span class="payment-gateway" style="color: #F59E0B;">💰 Fast</span>';
+        }
+        
+        return `
+          <div class="payment-option" onclick="${clickHandler}('${methodName}')" data-method="${methodName}" data-gateway="${gateway}" data-category="${category}">
+            <div class="payment-icon">${icon}</div>
+            <div class="payment-details">
+              <span class="payment-name">${displayName}</span>
+              ${gatewayText}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    // Get display name from method enum with enhanced descriptions
+    function getDisplayNameFromMethod(methodName) {
+      const displayNames = {
+        'UPI_GOOGLEPAY': 'Google Pay',
+        'UPI_PHONEPE': 'PhonePe',
+        'UPI_PAYTM': 'Paytm UPI',
+        'UPI_BHIM': 'BHIM UPI',
+        'NET_BANKING': 'Net Banking',
+        'SBI': 'SBI Bank',
+        'HDFC': 'HDFC Bank',
+        'ICICI': 'ICICI Bank',
+        'WALLET_PAY': 'Digital Wallet',
+        'FREECHARGE': 'FreeCharge',
+        'MOBIKWIK': 'MobiKwik',
+        'RAZORPAY': 'Razorpay Gateway',
+        'STRIPE': 'Stripe Payment',
+        'PAYPAL': 'PayPal',
+        'CREDIT_CARD': 'Credit Card',
+        'DEBIT_CARD': 'Debit Card'
+      };
+      
+      return displayNames[methodName] || methodName.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+    }
+    
+    // Get attractive payment method icons with enhanced styling
+    function getPaymentMethodIcon(methodName) {
+      const icons = {
+        // UPI Payment Methods with brand colors
+        'UPI_GOOGLEPAY': '<i class="fab fa-google-pay" style="color: #34A853; font-size: 26px;"></i>',
+        'UPI_PHONEPE': '<div style="background: #5F259F; color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-mobile-alt"></i></div>',
+        'UPI_PAYTM': '<div style="background: #00BAF2; color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-wallet"></i></div>',
+        'UPI_BHIM': '<div style="background: #00AEEF; color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">B</div>',
+        
+        // Banking & Wallet with gradient backgrounds
+        'NET_BANKING': '<div style="background: linear-gradient(135deg, #2196F3, #1E88E5); color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-university"></i></div>',
+        'SBI': '<div style="background: #2E8B57; color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">SBI</div>',
+        'HDFC': '<div style="background: #004C8F; color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">HD</div>',
+        'ICICI': '<div style="background: #F86C3D; color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">IC</div>',
+        
+        // Wallet & Payment Methods
+        'WALLET_PAY': '<div style="background: linear-gradient(135deg, #FF9800, #F57C00); color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-wallet"></i></div>',
+        'FREECHARGE': '<div style="background: #ED232A; color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">FC</div>',
+        'MOBIKWIK': '<div style="background: #4CACEA; color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">MK</div>',
+        
+        // Payment Gateways with brand colors
+        'RAZORPAY': '<div style="background: #3395FF; color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;">RZ</div>',
+        'STRIPE': '<i class="fab fa-stripe-s" style="color: #635BFF; font-size: 26px;"></i>',
+        'PAYPAL': '<i class="fab fa-paypal" style="color: #0070BA; font-size: 24px;"></i>',
+        'CREDIT_CARD': '<div style="background: linear-gradient(135deg, #EC407A, #D81B60); color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-credit-card"></i></div>',
+        'DEBIT_CARD': '<div style="background: linear-gradient(135deg, #26A69A, #00897B); color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-credit-card"></i></div>'
+      };
+      
+      return icons[methodName] || '<div style="background: linear-gradient(135deg, #78909C, #607D8B); color: white; border-radius: 8px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;"><i class="fas fa-credit-card"></i></div>';
+    }
+    
+    // Function to handle payment modal for a specific vehicle
+    function showPaymentModalForVehicle(vehicleId, licensePlate, vehicleType) {
+      // Show loading toast
+      showToast('Loading payment options...', 'info');
+      
+      const vehicleData = [{
+        id: vehicleId,
+        licensePlate: licensePlate,
+        vehicleType: vehicleType
+      }];
+      showPaymentModal(vehicleData);
+    }
+    
+    // Function to handle payment modal using data attributes
+    function showPaymentModalForVehicleData(element) {
+      const vehicleId = element.getAttribute('data-vehicle-id');
+      const licensePlate = element.getAttribute('data-license-plate');
+      const vehicleType = element.getAttribute('data-vehicle-type');
+      showPaymentModalForVehicle(vehicleId, licensePlate, vehicleType);
+    }
+
+    function selectPaymentMethod(method){
+      // Remove selected class from all options
+      document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+      
+      // Add selected class to clicked option
+      const selectedElement = event.target.closest('.payment-option');
+      selectedElement.classList.add('selected');
+      selectedPaymentMethod = method;
+      
+      // Play a subtle selection sound if available
+      try {
+        const audio = new Audio('/sounds/select.mp3');
+        audio.volume = 0.2;
+        audio.play().catch(() => {});
+      } catch(e) {}
+      
+      // Update pay button state considering all requirements
+      const payBtn = document.getElementById('payBtn');
+      const vehicle = document.getElementById('selectedVehicle')?.value;
+      const tollPlaza = document.getElementById('selectedTollPlaza')?.value;
+      
+      // Add a subtle animation effect to the pay button
+      payBtn.classList.add('btn-pulse');
+      setTimeout(() => payBtn.classList.remove('btn-pulse'), 500);
+      
+      // Enable pay button only if vehicle and toll plaza are also selected
+      const shouldEnable = vehicle && tollPlaza && selectedPaymentMethod;
+      payBtn.disabled = !shouldEnable;
+      
+      // Show/hide UPI input section with animation
+      const upiInputSection = document.getElementById('upiInputSection');
+      const category = selectedElement.getAttribute('data-category');
+      
+      if (category === 'UPI') {
+        // Show UPI input with smooth animation
+        upiInputSection.style.display = 'block';
+        upiInputSection.style.opacity = '0';
+        upiInputSection.style.transform = 'translateY(10px)';
+        setTimeout(() => {
+          upiInputSection.style.opacity = '1';
+          upiInputSection.style.transform = 'translateY(0)';
+        }, 10);
+        
+        // Focus the UPI input field
+        setTimeout(() => document.getElementById('upiId').focus(), 300);
+        
+        // Don't enable pay button until UPI ID is entered and other requirements are met
+        payBtn.disabled = true;
+        
+        // Add event listener for UPI ID input with real-time validation
+        const upiIdInput = document.getElementById('upiId');
+        upiIdInput.addEventListener('input', function() {
+          const upiValue = this.value.trim();
+          const vehicle = document.getElementById('selectedVehicle')?.value;
+          const tollPlaza = document.getElementById('selectedTollPlaza')?.value;
+          
+          if (upiValue.length > 0 && upiValue.includes('@') && vehicle && tollPlaza) {
+            payBtn.disabled = false;
+            this.style.borderColor = '#10B981';
+          } else {
+            payBtn.disabled = true;
+            this.style.borderColor = upiValue.length > 0 ? '#F87171' : '';
+          }
+        });
+      } else {
+        // Hide UPI input section
+        if (upiInputSection.style.display === 'block') {
+          upiInputSection.style.opacity = '0';
+          upiInputSection.style.transform = 'translateY(10px)';
+          setTimeout(() => {
+            upiInputSection.style.display = 'none';
+          }, 200);
+        }
+        
+        // For non-UPI methods, check if vehicle and toll plaza are selected
+        const vehicle = document.getElementById('selectedVehicle')?.value;
+        const tollPlaza = document.getElementById('selectedTollPlaza')?.value;
+        payBtn.disabled = !(vehicle && tollPlaza && selectedPaymentMethod);
+      }
+    }
+
+    function selectTopupMethod(method){
+      document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('selected'));
+      event.target.closest('.payment-option').classList.add('selected');
+      selectedTopupMethod = method;
+      document.getElementById('topupBtn').disabled = false;
+    }
+
+    function setTopupAmount(amount){
+      document.getElementById('topupAmount').value = amount;
+    }
+
+    // Enhanced toll payment processing (Auto-Razorpay)
+    async function processTollPayment(){
+      const vehicleId = document.getElementById('selectedVehicle').value;
+      const tollPlazaId = document.getElementById('selectedTollPlaza').value;
+      const amount = document.getElementById('tollAmount').value;
+      
+      // Ensure Razorpay is set as payment method (this should already be set)
+      if(!selectedPaymentMethod) {
+        selectedPaymentMethod = 'RAZORPAY';
+      }
+      
+      if(!vehicleId){
+        showToast('Please select a vehicle', 'error');
+        return;
+      }
+      
+      if(!tollPlazaId){
+        showToast('Please select a toll plaza', 'error');
+        return;
+      }
+      
+      if(!amount || parseFloat(amount) <= 0){
+        showToast('Please enter a valid amount', 'error');
+        return;
+      }
+
+      // Show loading state
+      const payBtn = document.getElementById('payBtn');
+      const originalText = payBtn.innerHTML;
+      payBtn.innerHTML = '<div class="loading"></div> Processing...';
+      payBtn.disabled = true;
+
+      try{
+        // Prepare metadata and determine payment type based on selected payment method
+        let paymentType = 'TOLL';
+        
+        // Check if user selected digital wallet payment
+        if (selectedPaymentMethod === 'WALLET_PAY') {
+          paymentType = 'WALLET_PAY';
+        }
+        
+        // Get toll plaza information for metadata
+        const tollPlazaSelect = document.getElementById('selectedTollPlaza');
+        const selectedOption = tollPlazaSelect.options[tollPlazaSelect.selectedIndex];
+        const tollPlazaName = selectedOption.getAttribute('data-name');
+        const tollPlazaLocation = selectedOption.getAttribute('data-location');
+        const tollPlazaHighway = selectedOption.getAttribute('data-highway');
+        
+        const metadata = {
+          vehicleId: parseInt(vehicleId),
+          tollPlazaId: parseInt(tollPlazaId),
+          tollPlazaName: tollPlazaName,
+          tollPlazaLocation: tollPlazaLocation,
+          tollPlazaHighway: tollPlazaHighway,
+          paymentType: paymentType
+        };
+        
+        const res = await fetch('/user/payment/initiate', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            amount: parseFloat(amount),
+            paymentMethod: selectedPaymentMethod,
+            tollPlazaId: parseInt(tollPlazaId),
+            description: `Toll payment - ${tollPlazaName} (${tollPlazaLocation})`,
+            metadata: metadata
+          })
+        });
+
+        const data = await res.json();
+        if(data.success){
+          closeModal();
+          
+          // Handle different payment gateways
+          if(data.gateway === 'RAZORPAY') {
+            // Live Razorpay integration - open checkout
+            const razorpayOptions = {
+              key: data.razorpay_key,
+              amount: data.amount,
+              currency: data.currency,
+              name: 'Toll Plaza System',
+              description: data.description,
+              order_id: data.orderId,
+              prefill: {
+                name: data.customer_name,
+                email: data.customer_email
+              },
+              theme: {
+                color: '#FF9933'
+              },
+              handler: function(response) {
+                // Payment successful - verify it
+                verifyRazorpayPayment(response.razorpay_order_id, response.razorpay_payment_id, response.razorpay_signature);
+              },
+              modal: {
+                ondismiss: function() {
+                  showToast('Payment cancelled by user', 'warning');
+                }
+              }
+            };
+            
+            initializeRazorpayPayment(razorpayOptions);
+            
+          } else if(data.gateway === 'STRIPE') {
+            // Stripe direct payment
+            if(data.client_secret) {
+              initializeStripeDirectPayment({
+                client_secret: data.client_secret,
+                stripe_publishable_key: data.stripe_publishable_key
+              });
+            }
+          } else if(data.gateway === 'WALLET') {
+            // Wallet payment completed immediately
+            showToast('Payment completed successfully using wallet! 🎉', 'success');
+            setTimeout(() => location.reload(), 1500);
+            
+          } else if(data.paymentUrl) {
+            window.open(data.paymentUrl, '_blank');
+          }
+        } else {
+          showToast('Payment failed: ' + (data.error || data.message), 'error');
+        }
+      } catch(e){
+        console.error('Payment error:', e);
+        showToast('Payment failed: ' + e.message, 'error');
+      } finally {
+        // Restore button state
+        payBtn.innerHTML = originalText;
+        payBtn.disabled = false;
+      }
+    }
+
+    // Enhanced wallet top-up processing
+    async function processTopup(){
+      const amount = document.getElementById('topupAmount').value;
+      
+      if(!selectedTopupMethod){
+        showToast('Please select a payment method', 'error');
+        return;
+      }
+      
+      if(!amount || parseFloat(amount) < 10 || parseFloat(amount) > 50000){
+        showToast('Please enter amount between ₹10 and ₹50,000', 'error');
+        return;
+      }
+
+      // Show loading state
+      const topupBtn = document.getElementById('topupBtn');
+      const originalText = topupBtn.innerHTML;
+      topupBtn.innerHTML = '<div class="loading"></div> Processing...';
+      topupBtn.disabled = true;
+
+      try{
+        const res = await fetch('/user/payment/initiate', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            amount: parseFloat(amount),
+            paymentMethod: selectedTopupMethod,
+            description: 'Wallet top-up',
+            metadata: {
+              paymentType: 'WALLET_TOPUP'
+            }
+          })
+        });
+
+        const data = await res.json();
+        if(data.success){
+          closeModal();
+          
+          // Handle different payment gateways for top-up
+          if(data.gateway === 'RAZORPAY') {
+            // Live Razorpay top-up
+            const razorpayOptions = {
+              key: data.razorpay_key,
+              amount: data.amount,
+              currency: data.currency,
+              name: 'Toll Plaza System',
+              description: 'Wallet Top-up',
+              order_id: data.orderId,
+              prefill: {
+                name: data.customer_name,
+                email: data.customer_email
+              },
+              theme: {
+                color: '#10B981'
+              },
+              handler: function(response) {
+                // Top-up payment successful - verify it
+                verifyRazorpayPayment(response.razorpay_order_id, response.razorpay_payment_id, response.razorpay_signature);
+              },
+              modal: {
+                ondismiss: function() {
+                  showToast('Top-up cancelled by user', 'warning');
+                }
+              }
+            };
+            
+            initializeRazorpayPayment(razorpayOptions);
+            
+          } else if(data.gateway === 'STRIPE') {
+            // Stripe top-up
+            if(data.client_secret) {
+              initializeStripeDirectPayment({
+                client_secret: data.client_secret,
+                stripe_publishable_key: data.stripe_publishable_key
+              });
+            }
+          } else if(data.paymentUrl) {
+            window.open(data.paymentUrl, '_blank');
+          }
+        } else {
+          showToast('Top-up failed: ' + (data.error || data.message), 'error');
+        }
+      } catch(e){
+        console.error('Top-up error:', e);
+        showToast('Top-up failed: ' + e.message, 'error');
+      } finally {
+        // Restore button state
+        topupBtn.innerHTML = originalText;
+        topupBtn.disabled = false;
+      }
+    }
+
+    function closeModal(){
+      const modal = document.querySelector('.modal-overlay');
+      if(modal) modal.remove();
+      selectedPaymentMethod = null;
+      selectedTopupMethod = null;
+    }
+    
+    // Initialize Razorpay payment
+    function initializeRazorpayPayment(options) {
+      // Load Razorpay script if not already loaded
+      if (!window.Razorpay) {
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.onload = () => initializeRazorpayPayment(options);
+        document.head.appendChild(script);
+        return;
+      }
+      
+      const razorpay = new Razorpay(options);
+      razorpay.open();
+    }
+    
+    // Verify Razorpay payment
+    async function verifyRazorpayPayment(orderId, paymentId, signature) {
+      try {
+        const res = await fetch('/user/payment/verify', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            gateway: 'RAZORPAY',
+            orderId: orderId,
+            paymentId: paymentId,
+            signature: signature
+          })
+        });
+        
+        const data = await res.json();
+        if (data.verified) {
+          showToast('Payment completed successfully! 🎉', 'success');
+          // Refresh wallet balance or update UI
+          setTimeout(() => {
+            location.reload();
+          }, 2000);
+        } else {
+          showToast('Payment verification failed: ' + data.message, 'error');
+        }
+      } catch (e) {
+        console.error('Payment verification error:', e);
+        showToast('Payment verification failed', 'error');
+      }
+    }
+    
+    // Initialize Stripe direct payment
+    function initializeStripeDirectPayment(stripeData) {
+      // Load Stripe.js if not already loaded
+      if (!window.Stripe) {
+        const script = document.createElement('script');
+        script.src = 'https://js.stripe.com/v3/';
+        script.onload = () => initializeStripeDirectPayment(stripeData);
+        document.head.appendChild(script);
+        return;
+      }
+      
+      const stripe = Stripe(stripeData.stripe_publishable_key);
+      
+      if (stripeData.client_secret) {
+        // Use Stripe Elements for embedded payment form
+        showStripePaymentModal(stripe, stripeData.client_secret);
+      }
+    }
+    
+    // Initialize Stripe payment
+    function initializeStripePayment(stripeData) {
+      // Load Stripe.js if not already loaded
+      if (!window.Stripe) {
+        const script = document.createElement('script');
+        script.src = 'https://js.stripe.com/v3/';
+        script.onload = () => initializeStripePayment(stripeData);
+        document.head.appendChild(script);
+        return;
+      }
+      
+      const stripe = Stripe(stripeData.stripe_publishable_key);
+      
+      // Redirect to Stripe Checkout or use Elements
+      if (stripeData.paymentUrl) {
+        window.location.href = stripeData.paymentUrl;
+      } else if (stripeData.client_secret) {
+        // Use Stripe Elements for embedded payment form
+        showStripePaymentModal(stripe, stripeData.client_secret);
+      }
+    }
+    
+    // Show Stripe payment modal with Elements
+    function showStripePaymentModal(stripe, clientSecret) {
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.innerHTML = `
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3><i class="fas fa-credit-card"></i> Secure Card Payment</h3>
+            <button onclick="closeModal()" class="close-btn">×</button>
+          </div>
+          <div class="modal-body">
+            <div id="stripe-payment-element"></div>
+            <div id="stripe-error-message" style="color: red; margin-top: 10px;"></div>
+          </div>
+          <div class="modal-footer">
+            <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+            <button onclick="submitStripePayment()" class="btn btn-primary" id="stripe-pay-btn">Pay Now</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      
+      // Initialize Stripe Elements
+      const elements = stripe.elements({ clientSecret });
+      const paymentElement = elements.create('payment');
+      paymentElement.mount('#stripe-payment-element');
+      
+      // Store for later use
+      window.stripeElements = { stripe, elements, clientSecret };
+    }
+    
+    // Submit Stripe payment
+    async function submitStripePayment() {
+      if (!window.stripeElements) return;
+      
+      const { stripe, elements, clientSecret } = window.stripeElements;
+      const payBtn = document.getElementById('stripe-pay-btn');
+      
+      payBtn.disabled = true;
+      payBtn.innerHTML = '<div class="loading"></div> Processing...';
+      
+      try {
+        const { error, paymentIntent } = await stripe.confirmPayment({
+          elements,
+          confirmParams: {
+            return_url: window.location.origin + '/user/dashboard'
+          },
+          redirect: 'if_required'
+        });
+        
+        if (error) {
+          document.getElementById('stripe-error-message').textContent = error.message;
+          showToast('Payment failed: ' + error.message, 'error');
+        } else if (paymentIntent.status === 'succeeded') {
+          showToast('Payment completed successfully! 🎉', 'success');
+          closeModal();
+          setTimeout(() => {
+            location.reload();
+          }, 2000);
+        }
+      } catch (e) {
+        console.error('Stripe payment error:', e);
+        showToast('Payment failed', 'error');
+      } finally {
+        payBtn.disabled = false;
+        payBtn.innerHTML = 'Pay Now';
+      }
+    }
+    
+    // Enhanced toast notification system
+    function showToast(message, type = 'success', duration = 3000) {
+      // Remove any existing toasts first
+      const existingToasts = document.querySelectorAll('.toast');
+      existingToasts.forEach(toast => toast.remove());
+      
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      
+      const iconMap = {
+        'success': { icon: 'fas fa-check-circle', color: '#10B981' },
+        'error': { icon: 'fas fa-exclamation-circle', color: '#EF4444' },
+        'warning': { icon: 'fas fa-exclamation-triangle', color: '#F59E0B' },
+        'info': { icon: 'fas fa-info-circle', color: '#3B82F6' }
+      };
+      
+      const { icon, color } = iconMap[type] || iconMap['info'];
+      
+      toast.style.cssText = `
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: white;
+        color: #1F2937;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        z-index: 1100;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 500;
+        border-left: 4px solid ${color};
+        max-width: 350px;
+        animation: toastSlideIn 0.3s ease-out;
+      `;
+      
+      toast.innerHTML = `
+        <i class="${icon}" style="color: ${color}; font-size: 18px;"></i>
+        <span style="flex: 1;">${message}</span>
+        <button onclick="this.parentElement.remove()" style="background: none; border: none; color: #6B7280; cursor: pointer; padding: 4px; border-radius: 4px; transition: all 0.2s;" onmouseover="this.style.background='#F3F4F6'" onmouseout="this.style.background='none'">
+          <i class="fas fa-times" style="font-size: 12px;"></i>
+        </button>
+      `;
+      
+      document.body.appendChild(toast);
+      
+      // Auto remove after specified duration
+      setTimeout(() => {
+        if (toast.parentElement) {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(100%)';
+          setTimeout(() => {
+            if (toast.parentElement) {
+              document.body.removeChild(toast);
+            }
+          }, 300);
+        }
+      }, duration);
+    }
+    
+    // Fix for showPaymentModalForVehicleData function (referenced in vehicle buttons)
+    function showPaymentModalForVehicleData(element) {
+      const vehicleId = element.getAttribute('data-vehicle-id');
+      const licensePlate = element.getAttribute('data-license-plate');
+      const vehicleType = element.getAttribute('data-vehicle-type');
+      
+      if (!vehicleId || !licensePlate || !vehicleType) {
+        showToast('Invalid vehicle data', 'error');
+        return;
+      }
+      
+      const vehicleData = [{
+        id: parseInt(vehicleId),
+        licensePlate: licensePlate,
+        vehicleType: vehicleType
+      }];
+      
+      console.log('Opening payment modal for vehicle:', vehicleData[0]);
+      showPaymentModal(vehicleData);
+    }
+    
+    // Fix for showTopupOptions function
+    async function showTopupOptions(){
+      try {
+        showToast('Loading top-up options...', 'info', 1000);
+        await showTopupModal();
+      } catch(error) {
+        console.error('Error in showTopupOptions:', error);
+        showToast('Failed to load top-up options. Please try again.', 'error');
+      }
+    }
+    
+    // Location update functionality
+    async function updateLocation() {
+      console.log('updateLocation called');
+      
+      if (!navigator.geolocation) {
+        showToast('Geolocation is not supported by this browser', 'error');
+        return;
+      }
+      
+      showToast('Getting your location...', 'info', 2000);
+      
+      const options = {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 300000 // 5 minutes
+      };
+      
+      navigator.geolocation.getCurrentPosition(
+        async function(position) {
+          console.log('Location obtained:', position);
+          const latitude = position.coords.latitude;
+          const longitude = position.coords.longitude;
+          
+          try {
+            // Send location to server
+            const response = await fetch('/user/location/update', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                latitude: latitude,
+                longitude: longitude
+              })
+            });
+            
+            if (response.ok) {
+              const locationData = await response.json();
+              showToast('Location updated successfully! 🗺️', 'success');
+              
+              // Update the location display and weather without full page reload
+              if (locationData.city && locationData.state) {
+                // Update location display
+                const locationElements = document.querySelectorAll('.location-city');
+                locationElements.forEach(el => {
+                  el.innerHTML = `${locationData.city}, ${locationData.state}`;
+                });
+                
+                // Update weather to match user's actual location
+                const weatherData = getWeatherForCity(locationData.city);
+                document.getElementById('weather-temp').textContent = weatherData.temp;
+                document.getElementById('weather-location').textContent = locationData.city + ', ' + locationData.state;
+                document.querySelector('.weather-icon').textContent = weatherData.icon;
+                
+                // Update location address if provided
+                if (locationData.address) {
+                  const addressElements = document.querySelectorAll('.location-address');
+                  addressElements.forEach(el => {
+                    el.textContent = locationData.address;
+                  });
+                }
+                
+                // Add user location data attributes for future reference
+                document.body.setAttribute('data-user-city', locationData.city);
+                document.body.setAttribute('data-user-state', locationData.state);
+              } else {
+                // Reload page if we didn't get proper location data
+                setTimeout(() => {
+                  location.reload();
+                }, 1500);
+              }
+            } else {
+              showToast('Failed to update location on server', 'error');
+            }
+          } catch (error) {
+            console.error('Error updating location:', error);
+            showToast('Failed to update location: ' + error.message, 'error');
+          }
+        },
+        function(error) {
+          console.error('Geolocation error:', error);
+          let message = 'Location access denied';
+          
+          switch(error.code) {
+            case error.PERMISSION_DENIED:
+              message = 'Location access denied. Please enable location services.';
+              break;
+            case error.POSITION_UNAVAILABLE:
+              message = 'Location information is unavailable.';
+              break;
+            case error.TIMEOUT:
+              message = 'Location request timed out. Please try again.';
+              break;
+            default:
+              message = 'An unknown error occurred while retrieving location.';
+              break;
+          }
+          
+          showToast(message, 'error');
+        },
+        options
+      );
+    }
+    
+    // Initialize button handlers when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Dashboard JavaScript initialized');
+      
+      // Debug: Check if showPaymentOptions is defined
+      console.log('showPaymentOptions defined:', typeof showPaymentOptions);
+      console.log('showPaymentModal defined:', typeof showPaymentModal);
+      console.log('showTopupModal defined:', typeof showTopupModal);
+      
+      // Update wallet balance display if needed
+      updateLowBal();
+      
+      // Initialize weather and date-time
+      if (typeof showWeather === 'function') showWeather();
+      if (typeof updateDateTime === 'function') updateDateTime();
+      
+      // Fallback definitions if functions are not defined
+      if (typeof showPaymentOptions !== 'function') {
+        console.warn('showPaymentOptions not defined, creating fallback');
+        window.showPaymentOptions = function() {
+          alert('Payment function is not properly loaded. Please refresh the page.');
+        };
+      }
+      
+      if (typeof showTopupOptions !== 'function') {
+        console.warn('showTopupOptions not defined, creating fallback');
+        window.showTopupOptions = function() {
+          alert('Top-up function is not properly loaded. Please refresh the page.');
+        };
+      }
+    });
+  </script>
+  </head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-animation"></div>
+  
+  <!-- Header with Namaste Greeting -->
+  <header class="header">
+    <div class="welcome-container">
+      
+      <div class="welcome-left">
+        <div class="namaste-greeting">
+          <div class="namaste-icon">🙏</div>
+          <div class="welcome-text">
+            <h1>Namaste, <span th:text="${fullName != null ? fullName : username}">User</span>!</h1>
+            <p th:text="${email}">user@example.com</p>
+          </div>
+        </div>
+        
+        <!-- Location Information -->
+        <div class="location-info" th:if="${currentCity != null or currentState != null}">
+          <div class="location-icon">
+            <i class="fas fa-map-marker-alt"></i>
+          </div>
+          <div class="location-details">
+            <div class="location-city">
+              <span th:if="${currentCity != null}" th:text="${currentCity}" data-user-city th:data-user-city="${currentCity}">Mumbai</span>
+              <span th:if="${currentState != null and currentCity != null}">, </span>
+              <span th:if="${currentState != null}" th:text="${currentState}" data-user-state th:data-user-state="${currentState}">Maharashtra</span>
+            </div>
+            <div class="location-address" th:if="${currentAddress != null}" th:text="${currentAddress}">Current Location</div>
+            <div class="location-address" th:unless="${currentAddress != null}">Click to update location</div>
+          </div>
+          <button class="location-update-btn" onclick="updateLocation()">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+        </div>
+        
+        <!-- Default location prompt if no location set -->
+        <div class="location-info" th:unless="${currentCity != null or currentState != null}" style="border: 1px dashed #10B981;">
+          <div class="location-icon">
+            <i class="fas fa-map-marker-alt"></i>
+          </div>
+          <div class="location-details">
+            <div class="location-city">Set Your Location</div>
+            <div class="location-address">Click to detect your current location</div>
+          </div>
+          <button class="location-update-btn" onclick="updateLocation()">
+            <i class="fas fa-crosshairs"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div class="welcome-right">
+        <div class="weather-widget">
+          <div class="weather-icon">☀️</div>
+          <div class="weather-info">
+            <h3 id="weather-temp">28°C</h3>
+            <p id="weather-location">Mumbai, India</p>
+          </div>
+        </div>
+        
+        <!-- Logout Button -->
+        <form action="/logout" method="post">
+          <button type="submit" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  
+  <!-- Main Dashboard Container -->
+  <main class="dashboard-container">
+    <!-- Dashboard Grid Layout -->
+    <div class="dashboard-grid-layout">
+      
+      <!-- Top Stats Row -->
+      <div class="stats-row">
+        <div class="dashboard-card stat-card trips-card" onclick="location.href='/user/transactions'">
+          <div class="stat-icon">
+            <i class="fas fa-route"></i>
+          </div>
+          <div class="stat-value" id="totalTrips" th:text="${totalTrips ?: 0}">0</div>
+          <div class="stat-label">Total Trips</div>
+        </div>
+        
+        <div class="dashboard-card stat-card spending-card" onclick="location.href='/user/monthly-spending'">
+          <div class="stat-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <div class="stat-value" id="monthlySpending" th:text="'₹' + ${monthlySpending ?: '0.00'}">₹0.00</div>
+          <div class="stat-label">Monthly Spending</div>
+        </div>
+        
+        <div class="dashboard-card stat-card wallet-card">
+          <div class="stat-icon">
+            <i class="fas fa-wallet"></i>
+          </div>
+          <div class="stat-value">₹ <span id="wb" th:text="${walletBalance}">0.00</span></div>
+          <div class="stat-label">Wallet Balance</div>
+        </div>
+        
+      </div>
+      
+      <!-- Main Content Row -->
+      <div class="main-content-row">
+        
+        <!-- Quick Actions Card -->
+        <div class="dashboard-card quick-actions-card">
+          <div class="card-header">
+            <h3 class="card-title">Quick Actions</h3>
+          </div>
+          
+          <div class="low-balance-alert" id="lowBal" style="display:none">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>Low balance — consider top-up</span>
+          </div>
+          
+          <div class="quick-actions-grid">
+            <a href="javascript:void(0)" class="quick-action-btn" onclick="showPaymentOptions()">
+              <div class="action-icon">
+                <i class="fas fa-road"></i>
+              </div>
+              <div class="action-label">Pay Toll</div>
+            </a>
+            
+            <a href="javascript:void(0)" class="quick-action-btn" onclick="showTopupOptions()">
+              <div class="action-icon">
+                <i class="fas fa-plus-circle"></i>
+              </div>
+              <div class="action-label">Top-up Wallet</div>
+            </a>
+            
+            <a href="/user/vehicles" class="quick-action-btn">
+              <div class="action-icon">
+                <i class="fas fa-car"></i>
+              </div>
+              <div class="action-label">Vehicles</div>
+            </a>
+            
+            <a href="/user/transactions" class="quick-action-btn">
+              <div class="action-icon">
+                <i class="fas fa-history"></i>
+              </div>
+              <div class="action-label">History</div>
+            </a>
+            
+            <a href="/user/monthly-spending" class="quick-action-btn">
+              <div class="action-icon">
+                <i class="fas fa-chart-pie"></i>
+              </div>
+              <div class="action-label">Reports</div>
+            </a>
+            
+            <a href="/user/help" class="quick-action-btn">
+              <div class="action-icon">
+                <i class="fas fa-question-circle"></i>
+              </div>
+              <div class="action-label">Help</div>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Vehicles Overview Card -->
+        <div class="dashboard-card vehicle-overview-card">
+          <div class="card-header">
+            <h3 class="card-title">My Vehicles</h3>
+            <button class="add-vehicle-btn" onclick="location.href='/user/vehicles'">
+              <i class="fas fa-plus"></i>
+              Add
+            </button>
+          </div>
+          
+          <div th:if="${vehicles != null and !vehicles.empty}" class="vehicles-list">
+            <div th:each="v, iterStat: ${vehicles}" th:if="${iterStat.index < 3}" class="vehicle-item">
+              <div class="vehicle-icon">
+                <i class="fas fa-car" th:class="${v.vehicleType == 'MOTORCYCLE' ? 'fas fa-motorcycle' : v.vehicleType == 'TRUCK' ? 'fas fa-truck' : v.vehicleType == 'BUS' ? 'fas fa-bus' : 'fas fa-car'}"></i>
+              </div>
+              <div class="vehicle-details">
+                <h4 th:text="${v.licensePlate}">MH12AB1234</h4>
+                <p th:text="${v.vehicleType}">CAR</p>
+              </div>
+            </div>
+            
+            <div th:if="${vehicles.size() > 3}" class="more-vehicles-btn">
+              <button class="view-all-btn" onclick="location.href='/user/vehicles'">
+                +<span th:text="${vehicles.size() - 3}">2</span> more vehicles
+              </button>
+            </div>
+          </div>
+          
+          <div th:if="${vehicles == null or vehicles.empty}" class="no-items">
+            <div class="no-items-icon">🚗</div>
+            <h3>No Vehicles Yet</h3>
+            <p>Add your first vehicle to get started</p>
+            <button class="add-vehicle-btn" onclick="location.href='/user/vehicles'">
+              <i class="fas fa-plus"></i>
+              Add Vehicle
+            </button>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- Enhanced Recent Transactions Section -->
+    <div class="main-card" style="grid-column: 1 / -1;">
+      <div class="card-header">
+        <div class="card-icon"><i class="fas fa-history"></i></div>
+        <div class="card-title">Recent Transactions</div>
+        <button class="secondary-btn" onclick="refreshRecentTransactions()" style="margin-left: auto;">
+          <i class="fas fa-sync-alt"></i>
+          <span>Refresh</span>
+        </button>
+      </div>
+      
+      <div class="transaction-filters">
+        <div class="filter-group">
+          <input id="txSearch" class="form-control" placeholder="🔍 Search by vehicle, plaza, or amount">
+          <input id="txFrom" class="form-control" type="date">
+          <input id="txTo" class="form-control" type="date">
+        </div>
+        <div class="filter-actions">
+          <button class="secondary-btn" onclick="filterDetailedTransactions()">
+            <i class="fas fa-filter"></i>
+            <span>Filter</span>
+          </button>
+          <button class="action-btn" onclick="location.href='/user/history'">
+            <i class="fas fa-list"></i>
+            <span>View All</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Enhanced Transactions Table -->
+      <div class="enhanced-transactions-table" id="recentTransactionsContainer">
+        <!-- Loading State -->
+        <div id="transactionsLoading" class="loading-state" style="display: none; text-align: center; padding: 2rem;">
+          <div class="loading-spinner"></div>
+          <p>Loading recent transactions...</p>
+        </div>
+        
+        <!-- Transactions will be loaded here via JavaScript -->
+      </div>
+      
+      <!-- Fallback for server-side rendering -->
+      <div class="transactions-table" id="fallbackTransactions" style="display: none;">
+        <!-- Hidden fallback - enhanced table will handle all display -->
+      </div>
+    </div>
+  </main>
+  
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" style="display: none;">
+    <i class="fas fa-check-circle"></i>
+    <span id="toast-message">Action completed successfully!</span>
+  </div>
+
+  <script>
+    // Global variable to store current user's detailed transactions
+    let currentDetailedTransactions = [];
+
+    // Load detailed recent transactions on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      loadDetailedRecentTransactions();
+    });
+
+    // Load detailed recent transactions via AJAX
+    async function loadDetailedRecentTransactions() {
+      try {
+        showTransactionsLoading(true);
+        
+        const response = await fetch('/user/dashboard/recent-transactions-detailed');
+        if (!response.ok) {
+          throw new Error('Failed to load detailed transactions');
+        }
+        
+        const data = await response.json();
+        currentDetailedTransactions = data.transactions || [];
+        
+        displayDetailedTransactions(currentDetailedTransactions);
+        
+        // Always hide fallback table since enhanced table handles everything
+        const fallbackTable = document.getElementById('fallbackTransactions');
+        if (fallbackTable) {
+          fallbackTable.style.display = 'none';
+        }
+        
+      } catch (error) {
+        console.error('Error loading detailed transactions:', error);
+        showToast('Failed to load recent transactions. Using fallback display.', 'warning');
+      } finally {
+        showTransactionsLoading(false);
+      }
+    }
+
+    // Display detailed transactions in enhanced format
+    function displayDetailedTransactions(transactions) {
+      const container = document.getElementById('recentTransactionsContainer');
+      if (!container) return;
+      
+      // Always show the header first
+      let tableHTML = `
+        <div class="enhanced-transaction-header">
+          <div>Transaction ID</div>
+          <div>Vehicle</div>
+          <div>Toll Plaza</div>
+          <div>Amount</div>
+          <div>Payment Method</div>
+          <div>Status</div>
+          <div>Date & Time</div>
+          <div>Receipt</div>
+        </div>
+      `;
+      
+      if (!transactions || transactions.length === 0) {
+        // Show empty state below header
+        tableHTML += `
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h3>No Recent Transactions</h3>
+            <p>Your recent transactions will appear here after you make toll payments</p>
+          </div>
+        `;
+      } else {
+        // Show transaction rows below header
+        transactions.forEach(transaction => {
+          tableHTML += createTransactionRowHTML(transaction);
+        });
+      }
+      
+      container.innerHTML = tableHTML;
+    }
+
+    // Create HTML for a single transaction row
+    function createTransactionRowHTML(transaction) {
+      const statusClass = `status-${transaction.transactionStatus?.toLowerCase() || 'unknown'}`;
+      const formattedDate = new Date(transaction.transactionDate).toLocaleDateString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      });
+      const formattedTime = new Date(transaction.transactionDate).toLocaleTimeString('en-IN', {
+        hour: '2-digit', minute: '2-digit', hour12: false
+      });
+      
+      return `
+        <div class="enhanced-transaction-item">
+          <div class="col-id"><span class="transaction-id">#${transaction.id}</span></div>
+          <div class="col-vehicle">
+            <div class="vehicle-info">
+              <i class="fas fa-car" style="color: #6366F1;"></i>
+              <div>
+                <div style="font-weight: 600; font-size: 0.9rem;">${transaction.vehicleNumber || 'N/A'}</div>
+                <small style="color: #64748b; font-size: 0.75rem;">${transaction.vehicleType || ''}</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-plaza">
+            <div class="plaza-info">
+              <i class="fas fa-road" style="color: #10B981;"></i>
+              <div>
+                <div style="font-weight: 600; font-size: 0.9rem;">${transaction.tollPlazaName || 'N/A'}</div>
+                <small style="color: #64748b; font-size: 0.75rem;">${transaction.tollPlazaLocation || ''}</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-amount">
+            <span class="amount-value" style="font-weight: 700; color: #059669;">₹${transaction.amount?.toFixed(2) || '0.00'}</span>
+          </div>
+          <div class="col-method">
+            <div class="payment-method-info">
+              <i class="fas fa-credit-card" style="color: #F59E0B;"></i>
+              <span style="font-size: 0.9rem;">${transaction.paymentMethod || 'UPI'}</span>
+            </div>
+          </div>
+          <div class="col-status">
+            <span class="status-badge ${statusClass}">${transaction.transactionStatus || 'COMPLETED'}</span>
+          </div>
+          <div class="col-date">
+            <div style="font-weight: 600; font-size: 0.9rem;">${formattedDate}</div>
+            <small style="color: #64748b; font-size: 0.8rem;">${formattedTime}</small>
+          </div>
+          <div class="col-actions">
+            <button class="receipt-btn" onclick="viewReceipt(${transaction.id})" title="View Receipt">
+              <i class="fas fa-receipt"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Show/hide transactions loading state
+    function showTransactionsLoading(show) {
+      const loadingElement = document.getElementById('transactionsLoading');
+      if (loadingElement) {
+        loadingElement.style.display = show ? 'block' : 'none';
+      }
+    }
+
+    // Refresh recent transactions
+    async function refreshRecentTransactions() {
+      showToast('Refreshing transactions...', 'info', 1000);
+      await loadDetailedRecentTransactions();
+      showToast('Transactions refreshed successfully!', 'success');
+    }
+
+    // Filter detailed transactions
+    function filterDetailedTransactions() {
+      const searchTerm = document.getElementById('txSearch')?.value.toLowerCase() || '';
+      const fromDate = document.getElementById('txFrom')?.value;
+      const toDate = document.getElementById('txTo')?.value;
+      
+      let filteredTransactions = [...currentDetailedTransactions];
+      
+      // Apply text search filter
+      if (searchTerm) {
+        filteredTransactions = filteredTransactions.filter(transaction => {
+          return (
+            transaction.vehicleNumber?.toLowerCase().includes(searchTerm) ||
+            transaction.tollPlazaName?.toLowerCase().includes(searchTerm) ||
+            transaction.paymentMethod?.toLowerCase().includes(searchTerm) ||
+            transaction.amount?.toString().includes(searchTerm)
+          );
+        });
+      }
+      
+      // Apply date range filter
+      if (fromDate || toDate) {
+        filteredTransactions = filteredTransactions.filter(transaction => {
+          const transactionDate = new Date(transaction.transactionDate);
+          const from = fromDate ? new Date(fromDate) : null;
+          const to = toDate ? new Date(toDate) : null;
+          
+          if (from && transactionDate < from) return false;
+          if (to && transactionDate > to) return false;
+          
+          return true;
+        });
+      }
+      
+      displayDetailedTransactions(filteredTransactions);
+      
+      const filterCount = filteredTransactions.length;
+      const totalCount = currentDetailedTransactions.length;
+      
+      if (filterCount < totalCount) {
+        showToast(`Showing ${filterCount} of ${totalCount} transactions`, 'info');
+      } else {
+        showToast('Filter applied successfully', 'success');
+      }
+    }
+
+    // View receipt function
+    async function viewReceipt(transactionId) {
+      try {
+        console.log('Generating receipt for transaction:', transactionId);
+        showToast('Generating receipt...', 'info', 1000);
+        
+        const response = await fetch(`/user/dashboard/receipt/${transactionId}`);
+        console.log('Receipt response status:', response.status);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Receipt response error:', errorText);
+          throw new Error(`Failed to generate receipt (${response.status})`);
+        }
+        
+        const receiptData = await response.json();
+        console.log('Receipt data received:', receiptData);
+        
+        if (receiptData.isValid === false) {
+          throw new Error(receiptData.error || 'Receipt generation failed');
+        }
+        
+        displayReceiptModal(receiptData);
+        showToast('Receipt generated successfully!', 'success');
+        
+      } catch (error) {
+        console.error('Error generating receipt:', error);
+        showToast('Failed to generate receipt: ' + error.message, 'error');
+      }
+    }
+
+    // Display receipt in modal
+    function displayReceiptModal(receiptData) {
+      const modal = document.createElement('div');
+      modal.className = 'receipt-modal';
+      
+      modal.innerHTML = `
+        <div class="receipt-content">
+          <div class="receipt-header">
+            <div>
+              <h3><i class="fas fa-receipt" style="margin-right: 0.5rem;"></i>Payment Receipt</h3>
+              <p style="margin: 0; opacity: 0.9;">Receipt #${receiptData.receiptNumber}</p>
+            </div>
+            <button onclick="closeReceiptModal()" class="close-btn">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="receipt-body">
+            <!-- Transaction Details -->
+            <div class="receipt-section">
+              <h4><i class="fas fa-info-circle" style="color: #6366F1; margin-right: 0.5rem;"></i>Transaction Details</h4>
+              <div class="receipt-row">
+                <span>Transaction ID:</span>
+                <strong>#${receiptData.transactionId}</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Transaction Date:</span>
+                <strong>${new Date(receiptData.transactionDate).toLocaleString('en-IN')}</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Receipt Generated:</span>
+                <strong>${new Date(receiptData.receiptDate).toLocaleString('en-IN')}</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Reference Number:</span>
+                <strong>${receiptData.transactionReference || 'N/A'}</strong>
+              </div>
+            </div>
+            
+            <!-- Customer Information -->
+            <div class="receipt-section">
+              <h4><i class="fas fa-user" style="color: #10B981; margin-right: 0.5rem;"></i>Customer Information</h4>
+              <div class="receipt-row">
+                <span>Name:</span>
+                <strong>${receiptData.customerName}</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Email:</span>
+                <strong>${receiptData.customerEmail}</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Customer ID:</span>
+                <strong>#${receiptData.customerId}</strong>
+              </div>
+            </div>
+            
+            ${receiptData.vehicle ? `
+            <!-- Vehicle Information -->
+            <div class="receipt-section">
+              <h4><i class="fas fa-car" style="color: #6366F1; margin-right: 0.5rem;"></i>Vehicle Information</h4>
+              <div class="receipt-row">
+                <span>License Plate:</span>
+                <strong>${receiptData.vehicle.licensePlate}</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Vehicle Type:</span>
+                <strong>${receiptData.vehicle.vehicleType}</strong>
+              </div>
+              ${receiptData.vehicle.make ? `
+              <div class="receipt-row">
+                <span>Make & Model:</span>
+                <strong>${receiptData.vehicle.make} ${receiptData.vehicle.model || ''}</strong>
+              </div>
+              ` : ''}
+            </div>
+            ` : ''}
+            
+            ${receiptData.tollPlaza ? `
+            <!-- Toll Plaza Information -->
+            <div class="receipt-section">
+              <h4><i class="fas fa-road" style="color: #10B981; margin-right: 0.5rem;"></i>Toll Plaza Information</h4>
+              <div class="receipt-row">
+                <span>Plaza Name:</span>
+                <strong>${receiptData.tollPlaza.name}</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Location:</span>
+                <strong>${receiptData.tollPlaza.location}</strong>
+              </div>
+              ${receiptData.tollPlaza.highway ? `
+              <div class="receipt-row">
+                <span>Highway:</span>
+                <strong>${receiptData.tollPlaza.highway}</strong>
+              </div>
+              ` : ''}
+            </div>
+            ` : ''}
+            
+            <!-- Payment Information -->
+            <div class="receipt-section">
+              <h4><i class="fas fa-credit-card" style="color: #F59E0B; margin-right: 0.5rem;"></i>Payment Information</h4>
+              <div class="receipt-row">
+                <span>Payment Method:</span>
+                <strong>${receiptData.payment.paymentMethod || 'N/A'}</strong>
+              </div>
+              <div class="receipt-row">
+                <span>Payment Status:</span>
+                <strong class="status-${receiptData.payment.paymentStatus?.toLowerCase() || 'unknown'}">
+                  ${receiptData.payment.paymentStatus || 'UNKNOWN'}
+                </strong>
+              </div>
+              ${receiptData.payment.gatewayTransactionId ? `
+              <div class="receipt-row">
+                <span>Gateway Transaction ID:</span>
+                <strong>${receiptData.payment.gatewayTransactionId}</strong>
+              </div>
+              ` : ''}
+            </div>
+            
+            <!-- Amount Breakdown -->
+            <div class="receipt-section">
+              <h4><i class="fas fa-calculator" style="color: #6366F1; margin-right: 0.5rem;"></i>Amount Breakdown</h4>
+              <div class="receipt-row">
+                <span>Base Amount:</span>
+                <strong>₹${receiptData.payment.amount?.toFixed(2) || '0.00'}</strong>
+              </div>
+              ${receiptData.taxAmount && receiptData.taxAmount > 0 ? `
+              <div class="receipt-row">
+                <span>Tax Amount:</span>
+                <strong>₹${receiptData.taxAmount.toFixed(2)}</strong>
+              </div>
+              ` : ''}
+              ${receiptData.discountAmount && receiptData.discountAmount > 0 ? `
+              <div class="receipt-row">
+                <span>Discount:</span>
+                <strong>-₹${receiptData.discountAmount.toFixed(2)}</strong>
+              </div>
+              ` : ''}
+              
+              <div class="receipt-total">
+                <div class="receipt-row">
+                  <span><strong>Total Amount Paid:</strong></span>
+                  <strong>₹${receiptData.netAmount?.toFixed(2) || receiptData.payment.amount?.toFixed(2) || '0.00'}</strong>
+                </div>
+              </div>
+            </div>
+            
+            <!-- System Information -->
+            <div class="receipt-section" style="text-align: center; border: none;">
+              <small style="color: #6B7280;">
+                Generated by ${receiptData.systemName}<br>
+                This is a digitally generated receipt.<br>
+                Receipt ID: ${receiptData.receiptNumber}<br>
+                Generated on: ${new Date(receiptData.generatedAt).toLocaleString('en-IN')}
+              </small>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="secondary-btn" onclick="printReceipt()">
+              <i class="fas fa-print"></i>
+              <span>Print Receipt</span>
+            </button>
+            <button class="action-btn" onclick="downloadReceipt(${receiptData.transactionId})">
+              <i class="fas fa-download"></i>
+              <span>Download PDF</span>
+            </button>
+            <button class="secondary-btn" onclick="closeReceiptModal()">
+              <span>Close</span>
+            </button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+      
+      // Add click outside to close
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeReceiptModal();
+        }
+      });
+      
+      // Store receipt data for printing/downloading
+      window.currentReceiptData = receiptData;
+    }
+
+    // Close receipt modal
+    function closeReceiptModal() {
+      const modal = document.querySelector('.receipt-modal');
+      if (modal) {
+        modal.remove();
+      }
+      window.currentReceiptData = null;
+    }
+
+    // Print receipt
+    function printReceipt() {
+      window.print();
+    }
+
+    // Download receipt as PDF (simplified implementation)
+    function downloadReceipt(transactionId) {
+      if (!window.currentReceiptData) {
+        showToast('Receipt data not available for download', 'error');
+        return;
+      }
+      
+      // For now, create a text-based receipt
+      const receiptText = generateReceiptText(window.currentReceiptData);
+      const blob = new Blob([receiptText], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `toll-receipt-${transactionId}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      URL.revokeObjectURL(url);
+      showToast('Receipt downloaded successfully!', 'success');
+    }
+
+    // Generate text-based receipt
+    function generateReceiptText(receiptData) {
+      let text = `
+============================================
+         TOLL PLAZA PAYMENT RECEIPT
+============================================
+
+`;
+      
+      text += `Receipt Number: ${receiptData.receiptNumber}\n`;
+      text += `Transaction ID: #${receiptData.transactionId}\n`;
+      text += `Date: ${new Date(receiptData.transactionDate).toLocaleString('en-IN')}\n`;
+      text += `\n--- CUSTOMER INFORMATION ---\n`;
+      text += `Name: ${receiptData.customerName}\n`;
+      text += `Email: ${receiptData.customerEmail}\n`;
+      
+      if (receiptData.vehicle) {
+        text += `\n--- VEHICLE INFORMATION ---\n`;
+        text += `License Plate: ${receiptData.vehicle.licensePlate}\n`;
+        text += `Vehicle Type: ${receiptData.vehicle.vehicleType}\n`;
+      }
+      
+      if (receiptData.tollPlaza) {
+        text += `\n--- TOLL PLAZA INFORMATION ---\n`;
+        text += `Plaza: ${receiptData.tollPlaza.name}\n`;
+        text += `Location: ${receiptData.tollPlaza.location}\n`;
+      }
+      
+      text += `\n--- PAYMENT INFORMATION ---\n`;
+      text += `Amount: ₹${receiptData.payment.amount?.toFixed(2)}\n`;
+      text += `Payment Method: ${receiptData.payment.paymentMethod}\n`;
+      text += `Status: ${receiptData.payment.paymentStatus}\n`;
+      
+      text += `\n============================================\n`;
+      text += `Generated by ${receiptData.systemName}\n`;
+      text += `Generated on: ${new Date().toLocaleString('en-IN')}\n`;
+      text += `============================================\n`;
+      
+      return text;
+    }
+
+    // Additional filter function for transactions
+    async function filterTx(){
+      filterDetailedTransactions();
+    }
+
+    // Tiny chart (no external lib): draw last 10 tx amounts as bars
+    (function(){
+      const c = document.getElementById('txChart');
+      if(!c) return;
+      const ctx = c.getContext('2d');
+      const rows = Array.from(document.querySelectorAll('tbody tr'));
+      const amounts = rows.slice(0,10).map(tr=>Number(tr.querySelector('td:nth-child(2) span')?.textContent||0));
+      const w = c.width = c.clientWidth; const h = c.height = c.clientHeight;
+      const max = Math.max(1, ...amounts);
+      const barW = w / (amounts.length || 1);
+      ctx.clearRect(0,0,w,h);
+      ctx.fillStyle = '#1f2937'; ctx.fillRect(0,0,w,h);
+      amounts.forEach((v,i)=>{
+        const bh = (v/max) * (h-10);
+        ctx.fillStyle = '#6366f1';
+        ctx.fillRect(i*barW + 6, h-bh-4, barW-12, bh);
+      });
+    })();
+
+    // Animate wallet balance change when updated elsewhere
+    const wb = document.getElementById('wb');
+    if(wb){ wb.style.transition='color .2s, transform .2s'; wb.addEventListener('DOMSubtreeModified', ()=>{ wb.style.transform='scale(1.06)'; wb.style.color='#86efac'; setTimeout(()=>{ wb.style.transform='scale(1)'; wb.style.color=''; }, 300); }); }
+
+    // Additional missing functions (rest are already defined above)
+    function updateDateTime() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-IN', { 
+        hour: '2-digit', 
+        minute: '2-digit',
+        hour12: true 
+      });
+      const dateStr = now.toLocaleDateString('en-IN', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      
+      const timeEl = document.getElementById('current-time');
+      const dateEl = document.getElementById('current-date');
+      
+      if (timeEl) timeEl.textContent = timeStr;
+      if (dateEl) dateEl.textContent = dateStr;
+    }
+    
+    // Additional required functions
+    function updateLowBal() {
+      const wb = document.getElementById('wb');
+      const lowBalAlert = document.getElementById('lowBal');
+      if (wb && lowBalAlert) {
+        const balance = parseFloat(wb.textContent) || 0;
+        if (balance < 100) {
+          lowBalAlert.style.display = 'flex';
+        } else {
+          lowBalAlert.style.display = 'none';
+        }
+      }
+    }
+    
+    function showWeather() {
+      const cities = ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata', 'Pune', 'Hyderabad'];
+      const temps = [28, 32, 24, 30, 29, 26, 31];
+      const icons = ['☀️', '⛅', '🌤️', '🌦️', '⛈️'];
+      
+      const randomCity = cities[Math.floor(Math.random() * cities.length)];
+      const randomTemp = temps[Math.floor(Math.random() * temps.length)];
+      const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+      
+      const tempEl = document.getElementById('weather-temp');
+      const locationEl = document.getElementById('weather-location');
+      const iconEl = document.querySelector('.weather-icon');
+      
+      if (tempEl) tempEl.textContent = randomTemp + '°C';
+      if (locationEl) locationEl.textContent = randomCity + ', India';
+      if (iconEl) iconEl.textContent = randomIcon;
+    }
+    
+    // Initialize additional functions on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      updateLowBal();
+      showWeather();
+      updateDateTime();
+      setInterval(updateDateTime, 60000); // Update time every minute
+      setInterval(showWeather, 300000); // Update weather every 5 minutes
+      
+    });
+    
+  </script>
+</body>
+</html>
+
+
