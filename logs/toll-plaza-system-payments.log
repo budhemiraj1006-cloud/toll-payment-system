@@ -1,0 +1,5 @@
+2025-10-05 09:30:28.643 [http-nio-8080-exec-9] INFO  c.e.t.service.TransactionService - Payment success email sent to user: sahilnandgaonkar8@gmail.com
+2025-10-05 19:01:16.956 [http-nio-8080-exec-3] INFO  c.e.t.service.TransactionService - Payment failure email sent to user: budhemanali34@gmail.com
+2025-10-05 19:01:23.013 [http-nio-8080-exec-6] INFO  c.e.t.service.TransactionService - Payment failure email sent to user: budhemanali34@gmail.com
+2025-10-05 20:08:59.022 [http-nio-8080-exec-6] INFO  c.e.t.service.TransactionService - Payment failure email sent to user: budhemanali34@gmail.com
+2025-10-05 20:09:05.474 [http-nio-8080-exec-3] INFO  c.e.t.service.TransactionService - Payment failure email sent to user: budhemanali34@gmail.com

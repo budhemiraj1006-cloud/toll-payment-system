@@ -13,6 +13,7 @@ import com.example.toll_plaza_system.entity.User;
 import com.example.toll_plaza_system.entity.Role;
 import com.example.toll_plaza_system.repository.UserRepository;
 import com.example.toll_plaza_system.repository.RoleRepository;
+import com.example.toll_plaza_system.service.EmailService;
 
 @Service
 public class UserService {
@@ -25,6 +26,9 @@ public class UserService {
     
     @Autowired
     private PasswordEncoder passwordEncoder;
+    
+    @Autowired
+    private EmailService emailService;
     
     public List<User> getAllUsers() {
         return userRepository.findAll();
@@ -85,7 +89,21 @@ public class UserService {
         // Assign role to user
         user.getRoles().add(userRole);
         
-        // Save and return the user
-        return userRepository.save(user);
+        // Save the user
+        User savedUser = userRepository.save(user);
+        
+        // Send welcome email asynchronously (don't fail registration if email fails)
+        try {
+            emailService.sendWelcomeEmail(
+                savedUser.getEmail(),
+                savedUser.getFullName(),
+                savedUser.getUsername()
+            );
+        } catch (Exception e) {
+            // Log email sending failure but don't fail the registration
+            System.err.println("Failed to send welcome email to " + savedUser.getEmail() + ": " + e.getMessage());
+        }
+        
+        return savedUser;
     }
 }

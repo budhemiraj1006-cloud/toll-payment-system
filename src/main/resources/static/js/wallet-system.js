@@ -134,11 +134,11 @@ class WalletSystem {
                             <div class="mb-3">
                                 <label class="form-label">Quick Amounts</label>
                                 <div class="d-flex gap-2 flex-wrap">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="walletSystem.setTopUpAmount(10)">₹10</button>
                                     <button type="button" class="btn btn-outline-primary btn-sm" onclick="walletSystem.setTopUpAmount(100)">₹100</button>
                                     <button type="button" class="btn btn-outline-primary btn-sm" onclick="walletSystem.setTopUpAmount(500)">₹500</button>
                                     <button type="button" class="btn btn-outline-primary btn-sm" onclick="walletSystem.setTopUpAmount(1000)">₹1,000</button>
                                     <button type="button" class="btn btn-outline-primary btn-sm" onclick="walletSystem.setTopUpAmount(2000)">₹2,000</button>
-                                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="walletSystem.setTopUpAmount(5000)">₹5,000</button>
                                 </div>
                             </div>
 
@@ -257,6 +257,8 @@ class WalletSystem {
 
     async verifyRazorpayPayment(response) {
         try {
+            console.log('🔍 Verifying Razorpay payment:', response);
+            
             const verificationResponse = await fetch(`${this.apiBase}/verify-top-up`, {
                 method: 'POST',
                 headers: {
@@ -271,17 +273,72 @@ class WalletSystem {
             });
 
             const data = await verificationResponse.json();
+            console.log('💳 Verification response:', data);
 
             if (verificationResponse.ok && data.success) {
                 this.showSuccess(`Wallet top-up successful! Added ${this.formatCurrency(data.amount)} to your wallet.`);
                 this.loadWalletBalance(); // Refresh balance
                 this.loadTransactionHistory(); // Refresh transaction history
+                
+                // Dispatch event for dashboard to refresh
+                document.dispatchEvent(new CustomEvent('paymentSuccess', {
+                    detail: { amount: data.amount, balance: data.currentBalance }
+                }));
             } else {
+                console.error('❌ Payment verification failed:', data);
                 this.showError(data.message || 'Payment verification failed');
+                
+                // If verification fails, try the fallback callback endpoint
+                console.log('🔄 Trying fallback callback endpoint...');
+                await this.fallbackRazorpayCallback(response);
             }
         } catch (error) {
-            console.error('Error verifying payment:', error);
+            console.error('❌ Error verifying payment:', error);
             this.showError('Payment verification failed');
+            
+            // Try fallback callback as last resort
+            await this.fallbackRazorpayCallback(response);
+        }
+    }
+    
+    /**
+     * Fallback method to handle Razorpay callback when primary verification fails
+     */
+    async fallbackRazorpayCallback(response) {
+        try {
+            console.log('🔄 Attempting fallback callback...');
+            
+            const callbackResponse = await fetch(`${this.apiBase}/razorpay/callback`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${this.getAuthToken()}`
+                },
+                body: JSON.stringify({
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature
+                })
+            });
+            
+            const callbackData = await callbackResponse.json();
+            console.log('🔄 Callback response:', callbackData);
+            
+            if (callbackResponse.ok && callbackData.success) {
+                this.showSuccess(`Payment processed! Added ${this.formatCurrency(callbackData.amount)} to your wallet.`);
+                this.loadWalletBalance();
+                this.loadTransactionHistory();
+                
+                document.dispatchEvent(new CustomEvent('paymentSuccess', {
+                    detail: { amount: callbackData.amount, balance: callbackData.currentBalance }
+                }));
+            } else {
+                console.error('❌ Fallback callback also failed:', callbackData);
+                this.showError('Payment processing failed. Please contact support if money was deducted.');
+            }
+        } catch (error) {
+            console.error('❌ Fallback callback error:', error);
+            this.showError('Payment processing failed. Please contact support if money was deducted.');
         }
     }
 

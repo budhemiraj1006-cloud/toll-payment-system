@@ -1,10 +1,13 @@
 package com.example.toll_plaza_system.service;
 
 import java.math.BigDecimal;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -20,6 +23,8 @@ import com.example.toll_plaza_system.repository.VehicleRepository;
 
 @Service
 public class PaymentService {
+    
+    private static final Logger logger = LoggerFactory.getLogger(PaymentService.class);
 
     @Autowired
     private TransactionRepository transactionRepository;
@@ -29,6 +34,9 @@ public class PaymentService {
 
     @Autowired
     private TollRateRepository tollRateRepository;
+    
+    @Autowired
+    private EmailService emailService;
 
     public PaymentResponse initiatePayment(PaymentRequest request) {
         validate(request);
@@ -44,7 +52,6 @@ public class PaymentService {
 
         BigDecimal amount = tollRate.getRate();
 
-        // Get user and toll plaza from related entities
         User user = vehicle.getUser();
         
         Transaction tx = new Transaction(
@@ -55,15 +62,16 @@ public class PaymentService {
                 vehicle
         );
         tx.setPaymentMethod(request.getPaymentMethod());
-        // Set transaction reference for admin dashboard visibility
         tx.setTransactionReference("TXN_" + System.currentTimeMillis());
 
         tx = transactionRepository.save(tx);
 
-        // Simulate gateway response as success
         tx.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         tx.setPaymentGatewayTransactionId("SIMULATED-GW-REF-" + tx.getId());
         tx = transactionRepository.save(tx);
+        
+        // Send payment success email notification
+        sendPaymentSuccessEmail(tx);
 
         PaymentResponse resp = new PaymentResponse();
         resp.setTransactionId(tx.getId());
@@ -133,11 +141,21 @@ public class PaymentService {
     public PaymentResponse refundPayment(Long transactionId) {
         Optional<Transaction> tx = transactionRepository.findById(transactionId);
         if (tx.isPresent() && tx.get().getPaymentStatus() == Transaction.PaymentStatus.COMPLETED) {
-            tx.get().setPaymentStatus(Transaction.PaymentStatus.REFUNDED);
-            transactionRepository.save(tx.get());
+            Transaction transaction = tx.get();
+            
+            // Process refund with refund details
+            String refundId = "REF" + System.currentTimeMillis();
+            BigDecimal refundAmount = transaction.getAmount();
+            String refundReason = "User requested refund";
+            
+            transaction.processRefund(refundId, refundAmount, refundReason);
+            transactionRepository.save(transaction);
+            
+            // Send refund notification email
+            sendRefundNotificationEmail(transaction);
             
             PaymentResponse resp = new PaymentResponse();
-            resp.setTransactionId(tx.get().getId());
+            resp.setTransactionId(transaction.getId());
             resp.setPaymentStatus(Transaction.PaymentStatus.REFUNDED.name());
             return resp;
         }
@@ -145,7 +163,6 @@ public class PaymentService {
     }
 
     public Object getTollPlazaPaymentSummary(Long tollPlazaId, String fromDate, String toDate) {
-        // Simple implementation - return transaction count
         long count = transactionRepository.count();
         return "Total transactions: " + count;
     }
@@ -163,6 +180,70 @@ public class PaymentService {
         if (request.getTollPlazaId() == null || request.getVehicleId() == null
                 || request.getVehicleType() == null || request.getVehicleType().isBlank()) {
             throw new IllegalArgumentException("Missing required payment fields");
+        }
+    }
+    
+    /**
+     * Send payment success email notification to user
+     */
+    private void sendPaymentSuccessEmail(Transaction transaction) {
+        try {
+            if (transaction.getUser() != null && transaction.getUser().getEmail() != null) {
+                String userEmail = transaction.getUser().getEmail();
+                String fullName = transaction.getUser().getFullName();
+                String transactionId = transaction.getTransactionReference();
+                String transactionDate = transaction.getTransactionTime().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                Double amount = transaction.getAmount().doubleValue();
+                String tollPlazaName = transaction.getTollPlaza() != null ? transaction.getTollPlaza().getName() : "N/A";
+                String location = transaction.getTollPlaza() != null ? transaction.getTollPlaza().getLocation() : "N/A";
+                String state = transaction.getTollPlaza() != null ? transaction.getTollPlaza().getState() : "N/A";
+                String vehicleNumber = transaction.getVehicle() != null ? transaction.getVehicle().getLicensePlate() : "N/A";
+                
+                emailService.sendPaymentSuccessEmail(
+                    userEmail, fullName, transactionId, transactionDate, amount, 
+                    tollPlazaName, location, state, vehicleNumber
+                );
+                
+                logger.info("Payment success email sent to user: {}", userEmail);
+            } else {
+                logger.warn("Cannot send payment success email - user or email is null for transaction: {}", transaction.getId());
+            }
+        } catch (Exception e) {
+            logger.error("Failed to send payment success email for transaction: {}", transaction.getId(), e);
+        }
+    }
+    
+    /**
+     * Send refund notification email to user
+     */
+    private void sendRefundNotificationEmail(Transaction transaction) {
+        try {
+            if (transaction.getUser() != null && transaction.getUser().getEmail() != null) {
+                String userEmail = transaction.getUser().getEmail();
+                String fullName = transaction.getUser().getFullName();
+                String refundId = transaction.getRefundId();
+                String refundDate = transaction.getRefundProcessedAt().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                Double refundAmount = transaction.getRefundAmount().doubleValue();
+                String refundMethod = "Original Payment Method";
+                String refundReason = transaction.getRefundReason() != null ? transaction.getRefundReason() : "Payment refund";
+                String originalTransactionId = transaction.getTransactionReference();
+                String originalTransactionDate = transaction.getTransactionTime().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                Double originalAmount = transaction.getAmount().doubleValue();
+                String tollPlazaName = transaction.getTollPlaza() != null ? transaction.getTollPlaza().getName() : "N/A";
+                String expectedCreditDate = transaction.getRefundProcessedAt().plusDays(5).format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+                
+                emailService.sendRefundNotificationEmail(
+                    userEmail, fullName, refundId, refundDate, refundAmount, refundMethod,
+                    refundReason, originalTransactionId, originalTransactionDate, originalAmount,
+                    tollPlazaName, expectedCreditDate
+                );
+                
+                logger.info("Refund notification email sent to user: {}", userEmail);
+            } else {
+                logger.warn("Cannot send refund notification email - user or email is null for transaction: {}", transaction.getId());
+            }
+        } catch (Exception e) {
+            logger.error("Failed to send refund notification email for transaction: {}", transaction.getId(), e);
         }
     }
 }

@@ -25,17 +25,6 @@ import java.util.HashMap;
 @RequestMapping("/api/payments")
 public class PaymentController {
 
-    // @Autowired
-    // private PaymentGatewayFactory paymentGatewayFactory;
-
-    // @Autowired
-    // private PaymentVerificationService verificationService;
-
-    // @Autowired
-    // private PaymentSuccessHandler successHandler;
-
-    // @Autowired
-    // private PaymentRetryMechanismService retryService;
     
     @Autowired
     private com.example.toll_plaza_system.service.StripePaymentService stripePaymentService;
@@ -57,22 +46,48 @@ public class PaymentController {
 
     @Autowired(required = false)
     private EmailService emailService;
+    
+    @Autowired(required = false)
+    private com.example.toll_plaza_system.service.RealTimeTransactionService realTimeTransactionService;
 
     @PostMapping("/create-intent")
     public ResponseEntity<Map<String, String>> createIntent(@RequestBody Map<String, Object> req) throws com.stripe.exception.StripeException {
         long amountCents = ((Number) req.getOrDefault("amount", 0)).longValue();
         String currency = String.valueOf(req.getOrDefault("currency", "inr"));
         String description = String.valueOf(req.getOrDefault("description", "Toll payment"));
+        
+        User currentUser = currentUser();
+        if (currentUser == null) {
+            return ResponseEntity.status(401).body(Map.of("error", "User not authenticated"));
+        }
 
         com.stripe.model.PaymentIntent intent = stripePaymentService.createPaymentIntent(amountCents, currency, description, null);
 
-        // create local transaction in PENDING and link by paymentGatewayTransactionId
         Transaction tx = new Transaction();
         tx.setAmount(java.math.BigDecimal.valueOf(amountCents).movePointLeft(2));
         tx.setTransactionType(Transaction.TransactionType.TOLL_PAYMENT);
         tx.setPaymentStatus(Transaction.PaymentStatus.PENDING);
         tx.setPaymentGatewayTransactionId(intent.getId());
-        transactionRepository.save(tx);
+        tx.setUser(currentUser);
+        tx.setTransactionTime(java.time.LocalDateTime.now());
+        tx.setPaymentGateway("STRIPE");
+        tx.setPaymentMethod("CARD");
+        
+        if (req.containsKey("tollPlazaId")) {
+            Long tollPlazaId = ((Number) req.get("tollPlazaId")).longValue();
+            tollPlazaRepository.findById(tollPlazaId).ifPresent(tx::setTollPlaza);
+        }
+        
+        if (req.containsKey("vehicleId")) {
+            Long vehicleId = ((Number) req.get("vehicleId")).longValue();
+            vehicleRepository.findById(vehicleId).ifPresent(tx::setVehicle);
+        }
+        
+        tx = transactionRepository.save(tx);
+        
+        if (realTimeTransactionService != null) {
+            realTimeTransactionService.broadcastTransactionCreated(tx);
+        }
 
         return ResponseEntity.ok(Map.of(
                 "paymentIntentId", intent.getId(),
@@ -92,20 +107,24 @@ public class PaymentController {
                 return ResponseEntity.badRequest().body(response);
             }
 
-            // Verify with Stripe
             com.stripe.model.PaymentIntent intent = stripePaymentService.retrievePaymentIntent(paymentIntentId);
             boolean isValid = "succeeded".equals(intent.getStatus());
             
-            // Find and update local transaction
             Optional<Transaction> txOpt = transactionRepository.findByPaymentGatewayTransactionId(paymentIntentId);
             if (txOpt.isPresent()) {
                 Transaction tx = txOpt.get();
+                Transaction.PaymentStatus oldStatus = tx.getPaymentStatus();
+                
                 if (isValid) {
                     tx.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
                 } else {
                     tx.setPaymentStatus(Transaction.PaymentStatus.FAILED);
                 }
-                transactionRepository.save(tx);
+                tx = transactionRepository.save(tx);
+                
+                if (realTimeTransactionService != null && oldStatus != tx.getPaymentStatus()) {
+                    realTimeTransactionService.broadcastTransactionStatusChanged(tx, oldStatus, tx.getPaymentStatus());
+                }
             }
 
             response.put("success", true);
@@ -122,9 +141,6 @@ public class PaymentController {
         }
     }
 
-    // -------------------------
-    // Simple QR-like flow (demo): init → show QR URL → confirm → poll status
-    // -------------------------
     private User currentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getName() == null) return null;
@@ -152,6 +168,10 @@ public class PaymentController {
         tx.setTollPlaza(plaza);
         tx.setVehicle(vehicle);
         tx = transactionRepository.save(tx);
+        
+        if (realTimeTransactionService != null) {
+            realTimeTransactionService.broadcastTransactionCreated(tx);
+        }
 
         String qrUrl = "/toll-plaza-api/api/payments/qr/confirm?tx=" + tx.getId();
         Map<String, Object> resp = new HashMap<>();
@@ -192,8 +212,19 @@ public class PaymentController {
         }
         user.setWalletBalance(user.getWalletBalance().subtract(amount));
         userRepository.save(user);
+        
+        Transaction.PaymentStatus oldStatus = tx.getPaymentStatus();
         tx.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
-        transactionRepository.save(tx);
+        tx.setPaymentGateway("WALLET");
+        tx.setPaymentMethod("WALLET_PAY");
+        if (tx.getTransactionTime() == null) {
+            tx.setTransactionTime(java.time.LocalDateTime.now());
+        }
+        tx = transactionRepository.save(tx);
+        
+        if (realTimeTransactionService != null && oldStatus != tx.getPaymentStatus()) {
+            realTimeTransactionService.broadcastTransactionStatusChanged(tx, oldStatus, tx.getPaymentStatus());
+        }
         return ResponseEntity.ok(Map.of("transactionId", tx.getId(), "status", tx.getPaymentStatus()));
     }
     
@@ -312,6 +343,8 @@ public class PaymentController {
                     return ResponseEntity.status(403).body(response);
                 }
                 
+                Transaction.PaymentStatus oldStatus = tx.getPaymentStatus();
+                
                 if (isSucceeded) {
                     tx.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
                     tx.setGatewayPaymentId(paymentIntent.getId());
@@ -327,7 +360,12 @@ public class PaymentController {
                         : "Payment failed");
                 }
                 
-                transactionRepository.save(tx);
+                tx = transactionRepository.save(tx);
+                
+                // Broadcast real-time transaction status change
+                if (realTimeTransactionService != null && oldStatus != tx.getPaymentStatus()) {
+                    realTimeTransactionService.broadcastTransactionStatusChanged(tx, oldStatus, tx.getPaymentStatus());
+                }
                 
                 response.put("success", true);
                 response.put("verified", isSucceeded);
@@ -474,6 +512,111 @@ public class PaymentController {
             response.put("success", false);
             response.put("error", "REFUND_ERROR");
             response.put("message", "Failed to process refund: " + e.getMessage());
+            return ResponseEntity.status(500).body(response);
+        }
+    }
+    
+    // -------------------------
+    // Stripe Demo Payment
+    // -------------------------
+    @PostMapping("/stripe/demo")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> completeDemoPayment(@RequestBody Map<String, Object> request) {
+        Map<String, Object> response = new HashMap<>();
+        
+        try {
+            Long tollPlazaId = request.get("tollPlazaId") != null ? ((Number) request.get("tollPlazaId")).longValue() : null;
+            Long vehicleId = request.get("vehicleId") != null ? ((Number) request.get("vehicleId")).longValue() : null;
+            BigDecimal amount = request.get("amount") != null ? new BigDecimal(request.get("amount").toString()) : null;
+            
+            if (tollPlazaId == null || vehicleId == null || amount == null) {
+                response.put("success", false);
+                response.put("message", "Missing required parameters: tollPlazaId, vehicleId, amount");
+                return ResponseEntity.badRequest().body(response);
+            }
+            
+            User user = currentUser();
+            if (user == null) {
+                response.put("success", false);
+                response.put("message", "User not authenticated");
+                return ResponseEntity.status(401).body(response);
+            }
+            
+            // Get toll plaza and vehicle
+            Optional<TollPlaza> plazaOpt = tollPlazaRepository.findById(tollPlazaId);
+            Optional<Vehicle> vehicleOpt = vehicleRepository.findById(vehicleId);
+            
+            if (plazaOpt.isEmpty() || vehicleOpt.isEmpty()) {
+                response.put("success", false);
+                response.put("message", "Invalid toll plaza or vehicle ID");
+                return ResponseEntity.badRequest().body(response);
+            }
+            
+            TollPlaza plaza = plazaOpt.get();
+            Vehicle vehicle = vehicleOpt.get();
+            
+            // Create demo transaction
+            Transaction tx = new Transaction();
+            tx.setAmount(amount);
+            tx.setTransactionType(Transaction.TransactionType.TOLL_PAYMENT);
+            tx.setPaymentStatus(Transaction.PaymentStatus.COMPLETED); // Demo payment is automatically completed
+            tx.setUser(user);
+            tx.setTollPlaza(plaza);
+            tx.setVehicle(vehicle);
+            tx.setPaymentGateway("STRIPE_DEMO");
+            tx.setPaymentMethod("STRIPE_DEMO");
+            tx.setTransactionTime(java.time.LocalDateTime.now());
+            
+            // Generate a demo transaction ID
+            String demoTxId = "demo_stripe_" + System.currentTimeMillis();
+            tx.setPaymentGatewayTransactionId(demoTxId);
+            tx.setGatewayOrderId(demoTxId);
+            tx.setGatewayPaymentId(demoTxId);
+            
+            // Set demo-specific metadata
+            tx.setTransactionReference("STRIPE_DEMO_" + tx.getId());
+            
+            tx = transactionRepository.save(tx);
+            
+            // Broadcast real-time transaction creation
+            if (realTimeTransactionService != null) {
+                realTimeTransactionService.broadcastTransactionCreated(tx);
+            }
+            
+            // Send email notification if email service is available
+            if (emailService != null) {
+                try {
+                    emailService.sendPaymentSuccessEmail(
+                        user.getEmail(), 
+                        user.getFullName(), 
+                        tx.getId().toString(),
+                        tx.getTransactionTime().toString(),
+                        tx.getAmount().doubleValue(),
+                        plaza.getName(),
+                        plaza.getLocation(),
+                        plaza.getState(),
+                        vehicle.getLicensePlate()
+                    );
+                } catch (Exception e) {
+                    // Email failure shouldn't fail the transaction
+                    System.err.println("Failed to send demo payment email: " + e.getMessage());
+                }
+            }
+            
+            response.put("success", true);
+            response.put("transactionId", tx.getId());
+            response.put("amount", amount);
+            response.put("paymentStatus", "COMPLETED");
+            response.put("paymentMethod", "STRIPE_DEMO");
+            response.put("tollPlaza", plaza.getName());
+            response.put("vehicle", vehicle.getLicensePlate());
+            response.put("message", "Demo payment completed successfully");
+            
+            return ResponseEntity.ok(response);
+            
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Demo payment failed: " + e.getMessage());
             return ResponseEntity.status(500).body(response);
         }
     }

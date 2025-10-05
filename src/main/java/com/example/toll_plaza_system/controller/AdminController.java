@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
@@ -17,9 +18,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -36,6 +39,7 @@ import com.example.toll_plaza_system.repository.UserSessionRepository;
 import com.example.toll_plaza_system.repository.VehicleRepository;
 import com.example.toll_plaza_system.service.AdminTransactionService;
 import com.example.toll_plaza_system.service.TransactionService;
+import com.example.toll_plaza_system.service.TollRateService;
 import com.tollplaza.management.entity.Administrator;
 import com.tollplaza.management.service.AdministratorService;
 
@@ -67,6 +71,9 @@ public class AdminController {
     
     @Autowired
     private AdministratorService administratorService;
+    
+    @Autowired
+    private TollRateService tollRateService;
 
     @GetMapping({"", "/dashboard"})
     public String adminDashboard(Model model) {
@@ -259,6 +266,271 @@ public class AdminController {
         return "admin/transactions";
     }
     
+    @GetMapping("/toll-plaza-management")
+    public String tollPlazaManagement(Model model) {
+        System.out.println("AdminController.tollPlazaManagement() called - loading toll plaza management data");
+        
+        // Get all user transactions with complete details
+        List<Transaction> allTransactions = transactionService.findOriginalUserTransactions();
+        
+        // Group transactions by status for statistics
+        Map<String, Long> statusCounts = allTransactions.stream()
+            .collect(java.util.stream.Collectors.groupingBy(
+                transaction -> transaction.getPaymentStatus().toString(),
+                java.util.stream.Collectors.counting()
+            ));
+        
+        System.out.println("Found " + allTransactions.size() + " total user transactions for toll plaza management");
+        
+        model.addAttribute("transactions", allTransactions);
+        model.addAttribute("totalTransactions", allTransactions.size());
+        model.addAttribute("statusCounts", statusCounts);
+        model.addAttribute("completedCount", statusCounts.getOrDefault("COMPLETED", 0L));
+        model.addAttribute("failedCount", statusCounts.getOrDefault("FAILED", 0L));
+        model.addAttribute("pendingCount", statusCounts.getOrDefault("PENDING", 0L));
+        model.addAttribute("refundedCount", statusCounts.getOrDefault("REFUNDED", 0L));
+        
+        return "admin/toll-plaza-management";
+    }
+    
+    @GetMapping("/rates")
+    public String adminRates(Model model) {
+        System.out.println("AdminController.adminRates() called - loading toll rates for admin management");
+        
+        try {
+            // Get all toll rates with plaza information
+            List<com.example.toll_plaza_system.entity.TollRate> allTollRates = tollRateService.getAllTollRates();
+            
+            // Get all plazas for dropdown/reference
+            List<TollPlaza> allPlazas = tollPlazaRepository.findAll();
+            
+            // Group rates by plaza for better display
+            Map<String, List<com.example.toll_plaza_system.entity.TollRate>> ratesByPlaza = allTollRates.stream()
+                .filter(rate -> rate.getTollPlaza() != null)
+                .collect(java.util.stream.Collectors.groupingBy(
+                    rate -> rate.getTollPlaza().getName()
+                ));
+            
+            // Get statistics from service
+            Map<String, Object> statistics = tollRateService.getTollRateStatistics();
+            
+            // Get supported vehicle types
+            List<String> vehicleTypes = tollRateService.getSupportedVehicleTypes();
+            
+            System.out.println("Found " + statistics.get("totalRates") + " toll rates (" + statistics.get("activeRates") + " active, " + statistics.get("inactiveRates") + " inactive)");
+            System.out.println("Rates grouped by " + ratesByPlaza.size() + " plazas");
+            
+            model.addAttribute("tollRates", allTollRates);
+            model.addAttribute("ratesByPlaza", ratesByPlaza);
+            model.addAttribute("allPlazas", allPlazas);
+            model.addAttribute("vehicleTypes", vehicleTypes);
+            model.addAttribute("statistics", statistics);
+            model.addAttribute("totalRates", statistics.get("totalRates"));
+            model.addAttribute("activeRates", statistics.get("activeRates"));
+            model.addAttribute("inactiveRates", statistics.get("inactiveRates"));
+            model.addAttribute("currentTime", LocalDateTime.now());
+            
+            return "admin/rates";
+        } catch (Exception e) {
+            System.err.println("Error loading toll rates: " + e.getMessage());
+            model.addAttribute("errorMessage", "Error loading toll rates: " + e.getMessage());
+            model.addAttribute("tollRates", new ArrayList<>());
+            model.addAttribute("ratesByPlaza", new HashMap<>());
+            model.addAttribute("allPlazas", new ArrayList<>());
+            model.addAttribute("vehicleTypes", new ArrayList<>());
+            model.addAttribute("totalRates", 0L);
+            model.addAttribute("activeRates", 0L);
+            model.addAttribute("inactiveRates", 0L);
+            return "admin/rates";
+        }
+    }
+    
+    // =================== TOLL RATES CRUD ENDPOINTS ===================
+    
+    @PostMapping("/rates/create")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> createTollRate(@RequestBody Map<String, Object> request) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            Long plazaId = Long.valueOf(request.get("plazaId").toString());
+            String vehicleType = request.get("vehicleType").toString();
+            BigDecimal rate = new BigDecimal(request.get("rate").toString());
+            String description = request.get("description") != null ? request.get("description").toString() : "";
+            
+            com.example.toll_plaza_system.entity.TollRate newRate = tollRateService.createTollRate(plazaId, vehicleType, rate, description);
+            
+            response.put("success", true);
+            response.put("message", "Toll rate created successfully");
+            response.put("tollRate", newRate);
+            
+            System.out.println("Created new toll rate: " + vehicleType + " at plaza " + plazaId + " for ₹" + rate);
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            System.err.println("Error creating toll rate: " + e.getMessage());
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+    
+    @PutMapping("/rates/{rateId}")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> updateTollRate(@PathVariable Long rateId, @RequestBody Map<String, Object> request) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            BigDecimal newRate = request.get("rate") != null ? new BigDecimal(request.get("rate").toString()) : null;
+            String description = request.get("description") != null ? request.get("description").toString() : null;
+            Boolean isActive = request.get("isActive") != null ? Boolean.valueOf(request.get("isActive").toString()) : null;
+            
+            com.example.toll_plaza_system.entity.TollRate updatedRate = tollRateService.updateTollRate(rateId, newRate, description, isActive);
+            
+            response.put("success", true);
+            response.put("message", "Toll rate updated successfully");
+            response.put("tollRate", updatedRate);
+            
+            System.out.println("Updated toll rate ID: " + rateId + ", new rate: " + newRate + ", active: " + isActive);
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            System.err.println("Error updating toll rate: " + e.getMessage());
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+    
+    @PostMapping("/rates/{rateId}/toggle")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> toggleTollRateStatus(@PathVariable Long rateId) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            com.example.toll_plaza_system.entity.TollRate toggledRate = tollRateService.toggleTollRateStatus(rateId);
+            
+            response.put("success", true);
+            response.put("message", "Toll rate status toggled successfully");
+            response.put("tollRate", toggledRate);
+            response.put("isActive", toggledRate.getIsActive());
+            
+            System.out.println("Toggled toll rate ID: " + rateId + ", now active: " + toggledRate.getIsActive());
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            System.err.println("Error toggling toll rate status: " + e.getMessage());
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+    
+    @DeleteMapping("/rates/{rateId}")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> deleteTollRate(@PathVariable Long rateId) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            tollRateService.deleteTollRate(rateId);
+            
+            response.put("success", true);
+            response.put("message", "Toll rate deleted successfully");
+            
+            System.out.println("Deleted toll rate ID: " + rateId);
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            System.err.println("Error deleting toll rate: " + e.getMessage());
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+    
+    @PostMapping("/rates/bulk-update")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> bulkUpdateRates(@RequestBody Map<String, Object> request) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            @SuppressWarnings("unchecked")
+            List<Integer> rateIdInts = (List<Integer>) request.get("rateIds");
+            List<Long> rateIds = rateIdInts.stream().map(Long::valueOf).collect(java.util.stream.Collectors.toList());
+            BigDecimal newRate = new BigDecimal(request.get("rate").toString());
+            
+            tollRateService.bulkUpdateRates(rateIds, newRate);
+            
+            response.put("success", true);
+            response.put("message", "Bulk update completed successfully for " + rateIds.size() + " toll rates");
+            
+            System.out.println("Bulk updated " + rateIds.size() + " toll rates to ₹" + newRate);
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            System.err.println("Error in bulk update: " + e.getMessage());
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+    
+    @PostMapping("/rates/bulk-toggle")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> bulkToggleStatus(@RequestBody Map<String, Object> request) {
+        Map<String, Object> response = new HashMap<>();
+        try {
+            @SuppressWarnings("unchecked")
+            List<Integer> rateIdInts = (List<Integer>) request.get("rateIds");
+            List<Long> rateIds = rateIdInts.stream().map(Long::valueOf).collect(java.util.stream.Collectors.toList());
+            Boolean isActive = Boolean.valueOf(request.get("isActive").toString());
+            
+            tollRateService.bulkToggleStatus(rateIds, isActive);
+            
+            response.put("success", true);
+            response.put("message", "Bulk status update completed for " + rateIds.size() + " toll rates");
+            
+            System.out.println("Bulk toggled " + rateIds.size() + " toll rates to active: " + isActive);
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            System.err.println("Error in bulk toggle: " + e.getMessage());
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+    
+    @GetMapping("/api/rates")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getAllTollRatesAPI() {
+        try {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("tollRates", tollRateService.getAllTollRates());
+            response.put("statistics", tollRateService.getTollRateStatistics());
+            response.put("vehicleTypes", tollRateService.getSupportedVehicleTypes());
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
+    
+    @GetMapping("/api/rates/plaza/{plazaId}")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getTollRatesByPlaza(@PathVariable Long plazaId) {
+        try {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("tollRates", tollRateService.getTollRatesByPlaza(plazaId));
+            response.put("activeTollRates", tollRateService.getActiveTollRatesByPlaza(plazaId));
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", e.getMessage());
+            return ResponseEntity.internalServerError().body(response);
+        }
+    }
+    
     // =================== NEW API ENDPOINTS FOR DASHBOARD ===================
     
     /**
@@ -288,6 +560,11 @@ public class AdminController {
                 (String) plazaData.get("highway")
             );
             
+            // Set the state
+            if (plazaData.get("state") != null) {
+                plaza.setState((String) plazaData.get("state"));
+            }
+            
             // Set the rate
             if (plazaData.get("rate") != null) {
                 plaza.setRate(new BigDecimal(plazaData.get("rate").toString()));
@@ -301,6 +578,53 @@ public class AdminController {
             return ResponseEntity.ok(savedPlaza);
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @PutMapping("/api/plazas/{id}")
+    @ResponseBody
+    public ResponseEntity<TollPlaza> updateTollPlaza(@PathVariable Long id, @RequestBody Map<String, Object> plazaData) {
+        try {
+            Optional<TollPlaza> opt = tollPlazaRepository.findById(id);
+            if (opt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            TollPlaza plaza = opt.get();
+            if (plazaData.get("name") != null) plaza.setName(((String) plazaData.get("name")).trim());
+            if (plazaData.get("location") != null) plaza.setLocation(((String) plazaData.get("location")).trim());
+            if (plazaData.get("highway") != null) plaza.setHighway(((String) plazaData.get("highway")).trim());
+            if (plazaData.get("state") != null) plaza.setState(((String) plazaData.get("state")).trim());
+            if (plazaData.get("rate") != null) plaza.setRate(new BigDecimal(plazaData.get("rate").toString()));
+            if (plazaData.get("isActive") != null) plaza.setIsActive(Boolean.valueOf(plazaData.get("isActive").toString()));
+            TollPlaza saved = tollPlazaRepository.save(plaza);
+            return ResponseEntity.ok(saved);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @DeleteMapping("/api/plazas/{id}")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> deleteTollPlaza(@PathVariable Long id) {
+        Map<String, Object> resp = new HashMap<>();
+        try {
+            if (!tollPlazaRepository.existsById(id)) {
+                return ResponseEntity.notFound().build();
+            }
+            try {
+                tollPlazaRepository.deleteById(id);
+                resp.put("success", true);
+                resp.put("message", "Toll plaza deleted successfully");
+                return ResponseEntity.ok(resp);
+            } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+                resp.put("success", false);
+                resp.put("message", "Cannot delete plaza because it is referenced by other records (e.g., transactions or rates). Consider deactivating instead.");
+                return ResponseEntity.status(409).body(resp);
+            }
+        } catch (Exception e) {
+            resp.put("success", false);
+            resp.put("message", "Error deleting toll plaza: " + e.getMessage());
+            return ResponseEntity.internalServerError().body(resp);
         }
     }
     
@@ -386,9 +710,16 @@ public class AdminController {
         try {
             Map<String, Object> result = new HashMap<>();
             
-            // Count recent transactions (last hour)
+            // Count recent transactions (last hour) from real users only
             LocalDateTime lastHour = LocalDateTime.now().minusHours(1);
-            List<Transaction> recentTransactions = transactionRepository.findByTransactionTimeAfterOrderByTransactionTimeDesc(lastHour);
+            
+            // Get all original user transactions (not test data)
+            List<Transaction> allRealTransactions = transactionService.findOriginalUserTransactions();
+            
+            // Filter for recent transactions from real users
+            List<Transaction> recentTransactions = allRealTransactions.stream()
+                .filter(t -> t.getTransactionTime() != null && t.getTransactionTime().isAfter(lastHour))
+                .collect(java.util.stream.Collectors.toList());
             
             long completedCount = recentTransactions.stream()
                 .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED)
@@ -397,12 +728,19 @@ public class AdminController {
             result.put("completedTransactions", completedCount);
             result.put("totalRecentTransactions", recentTransactions.size());
             result.put("timestamp", LocalDateTime.now());
+            result.put("success", true);
+            
+            System.out.println("Recent transactions summary: " + completedCount + " completed out of " + recentTransactions.size() + " total recent transactions");
             
             return ResponseEntity.ok(result);
         } catch (Exception e) {
+            System.err.println("Error getting recent transactions summary: " + e.getMessage());
             Map<String, Object> fallback = new HashMap<>();
             fallback.put("completedTransactions", 0);
             fallback.put("totalRecentTransactions", 0);
+            fallback.put("timestamp", LocalDateTime.now());
+            fallback.put("success", false);
+            fallback.put("message", "No recent transaction data available");
             return ResponseEntity.ok(fallback);
         }
     }
@@ -764,13 +1102,20 @@ public class AdminController {
             List<Map<String, Object>> dailyData = new ArrayList<>();
             
             LocalDate today = LocalDate.now();
+            // Get all original user transactions (not test data)
+            List<Transaction> allRealTransactions = transactionService.findOriginalUserTransactions();
+            
             for (int i = days - 1; i >= 0; i--) {
                 LocalDate date = today.minusDays(i);
                 LocalDateTime startOfDay = date.atStartOfDay();
                 LocalDateTime endOfDay = date.atTime(LocalTime.MAX);
                 
-                List<Transaction> dayTransactions = transactionRepository
-                    .findByTransactionTimeBetween(startOfDay, endOfDay);
+                // Filter for the specific day from real transactions
+                List<Transaction> dayTransactions = allRealTransactions.stream()
+                    .filter(t -> t.getTransactionTime() != null && 
+                            !t.getTransactionTime().isBefore(startOfDay) &&
+                            !t.getTransactionTime().isAfter(endOfDay))
+                    .collect(java.util.stream.Collectors.toList());
                 
                 long completed = dayTransactions.stream()
                     .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED)
@@ -991,6 +1336,109 @@ public class AdminController {
         }
     }
     
+    // =================== LIVE TRAFFIC MONITORING API ENDPOINTS ===================
+    
+    /**
+     * API endpoint to get live traffic/vehicle monitoring data
+     */
+    @GetMapping("/api/live-traffic")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> getLiveTrafficData() {
+        try {
+            Map<String, Object> trafficData = new HashMap<>();
+            
+            // Get recent transactions (live traffic indicators)
+            List<Transaction> recentTransactions = transactionService.findOriginalUserTransactions();
+            
+            // Filter for today's transactions
+            LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
+            List<Transaction> todayTransactions = recentTransactions.stream()
+                .filter(t -> t.getTransactionTime() != null && t.getTransactionTime().isAfter(startOfDay))
+                .collect(java.util.stream.Collectors.toList());
+            
+            // Get active vehicles (vehicles that made transactions recently)
+            Set<String> activeVehicles = todayTransactions.stream()
+                .filter(t -> t.getVehicle() != null)
+                .map(t -> t.getVehicle().getLicensePlate())
+                .collect(java.util.stream.Collectors.toSet());
+            
+            // Group by toll plaza for traffic distribution
+            Map<String, Long> trafficByPlaza = todayTransactions.stream()
+                .filter(t -> t.getTollPlaza() != null)
+                .collect(java.util.stream.Collectors.groupingBy(
+                    t -> t.getTollPlaza().getName(),
+                    java.util.stream.Collectors.counting()
+                ));
+            
+            // Get recent activity (last 2 hours)
+            LocalDateTime twoHoursAgo = LocalDateTime.now().minusHours(2);
+            List<Transaction> recentActivity = todayTransactions.stream()
+                .filter(t -> t.getTransactionTime().isAfter(twoHoursAgo))
+                .sorted((t1, t2) -> t2.getTransactionTime().compareTo(t1.getTransactionTime()))
+                .limit(10)
+                .collect(java.util.stream.Collectors.toList());
+            
+            // Get vehicle type distribution
+            Map<String, Long> vehicleTypeDistribution = todayTransactions.stream()
+                .filter(t -> t.getVehicle() != null)
+                .collect(java.util.stream.Collectors.groupingBy(
+                    t -> t.getVehicle().getVehicleType().toString(),
+                    java.util.stream.Collectors.counting()
+                ));
+            
+            // Peak hour analysis (group by hour)
+            Map<Integer, Long> hourlyTraffic = todayTransactions.stream()
+                .collect(java.util.stream.Collectors.groupingBy(
+                    t -> t.getTransactionTime().getHour(),
+                    java.util.stream.Collectors.counting()
+                ));
+            
+            // Calculate traffic metrics
+            trafficData.put("totalVehiclesToday", todayTransactions.size());
+            trafficData.put("activeVehicleCount", activeVehicles.size());
+            trafficData.put("recentActivityCount", recentActivity.size());
+            trafficData.put("trafficByPlaza", trafficByPlaza);
+            trafficData.put("vehicleTypeDistribution", vehicleTypeDistribution);
+            trafficData.put("hourlyTraffic", hourlyTraffic);
+            trafficData.put("recentActivity", recentActivity.stream().limit(5).collect(java.util.stream.Collectors.toList()));
+            trafficData.put("timestamp", LocalDateTime.now());
+            trafficData.put("success", true);
+            
+            return ResponseEntity.ok(trafficData);
+        } catch (Exception e) {
+            System.err.println("Error loading live traffic data: " + e.getMessage());
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("message", "Could not load live traffic data");
+            errorResponse.put("totalVehiclesToday", 0);
+            errorResponse.put("activeVehicleCount", 0);
+            errorResponse.put("recentActivityCount", 0);
+            errorResponse.put("timestamp", LocalDateTime.now());
+            return ResponseEntity.ok(errorResponse);
+        }
+    }
+    
+    /**
+     * API endpoint for live traffic page/modal
+     */
+    @GetMapping("/live-traffic")
+    public String liveTrafficPage(Model model) {
+        try {
+            // Get live traffic data for the page
+            ResponseEntity<Map<String, Object>> trafficResponse = getLiveTrafficData();
+            Map<String, Object> trafficData = trafficResponse.getBody();
+            
+            model.addAttribute("trafficData", trafficData);
+            model.addAttribute("currentTime", LocalDateTime.now());
+            
+            return "admin/live-traffic";
+        } catch (Exception e) {
+            System.err.println("Error loading live traffic page: " + e.getMessage());
+            model.addAttribute("errorMessage", "Could not load live traffic data: " + e.getMessage());
+            return "admin/live-traffic";
+        }
+    }
+    
     // =================== PRIVATE HELPER METHODS ===================
     
     /**
@@ -1001,17 +1449,25 @@ public class AdminController {
             LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
             LocalDateTime endOfDay = LocalDate.now().atTime(LocalTime.MAX);
             
-            List<Transaction> todayTransactions = transactionRepository
-                .findByTransactionTimeBetweenAndPaymentStatus(
-                    startOfDay, endOfDay, Transaction.PaymentStatus.COMPLETED);
+            // Get all original user transactions (not test data)
+            List<Transaction> allRealTransactions = transactionService.findOriginalUserTransactions();
+            
+            // Filter for today's completed transactions
+            List<Transaction> todayTransactions = allRealTransactions.stream()
+                .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED)
+                .filter(t -> t.getTransactionTime() != null && 
+                        !t.getTransactionTime().isBefore(startOfDay) &&
+                        !t.getTransactionTime().isAfter(endOfDay))
+                .collect(java.util.stream.Collectors.toList());
             
             return todayTransactions.stream()
                 .filter(t -> t.getAmount() != null)
                 .map(Transaction::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         } catch (Exception e) {
-            // Fallback to a reasonable default
-            return BigDecimal.valueOf(1116);
+            System.err.println("Error calculating today's revenue: " + e.getMessage());
+            // Return zero instead of dummy data - real admin dashboard should show 0 if no data
+            return BigDecimal.ZERO;
         }
     }
     
@@ -1024,16 +1480,25 @@ public class AdminController {
             LocalDateTime endOfMonth = LocalDate.now().withDayOfMonth(
                 LocalDate.now().lengthOfMonth()).atTime(LocalTime.MAX);
             
-            List<Transaction> monthTransactions = transactionRepository
-                .findByTransactionTimeBetweenAndPaymentStatus(
-                    startOfMonth, endOfMonth, Transaction.PaymentStatus.COMPLETED);
+            // Get all original user transactions (not test data)
+            List<Transaction> allRealTransactions = transactionService.findOriginalUserTransactions();
+            
+            // Filter for this month's completed transactions
+            List<Transaction> monthTransactions = allRealTransactions.stream()
+                .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED)
+                .filter(t -> t.getTransactionTime() != null && 
+                        !t.getTransactionTime().isBefore(startOfMonth) &&
+                        !t.getTransactionTime().isAfter(endOfMonth))
+                .collect(java.util.stream.Collectors.toList());
             
             return monthTransactions.stream()
                 .filter(t -> t.getAmount() != null)
                 .map(Transaction::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         } catch (Exception e) {
-            return BigDecimal.valueOf(15000);
+            System.err.println("Error calculating month's revenue: " + e.getMessage());
+            // Return zero instead of dummy data - real admin dashboard should show 0 if no data
+            return BigDecimal.ZERO;
         }
     }
     
@@ -1042,15 +1507,22 @@ public class AdminController {
      */
     private BigDecimal calculateTotalRevenue() {
         try {
-            List<Transaction> allCompletedTransactions = transactionRepository
-                .findByPaymentStatus(Transaction.PaymentStatus.COMPLETED);
+            // Get all original user transactions (not test data)
+            List<Transaction> allRealTransactions = transactionService.findOriginalUserTransactions();
+            
+            // Filter for completed transactions only
+            List<Transaction> allCompletedTransactions = allRealTransactions.stream()
+                .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED)
+                .collect(java.util.stream.Collectors.toList());
             
             return allCompletedTransactions.stream()
                 .filter(t -> t.getAmount() != null)
                 .map(Transaction::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         } catch (Exception e) {
-            return BigDecimal.valueOf(125000);
+            System.err.println("Error calculating total revenue: " + e.getMessage());
+            // Return zero instead of dummy data - real admin dashboard should show 0 if no data
+            return BigDecimal.ZERO;
         }
     }
     
@@ -1062,10 +1534,20 @@ public class AdminController {
             LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
             LocalDateTime endOfDay = LocalDate.now().atTime(LocalTime.MAX);
             
-            return transactionRepository.countByTransactionTimeBetweenAndPaymentStatus(
-                startOfDay, endOfDay, Transaction.PaymentStatus.COMPLETED);
+            // Get all original user transactions (not test data)
+            List<Transaction> allRealTransactions = transactionService.findOriginalUserTransactions();
+            
+            // Count today's completed transactions
+            return allRealTransactions.stream()
+                .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED)
+                .filter(t -> t.getTransactionTime() != null && 
+                        !t.getTransactionTime().isBefore(startOfDay) &&
+                        !t.getTransactionTime().isAfter(endOfDay))
+                .count();
         } catch (Exception e) {
-            return 12; // Fallback value
+            System.err.println("Error calculating vehicles processed today: " + e.getMessage());
+            // Return zero instead of dummy data - real admin dashboard should show 0 if no data
+            return 0L;
         }
     }
     

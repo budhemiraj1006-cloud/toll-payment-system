@@ -421,10 +421,12 @@ public class UserDashboardController {
     /**
      * API endpoint for user's transaction history (for total trips page)
      * Returns transactions in format expected by the total trips page
+     * @param refresh Optional parameter to force refresh from database
      */
     @GetMapping("/total-trips/transactions")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> getUserTransactionsForTotalTrips() {
+    public ResponseEntity<Map<String, Object>> getUserTransactionsForTotalTrips(
+            @RequestParam(value = "refresh", required = false, defaultValue = "false") boolean refresh) {
         User user = getCurrentUser();
         if (user == null) {
             return ResponseEntity.status(401).body(Map.of("error", "User not authenticated"));
@@ -665,17 +667,21 @@ public class UserDashboardController {
             List<Transaction> allTransactions = transactionService.getTransactionHistoryByUser(user);
             List<Vehicle> vehicles = vehicleRepository.findByUser(user);
             
-            // Calculate statistics
-            long totalTrips = allTransactions.size();
+            // Calculate statistics (COMPLETED transactions only)
+            long totalTrips = allTransactions.stream()
+                .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED)
+                .count();
             
-            // Calculate monthly spending (current month only)
+            // Calculate monthly spending (current month only - COMPLETED transactions only)
             BigDecimal monthlySpending = allTransactions.stream()
-                .filter(t -> t.getTransactionTime().getMonth() == LocalDateTime.now().getMonth() && 
+                .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED && 
+                           t.getTransactionTime().getMonth() == LocalDateTime.now().getMonth() && 
                            t.getTransactionTime().getYear() == LocalDateTime.now().getYear())
                 .map(Transaction::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             
             BigDecimal totalSpending = allTransactions.stream()
+                .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED)
                 .map(Transaction::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             

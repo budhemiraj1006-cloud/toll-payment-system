@@ -362,6 +362,44 @@
             to { transform: rotate(360deg); }
         }
         
+        .back-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(255, 153, 51, 0.3);
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            text-decoration: none;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+        
+        .back-home:hover {
+            background: white;
+            border-color: #FF9933;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            color: #FF9933;
+        }
+        
+        .back-home i {
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .back-home:hover i {
+            transform: translateX(-3px);
+        }
+        
         @media (max-width: 768px) {
             .login-sections {
                 flex-direction: column;
@@ -388,10 +426,32 @@
             .logo {
                 font-size: 2.5rem;
             }
+            
+            .back-home {
+                top: 15px;
+                left: 15px;
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+            
+            .back-home span {
+                display: none;
+            }
+            
+            .back-home {
+                width: auto;
+                min-width: 50px;
+                justify-content: center;
+            }
         }
     </style>
 </head>
 <body>
+    <a href="/" class="back-home">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back to Home</span>
+    </a>
+    
     <div class="indian-pattern">
         <i class="fas fa-dharmachakra"></i>
     </div>
@@ -436,7 +496,7 @@
                                 <input type="checkbox" class="form-check-input" name="remember-me">
                                 <label class="form-check-label">Remember me</label>
                             </div>
-                            <a href="#" class="forgot-link">Forgot Password?</a>
+                            <a th:href="@{/password-reset/forgot}" class="forgot-link">Forgot Password?</a>
                         </div>
                         
                         <button type="submit" class="btn btn-login btn-admin">
@@ -478,7 +538,7 @@
                                 <input type="checkbox" class="form-check-input" name="remember-me">
                                 <label class="form-check-label">Remember me</label>
                             </div>
-                            <a href="#" class="forgot-link">Forgot Password?</a>
+                            <a th:href="@{/password-reset/forgot}" class="forgot-link">Forgot Password?</a>
                         </div>
                         
                         <button type="submit" class="btn btn-login btn-user">

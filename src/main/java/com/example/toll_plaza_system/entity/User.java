@@ -41,11 +41,9 @@ public class User {
     @Column(nullable = false)
     private boolean enabled = true;
     
-    // Simple wallet balance for user (aggregate across vehicles)
     @Column(name = "wallet_balance", precision = 12, scale = 2)
     private BigDecimal walletBalance = BigDecimal.ZERO;
-    
-    // User location fields
+
     @Column(name = "current_city")
     private String currentCity;
     
@@ -60,8 +58,7 @@ public class User {
     
     @Column(name = "longitude")
     private Double longitude;
-    
-    // Additional profile fields
+
     @Column(name = "phone_number", length = 20)
     private String phoneNumber;
     
@@ -76,8 +73,7 @@ public class User {
     )
     @JsonManagedReference
     private Set<Role> roles = new HashSet<>();
-    
-    // Constructors
+
     public User() {}
     
     public User(String username, String password, String email, String fullName) {
@@ -86,8 +82,7 @@ public class User {
         this.email = email;
         this.fullName = fullName;
     }
-    
-    // Getters and Setters
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     
@@ -111,8 +106,7 @@ public class User {
 
     public BigDecimal getWalletBalance() { return walletBalance; }
     public void setWalletBalance(BigDecimal walletBalance) { this.walletBalance = walletBalance; }
-    
-    // Location getters and setters
+ 
     public String getCurrentCity() { return currentCity; }
     public void setCurrentCity(String currentCity) { this.currentCity = currentCity; }
     
@@ -133,12 +127,10 @@ public class User {
     
     public String getProfilePhotoPath() { return profilePhotoPath; }
     public void setProfilePhotoPath(String profilePhotoPath) { this.profilePhotoPath = profilePhotoPath; }
-    
-    // Helper methods
+ 
     public void addRole(Role role) {
         if (role != null) {
             this.roles.add(role);
-            // Only add to role's users if the collection is not null
             if (role.getUsers() != null) {
                 role.getUsers().add(this);
             }

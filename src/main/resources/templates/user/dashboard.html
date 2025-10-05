@@ -40,29 +40,11 @@
     
     body {
       font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #FF9933 0%, #ffffffc6 50%, #138808 100%);
+      background-attachment: fixed;
       min-height: 100vh;
       color: var(--navy-dark);
       overflow-x: hidden;
-    }
-    
-    /* Animated Background */
-    .bg-animation {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      background: linear-gradient(-45deg, #FF9933, #138808, #000080, #FFD700);
-      background-size: 400% 400%;
-      animation: gradientShift 15s ease infinite;
-    }
-    
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
     }
     
     /* Header with Namaste Animation */
@@ -2781,7 +2763,7 @@
       return [];
     }
 
-    // Enhanced payment modal with toll plaza selection
+    // Enhanced payment modal - now shows toll selection first
     async function showPaymentModal(vehicles){
       try {
         console.log('showPaymentModal called with vehicles:', vehicles);
@@ -2790,6 +2772,21 @@
           showToast('No vehicles available for payment', 'error');
           return;
         }
+        
+        // Show toll selection modal directly (without payment method selection first)
+        await showTollSelectionModal(vehicles, null);
+        
+      } catch (error) {
+        console.error('Error creating payment modal:', error);
+        showToast('Failed to open payment modal. Please try again.', 'error');
+      }
+    }
+    
+    
+    // Enhanced toll selection modal
+    async function showTollSelectionModal(vehicles, paymentGateway){
+      try {
+        console.log('showTollSelectionModal called with vehicles:', vehicles, 'gateway:', paymentGateway);
         
         const modal = document.createElement('div');
         modal.className = 'modal-overlay';
@@ -2811,8 +2808,8 @@
                 <i class="fas fa-road"></i>
               </div>
               <div>
-                <h3 style="margin: 0; color: var(--navy-dark); font-size: 1.5rem;">Pay Toll</h3>
-                <p style="margin: 0; color: var(--navy-light); font-size: 0.9rem; opacity: 0.8;">Select toll plaza and payment method</p>
+                <h3 style="margin: 0; color: var(--navy-dark); font-size: 1.5rem;">Pay Toll${paymentGateway ? ' - ' + (paymentGateway === 'STRIPE' ? 'Stripe Demo' : 'Razorpay Live') : ''}</h3>
+                <p style="margin: 0; color: var(--navy-light); font-size: 0.9rem; opacity: 0.8;">Select toll plaza and confirm payment</p>
               </div>
             </div>
             <button onclick="closeModal()" class="close-btn">×</button>
@@ -2890,19 +2887,6 @@
               </small>
             </div>
             
-            <!-- Payment Gateway Info -->
-            <div style="margin-top: 1.5rem; padding: 16px; background: linear-gradient(135deg, #FF9933, #FFB366); color: white; border-radius: 16px; text-align: center; position: relative; overflow: hidden;">
-              <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;"></div>
-              <div style="position: absolute; bottom: -30px; left: -30px; width: 100px; height: 100px; background: rgba(255, 255, 255, 0.05); border-radius: 50%;"></div>
-              <div style="position: relative; z-index: 1;">
-                <i class="fas fa-credit-card" style="font-size: 24px; margin-bottom: 8px; color: white;"></i>
-                <h3 style="margin: 0; font-size: 18px; font-weight: 600;">Secure Payment via Razorpay</h3>
-                <p style="margin: 8px 0 0 0; font-size: 14px; opacity: 0.9;">💳 All Payment Methods • 🔒 Bank-level Security • 🚀 Instant Processing</p>
-                <div style="margin-top: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 12px; opacity: 0.8;">
-                  <span>UPI</span> • <span>Cards</span> • <span>Net Banking</span> • <span>Wallets</span>
-                </div>
-              </div>
-            </div>
           </div>
           <div class="modal-footer">
             <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
@@ -2914,10 +2898,13 @@
       `;
       document.body.appendChild(modal);
       
+      // Store selected payment gateway globally
+      window.currentPaymentGateway = paymentGateway;
+      
       // Initialize the modal
       setTimeout(() => {
-        // Set Razorpay as default payment method
-        selectedPaymentMethod = 'RAZORPAY';
+        // Set payment method based on selected gateway
+        selectedPaymentMethod = paymentGateway;
         
         // Enable pay button when vehicle, state, and toll plaza are selected
         const updatePayButton = () => {
@@ -3126,6 +3113,7 @@
               <small>Minimum: ₹10, Maximum: ₹50,000</small>
             </div>
             <div class="quick-amounts">
+              <button onclick="setTopupAmount(10)" class="btn btn-outline">₹10</button>
               <button onclick="setTopupAmount(100)" class="btn btn-outline">₹100</button>
               <button onclick="setTopupAmount(500)" class="btn btn-outline">₹500</button>
               <button onclick="setTopupAmount(1000)" class="btn btn-outline">₹1000</button>
@@ -3400,16 +3388,11 @@
       document.getElementById('topupAmount').value = amount;
     }
 
-    // Enhanced toll payment processing (Auto-Razorpay)
+    // Enhanced toll payment processing (Stripe or Razorpay based on selection)
     async function processTollPayment(){
       const vehicleId = document.getElementById('selectedVehicle').value;
       const tollPlazaId = document.getElementById('selectedTollPlaza').value;
       const amount = document.getElementById('tollAmount').value;
-      
-      // Ensure Razorpay is set as payment method (this should already be set)
-      if(!selectedPaymentMethod) {
-        selectedPaymentMethod = 'RAZORPAY';
-      }
       
       if(!vehicleId){
         showToast('Please select a vehicle', 'error');
@@ -3425,15 +3408,210 @@
         showToast('Please enter a valid amount', 'error');
         return;
       }
-
-      // Show loading state
-      const payBtn = document.getElementById('payBtn');
-      const originalText = payBtn.innerHTML;
-      payBtn.innerHTML = '<div class="loading"></div> Processing...';
-      payBtn.disabled = true;
-
-      try{
-        // Prepare metadata and determine payment type based on selected payment method
+      
+      // Store toll payment details for later use
+      window.tollPaymentData = {
+        vehicleId: vehicleId,
+        tollPlazaId: tollPlazaId,
+        amount: amount
+      };
+      
+      // Close current modal and show payment method selection
+      closeModal();
+      
+      // Show payment method selection modal for toll payment
+      showTollPaymentMethodSelection();
+    }
+    
+    // Function to show payment method selection for toll payment
+    async function showTollPaymentMethodSelection() {
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      
+      modal.innerHTML = `
+        <div class="modal-content">
+          <div class="modal-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #6366F1, #8B5CF6); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white;">
+                <i class="fas fa-credit-card"></i>
+              </div>
+              <div>
+                <h3 style="margin: 0; color: var(--navy-dark); font-size: 1.5rem;">Select Payment Method</h3>
+                <p style="margin: 0; color: var(--navy-light); font-size: 0.9rem; opacity: 0.8;">Choose how you want to pay for tolls</p>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="close-btn">×</button>
+          </div>
+          <div class="modal-body">
+            <!-- Payment Summary -->
+            <div style="background: linear-gradient(135deg, #F0FDF4, #ECFDF5); border: 1px solid #D1FAE5; border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <i class="fas fa-receipt" style="color: #10B981;"></i>
+                <span style="font-weight: 600; color: #065F46;">Payment Summary</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="color: #047857;">Toll Amount:</span>
+                <span style="font-weight: 700; color: #10B981; font-size: 1.2rem;">₹${window.tollPaymentData.amount}</span>
+              </div>
+            </div>
+            
+            <div style="display: grid; gap: 1rem; margin-bottom: 2rem;">
+              
+              <!-- Razorpay Option (Real Payment) -->
+              <div class="payment-method-option" onclick="selectTollPaymentMethod('RAZORPAY', this)" style="border: 2px solid #e2e8f0; border-radius: 16px; padding: 1.5rem; cursor: pointer; transition: all 0.3s ease; background: linear-gradient(135deg, #FF9933, #FFB366); color: white; position: relative; overflow: hidden;">
+                <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;"></div>
+                <div style="position: absolute; bottom: -30px; left: -30px; width: 100px; height: 100px; background: rgba(255, 255, 255, 0.05); border-radius: 50%;"></div>
+                <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 1rem;">
+                  <div style="width: 60px; height: 60px; background: rgba(255, 255, 255, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fab fa-cc-visa" style="font-size: 1.8rem; color: white;"></i>
+                  </div>
+                  <div style="flex: 1;">
+                    <h4 style="margin: 0; font-size: 1.3rem; font-weight: 700;">Razorpay Gateway</h4>
+                    <p style="margin: 0; opacity: 0.9; font-size: 0.95rem; margin-top: 0.5rem;">🔥 LIVE PAYMENT - Real money transaction</p>
+                    <div style="margin-top: 0.75rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; opacity: 0.8;">
+                      <span>💳 All Cards</span> • <span>🏦 Net Banking</span> • <span>📱 UPI</span> • <span>💰 Wallets</span>
+                    </div>
+                  </div>
+                  <div style="background: rgba(255, 255, 255, 0.2); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">
+                    Recommended
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Stripe Option (Dummy Payment) -->
+              <div class="payment-method-option" onclick="selectTollPaymentMethod('STRIPE', this)" style="border: 2px solid #e2e8f0; border-radius: 16px; padding: 1.5rem; cursor: pointer; transition: all 0.3s ease; background: linear-gradient(135deg, #667eea, #764ba2); color: white; position: relative; overflow: hidden;">
+                <div style="position: absolute; top: -20px; right: -20px; width: 80px; height: 80px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;"></div>
+                <div style="position: absolute; bottom: -30px; left: -30px; width: 100px; height: 100px; background: rgba(255, 255, 255, 0.05); border-radius: 50%;"></div>
+                <div style="position: relative; z-index: 1; display: flex; align-items: center; gap: 1rem;">
+                  <div style="width: 60px; height: 60px; background: rgba(255, 255, 255, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fab fa-stripe" style="font-size: 1.8rem; color: white;"></i>
+                  </div>
+                  <div style="flex: 1;">
+                    <h4 style="margin: 0; font-size: 1.3rem; font-weight: 700;">Stripe Payment</h4>
+                    <p style="margin: 0; opacity: 0.9; font-size: 0.95rem; margin-top: 0.5rem;">🧪 DEMO MODE - No real money charged</p>
+                    <div style="margin-top: 0.75rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; opacity: 0.8;">
+                      <span>💳 Test Cards</span> • <span>🎯 Demo Flow</span> • <span>⚡ Quick Test</span>
+                    </div>
+                  </div>
+                  <div style="background: rgba(255, 255, 255, 0.2); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase;">
+                    Demo
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #F0FDF4, #ECFDF5); border: 1px solid #D1FAE5; border-radius: 12px; padding: 1rem; margin-top: 1rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <i class="fas fa-info-circle" style="color: #10B981;"></i>
+                <span style="font-weight: 600; color: #065F46;">Payment Method Guide</span>
+              </div>
+              <ul style="margin: 0; padding-left: 1.5rem; color: #047857; font-size: 0.9rem; line-height: 1.5;">
+                <li><strong>Razorpay:</strong> Complete live payment experience with real money transactions</li>
+                <li><strong>Stripe:</strong> Test payment flow without any actual charges for demonstration</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+            <button onclick="proceedWithSelectedPaymentMethod()" class="btn btn-primary" id="proceedTollPaymentBtn" disabled>
+              <i class="fas fa-arrow-right" style="margin-right: 6px;"></i> Continue
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      
+      // Reset payment method selection
+      window.selectedTollPaymentMethod = null;
+    }
+    
+    // Function to select toll payment method
+    window.selectTollPaymentMethod = function(method, element) {
+      console.log('selectTollPaymentMethod called with:', method, element);
+      
+      try {
+        // Remove selection from all options
+        document.querySelectorAll('.payment-method-option').forEach(option => {
+          option.style.transform = 'scale(1)';
+          option.style.boxShadow = 'none';
+        });
+        
+        // Add selection to clicked option
+        element.style.transform = 'scale(1.02)';
+        element.style.boxShadow = '0 8px 30px rgba(0, 0, 0, 0.15)';
+        
+        // Store selected payment method
+        window.selectedTollPaymentMethod = method;
+        
+        // Enable proceed button
+        const proceedBtn = document.getElementById('proceedTollPaymentBtn');
+        if (proceedBtn) {
+          proceedBtn.disabled = false;
+          
+          // Update button text based on selection
+          if (method === 'RAZORPAY') {
+            proceedBtn.innerHTML = '<i class="fas fa-arrow-right" style="margin-right: 6px;"></i> Pay with Razorpay';
+          } else if (method === 'STRIPE') {
+            proceedBtn.innerHTML = '<i class="fas fa-arrow-right" style="margin-right: 6px;"></i> Demo with Stripe';
+          }
+        }
+        
+        console.log('Toll payment method selected:', method);
+        showToast(`Selected ${method === 'STRIPE' ? 'Stripe Demo' : 'Razorpay Real'} payment method`, 'success', 2000);
+        
+      } catch (error) {
+        console.error('Error in selectTollPaymentMethod:', error);
+        showToast('Error selecting payment method', 'error');
+      }
+    };
+    
+    // Function to proceed with selected payment method
+    window.proceedWithSelectedPaymentMethod = async function() {
+      console.log('proceedWithSelectedPaymentMethod called');
+      
+      try {
+        if (!window.selectedTollPaymentMethod) {
+          showToast('Please select a payment method', 'error');
+          return;
+        }
+        
+        if (!window.tollPaymentData) {
+          showToast('Payment data not found. Please try again.', 'error');
+          return;
+        }
+        
+        // Close current modal
+        closeModal();
+        
+        // Now process the actual payment with the selected method
+        await processTollPaymentWithMethod(window.selectedTollPaymentMethod, window.tollPaymentData);
+        
+      } catch (error) {
+        console.error('Error in proceedWithSelectedPaymentMethod:', error);
+        showToast('Failed to proceed. Please try again.', 'error');
+      }
+    };
+    
+    // Function to process toll payment with the selected method
+    async function processTollPaymentWithMethod(paymentGateway, tollData) {
+      console.log('Processing toll payment with method:', paymentGateway, tollData);
+      
+      // Show loading toast
+      showToast('Processing payment...', 'info', 2000);
+      
+      try {
+        // Handle Stripe dummy payment
+        if (paymentGateway === 'STRIPE') {
+          // Simulate Stripe payment processing
+          showStripeCustomDummyPayment(tollData.amount, tollData.vehicleId, tollData.tollPlazaId);
+          return;
+        }
+        
+        // Continue with Razorpay for real payments
+        selectedPaymentMethod = paymentGateway;
+        
+        // Prepare metadata and determine payment type
         let paymentType = 'TOLL';
         
         // Check if user selected digital wallet payment
@@ -3441,19 +3619,10 @@
           paymentType = 'WALLET_PAY';
         }
         
-        // Get toll plaza information for metadata
-        const tollPlazaSelect = document.getElementById('selectedTollPlaza');
-        const selectedOption = tollPlazaSelect.options[tollPlazaSelect.selectedIndex];
-        const tollPlazaName = selectedOption.getAttribute('data-name');
-        const tollPlazaLocation = selectedOption.getAttribute('data-location');
-        const tollPlazaHighway = selectedOption.getAttribute('data-highway');
-        
+        // Create metadata for the payment
         const metadata = {
-          vehicleId: parseInt(vehicleId),
-          tollPlazaId: parseInt(tollPlazaId),
-          tollPlazaName: tollPlazaName,
-          tollPlazaLocation: tollPlazaLocation,
-          tollPlazaHighway: tollPlazaHighway,
+          vehicleId: parseInt(tollData.vehicleId),
+          tollPlazaId: parseInt(tollData.tollPlazaId),
           paymentType: paymentType
         };
         
@@ -3461,18 +3630,16 @@
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({
-            amount: parseFloat(amount),
+            amount: parseFloat(tollData.amount),
             paymentMethod: selectedPaymentMethod,
-            tollPlazaId: parseInt(tollPlazaId),
-            description: `Toll payment - ${tollPlazaName} (${tollPlazaLocation})`,
+            tollPlazaId: parseInt(tollData.tollPlazaId),
+            description: `Toll payment - ₹${tollData.amount}`,
             metadata: metadata
           })
         });
 
         const data = await res.json();
         if(data.success){
-          closeModal();
-          
           // Handle different payment gateways
           if(data.gateway === 'RAZORPAY') {
             // Live Razorpay integration - open checkout
@@ -3525,10 +3692,6 @@
       } catch(e){
         console.error('Payment error:', e);
         showToast('Payment failed: ' + e.message, 'error');
-      } finally {
-        // Restore button state
-        payBtn.innerHTML = originalText;
-        payBtn.disabled = false;
       }
     }
 
@@ -3624,12 +3787,21 @@
       }
     }
 
-    function closeModal(){
-      const modal = document.querySelector('.modal-overlay');
-      if(modal) modal.remove();
-      selectedPaymentMethod = null;
-      selectedTopupMethod = null;
-    }
+    window.closeModal = function(){
+      console.log('closeModal called');
+      try {
+        const modal = document.querySelector('.modal-overlay');
+        if(modal) {
+          modal.remove();
+          console.log('Modal removed successfully');
+        }
+        selectedPaymentMethod = null;
+        selectedTopupMethod = null;
+        window.selectedPaymentGateway = null;
+      } catch (error) {
+        console.error('Error in closeModal:', error);
+      }
+    };
     
     // Initialize Razorpay payment
     function initializeRazorpayPayment(options) {
@@ -3746,6 +3918,152 @@
       
       // Store for later use
       window.stripeElements = { stripe, elements, clientSecret };
+    }
+    
+    // Custom Stripe dummy payment function
+    function showStripeCustomDummyPayment(amount, vehicleId, tollPlazaId) {
+      // Close current modal first
+      closeModal();
+      
+      // Create Stripe dummy payment modal
+      const modal = document.createElement('div');
+      modal.className = 'modal-overlay';
+      modal.innerHTML = `
+        <div class="modal-content" style="max-width: 500px;">
+          <div class="modal-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white;">
+                <i class="fab fa-stripe"></i>
+              </div>
+              <div>
+                <h3 style="margin: 0; color: var(--navy-dark); font-size: 1.5rem;">Stripe Demo Payment</h3>
+                <p style="margin: 0; color: var(--navy-light); font-size: 0.9rem; opacity: 0.8;">Test payment - no real charges</p>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="close-btn">×</button>
+          </div>
+          <div class="modal-body">
+            <div style="background: linear-gradient(135deg, #F0F9FF, #E0F2FE); border: 2px solid #0EA5E9; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; text-align: center;">
+              <div style="font-size: 2rem; margin-bottom: 0.5rem;">🧪</div>
+              <h4 style="margin: 0; color: #0C4A6E; font-size: 1.2rem; margin-bottom: 0.5rem;">Demo Mode Active</h4>
+              <p style="margin: 0; color: #075985; font-size: 0.9rem;">This is a demonstration of Stripe payment flow.<br>No actual payment will be processed.</p>
+            </div>
+            
+            <div style="background: #f8fafc; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+              <h4 style="margin: 0 0 1rem 0; color: #1f2937;">Payment Summary</h4>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #e5e7eb;">
+                <span style="color: #6b7280;">Amount:</span>
+                <span style="font-weight: 600; color: #1f2937;">₹${amount}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #e5e7eb;">
+                <span style="color: #6b7280;">Payment Method:</span>
+                <span style="font-weight: 600; color: #667eea;">Stripe Demo</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0;">
+                <span style="color: #6b7280;">Status:</span>
+                <span style="font-weight: 600; color: #10b981;">Test Mode</span>
+              </div>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #FFFBEB, #FEF3C7); border: 1px solid #F59E0B; border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <i class="fas fa-info-circle" style="color: #D97706;"></i>
+                <span style="font-weight: 600; color: #92400E;">Demo Instructions</span>
+              </div>
+              <ul style="margin: 0; padding-left: 1.5rem; color: #78350F; font-size: 0.9rem; line-height: 1.5;">
+                <li>Click "Complete Demo Payment" to simulate success</li>
+                <li>No real money will be charged</li>
+                <li>Transaction will be recorded as a test</li>
+              </ul>
+            </div>
+            
+            <!-- Simulated Stripe Elements UI -->
+            <div style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+              <h4 style="margin: 0 0 1rem 0; color: #1f2937; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-credit-card" style="color: #667eea;"></i>
+                Demo Card Details
+              </h4>
+              <div style="background: #f8fafc; border: 1px solid #d1d5db; border-radius: 8px; padding: 1rem; font-family: monospace; color: #374151;">
+                <div style="margin-bottom: 0.5rem;">Card Number: 4242 4242 4242 4242</div>
+                <div style="margin-bottom: 0.5rem;">Expiry: 12/34</div>
+                <div>CVC: 123</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button onclick="closeModal()" class="btn btn-secondary">Cancel</button>
+            <button onclick="completeDemoPayment('${amount}', '${vehicleId}', '${tollPlazaId}')" class="btn btn-primary" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+              <i class="fas fa-check" style="margin-right: 6px;"></i> Complete Demo Payment
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+    
+    // Function to complete the demo payment
+    async function completeDemoPayment(amount, vehicleId, tollPlazaId) {
+      const payBtn = document.querySelector('.modal-footer .btn-primary');
+      const originalText = payBtn.innerHTML;
+      payBtn.innerHTML = '<div class="loading"></div> Processing Demo...';
+      payBtn.disabled = true;
+      
+      try {
+        // Simulate processing delay for realistic UX
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        // Call the backend API to create the demo transaction
+        const response = await fetch('/api/payments/stripe/demo', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            amount: parseFloat(amount),
+            vehicleId: parseInt(vehicleId),
+            tollPlazaId: parseInt(tollPlazaId)
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          closeModal();
+          
+          // Show comprehensive success message with transaction details
+          showToast(`🎉 Demo payment completed successfully! Transaction ID: ${data.transactionId}`, 'success', 6000);
+          
+          // Show transaction recorded message
+          setTimeout(() => {
+            showToast(`📝 Transaction recorded: ₹${data.amount} for ${data.tollPlaza} (${data.vehicle})`, 'info', 4000);
+          }, 1000);
+          
+          // Show note about demo nature
+          setTimeout(() => {
+            showToast('🧪 Note: This was a demo transaction - no real money was charged', 'warning', 3000);
+          }, 2500);
+          
+          // Refresh page to show the new transaction in history
+          setTimeout(() => {
+            showToast('🔄 Refreshing to show your new demo transaction...', 'info', 2000);
+            setTimeout(() => {
+              location.reload();
+            }, 2000);
+          }, 4500);
+          
+        } else {
+          // Backend error
+          showToast('Demo payment failed: ' + (data.message || 'Unknown error'), 'error');
+          payBtn.innerHTML = originalText;
+          payBtn.disabled = false;
+        }
+        
+      } catch (error) {
+        console.error('Demo payment API error:', error);
+        showToast('Demo payment failed: ' + error.message, 'error');
+        payBtn.innerHTML = originalText;
+        payBtn.disabled = false;
+      }
     }
     
     // Submit Stripe payment
@@ -4095,7 +4413,7 @@
       
       <!-- Top Stats Row -->
       <div class="stats-row">
-        <div class="dashboard-card stat-card trips-card" onclick="location.href='/user/transactions'">
+        <div class="dashboard-card stat-card trips-card" onclick="location.href='/user/transaction-history'">
           <div class="stat-icon">
             <i class="fas fa-route"></i>
           </div>
@@ -4111,7 +4429,7 @@
           <div class="stat-label">Monthly Spending</div>
         </div>
         
-        <div class="dashboard-card stat-card wallet-card">
+        <div class="dashboard-card stat-card wallet-card" onclick="location.href='/user/wallet'" style="cursor: pointer;">
           <div class="stat-icon">
             <i class="fas fa-wallet"></i>
           </div>
@@ -4157,7 +4475,7 @@
               <div class="action-label">Vehicles</div>
             </a>
             
-            <a href="/user/transactions" class="quick-action-btn">
+            <a href="/user/transaction-history" class="quick-action-btn">
               <div class="action-icon">
                 <i class="fas fa-history"></i>
               </div>
@@ -4171,11 +4489,11 @@
               <div class="action-label">Reports</div>
             </a>
             
-            <a href="/user/help" class="quick-action-btn">
+            <a href="/user/support" class="quick-action-btn">
               <div class="action-icon">
-                <i class="fas fa-question-circle"></i>
+                <i class="fas fa-life-ring"></i>
               </div>
-              <div class="action-label">Help</div>
+              <div class="action-label">Help & Support</div>
             </a>
           </div>
         </div>

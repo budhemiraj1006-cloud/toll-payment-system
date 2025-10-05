@@ -200,6 +200,49 @@
       color: white;
     }
     
+    .btn-warning {
+      background: var(--warning);
+      color: white;
+    }
+    
+    .btn-warning:hover {
+      background: #e08e0b;
+    }
+    
+    /* Refund-specific styles */
+    .refund-modal {
+      backdrop-filter: blur(5px);
+    }
+    
+    .refund-modal .btn {
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    
+    .refund-modal input,
+    .refund-modal textarea {
+      transition: border-color 0.2s ease;
+    }
+    
+    .refund-modal input:focus,
+    .refund-modal textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    /* Status-specific button colors */
+    .actions .btn-warning {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border: none;
+    }
+    
+    .actions .btn-warning:hover {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      transform: translateY(-1px);
+    }
+    
     .btn:hover {
       transform: translateY(-2px);
       box-shadow: var(--shadow-lg);
@@ -285,6 +328,11 @@
     .pill.muted {
       background: rgba(107, 114, 128, 0.1);
       color: var(--text-light);
+    }
+    
+    .pill.refunded {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
     }
     
     /* User avatar */
@@ -454,10 +502,33 @@
     }
   </style>
   <script>
+    // Transform payment status for display - user cancellations show as FAILED
+    function getDisplayStatus(transaction) {
+      if (transaction.paymentStatus === 'CANCELLED') {
+        // Check if it was user-cancelled (show as FAILED) vs system issue (show as PENDING)
+        if (transaction.failureReason && transaction.failureReason.includes('user')) {
+          return 'FAILED';
+        }
+        return 'FAILED'; // Default cancelled to failed
+      }
+      
+      if (transaction.paymentStatus === 'PENDING') {
+        // Only show PENDING for genuine system/network issues
+        if (transaction.failureReason && 
+            (transaction.failureReason.includes('System') || transaction.failureReason.includes('Network'))) {
+          return 'PENDING';
+        }
+        // If no system issue reason, treat as FAILED
+        return 'FAILED';
+      }
+      
+      return transaction.paymentStatus;
+    }
+    
     function pill(status){
-      const map = { COMPLETED:'ok', FAILED:'fail', REFUNDED:'warn', PENDING:'muted', CANCELLED:'muted' };
+      const map = { COMPLETED:'ok', FAILED:'fail', REFUNDED:'refunded', PENDING:'muted', CANCELLED:'fail' };
       const cls = map[status] || 'muted';
-      const icon = { COMPLETED:'check-circle', FAILED:'times-circle', REFUNDED:'undo', PENDING:'clock', CANCELLED:'ban' };
+      const icon = { COMPLETED:'check-circle', FAILED:'times-circle', REFUNDED:'undo', PENDING:'clock', CANCELLED:'times-circle' };
       return `<span class="pill ${cls}"><i class="fas fa-${icon[status] || 'circle'}"></i> ${status}</span>`;
     }
     function fmtDate(d){ try { return new Date(d).toLocaleString(); } catch(e){ return d||'-'; } }
@@ -545,8 +616,9 @@
         const amount = t.amount ? parseFloat(t.amount).toFixed(2) : '0.00';
         const amountDisplay = `<div class="amount">₹${amount}</div>`;
         
-        // Status with failure reason
-        const statusPill = pill(t.paymentStatus);
+        // Status with failure reason using display status
+        const displayStatus = getDisplayStatus(t);
+        const statusPill = pill(displayStatus);
         const failureReason = t.failureReason ? 
           `<div style="font-size:0.75rem;color:var(--danger);margin-top:0.25rem;"><i class="fas fa-exclamation-triangle"></i> ${t.failureReason}</div>` : '';
         
@@ -585,9 +657,38 @@
         buttons.push(`<button class="btn btn-danger btn-sm" onclick="setStatus(${t.id},'FAILED')"><i class="fas fa-times"></i> Fail</button>`);
       }
       
-      // Refund button for completed transactions
-      if (t.paymentStatus === 'COMPLETED' && t.paymentGatewayTransactionId) {
-        buttons.push(`<button class="btn btn-warning btn-sm" onclick="refundTx(${t.id})"><i class="fas fa-undo"></i> Refund</button>`);
+      // Enhanced Refund button for completed transactions
+      if (t.paymentStatus === 'COMPLETED' && !t.isRefunded) {
+        buttons.push(`<button class="btn btn-warning btn-sm" onclick="showRefundModal(${t.id})"><i class="fas fa-undo"></i> Refund</button>`);
+      }
+      
+      // Refund button for failed transactions where money was potentially debited
+      // Show refund for failed transactions if:
+      // 1. Has gateway transaction ID (definite debit), OR
+      // 2. Has gateway payment ID (payment was initiated), OR  
+      // 3. Amount > 0 and failure reason suggests payment issue (not user cancellation)
+      if (t.paymentStatus === 'FAILED' && t.amount > 0) {
+        const hasGatewayId = t.paymentGatewayTransactionId || t.gatewayPaymentId;
+        const isSystemFailure = t.failureReason && 
+          (t.failureReason.includes('System') || 
+           t.failureReason.includes('Network') || 
+           t.failureReason.includes('timeout') ||
+           t.failureReason.includes('gateway') ||
+           !t.failureReason.toLowerCase().includes('cancel'));
+        
+        if (hasGatewayId || isSystemFailure) {
+          buttons.push(`<button class="btn btn-warning btn-sm" onclick="showRefundModal(${t.id}, true)"><i class="fas fa-undo"></i> Refund</button>`);
+        }
+      }
+      
+      // Refund button for cancelled transactions where money was debited
+      if (t.paymentStatus === 'CANCELLED' && t.paymentGatewayTransactionId && t.amount > 0) {
+        buttons.push(`<button class="btn btn-warning btn-sm" onclick="showRefundModal(${t.id}, true)"><i class="fas fa-undo"></i> Refund</button>`);
+      }
+      
+      // Show refund info for already refunded transactions
+      if (t.paymentStatus === 'REFUNDED') {
+        buttons.push(`<button class="btn btn-info btn-sm" onclick="showRefundDetails(${t.id})"><i class="fas fa-info-circle"></i> Refund Info</button>`);
       }
       
       // Receipt button (view online)
@@ -693,35 +794,192 @@
         showNotification('Error updating transaction status', 'error');
       }
     }
-    async function refundTx(id) {
-      const amount = prompt('Refund amount (leave blank for full refund). Enter amount in rupees, e.g. 50.00');
-      let amountCents = null;
+    // Enhanced refund modal functions
+    async function showRefundModal(transactionId, isFailedTransaction = false) {
+      // First check refund eligibility
+      try {
+        const eligibilityRes = await fetch(`/api/transactions/admin/${transactionId}/refund-eligibility`);
+        const eligibilityData = await eligibilityRes.json();
+        
+        if (!eligibilityData.eligible) {
+          showNotification(`Transaction #${transactionId} is not eligible for refund: ${eligibilityData.reason}`, 'error');
+          return;
+        }
+        
+        // Create and show refund modal
+        const modal = createRefundModal(transactionId, eligibilityData.maxRefundAmount, isFailedTransaction);
+        document.body.appendChild(modal);
+        modal.style.display = 'flex';
+        
+      } catch (error) {
+        console.error('Error checking refund eligibility:', error);
+        showNotification('Error checking refund eligibility', 'error');
+      }
+    }
+    
+    function createRefundModal(transactionId, maxAmount, isFailedTransaction) {
+      const modal = document.createElement('div');
+      modal.className = 'refund-modal';
+      modal.style.cssText = `
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+      `;
       
-      if (amount && !Number.isNaN(Number(amount))) {
-        amountCents = Math.round(Number(amount) * 100);
+      const content = document.createElement('div');
+      content.style.cssText = `
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: var(--shadow-lg);
+      `;
+      
+      content.innerHTML = `
+        <h2 style="margin-bottom: 1rem; color: var(--dark); font-family: 'Poppins', sans-serif;">
+          <i class="fas fa-undo"></i> Process Refund
+        </h2>
+        <div style="margin-bottom: 1rem;">
+          <p><strong>Transaction ID:</strong> #${transactionId}</p>
+          <p><strong>Maximum Refund Amount:</strong> ₹${maxAmount}</p>
+          ${isFailedTransaction ? '<p style="color: var(--warning);"><i class="fas fa-exclamation-triangle"></i> <strong>Failed Transaction Refund</strong></p>' : ''}
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Refund Amount (₹):</label>
+          <input type="number" id="refundAmount" placeholder="Leave blank for full refund" 
+                 min="0.01" max="${maxAmount}" step="0.01" 
+                 style="width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px;">
+          <small style="color: var(--text-light);">Leave blank for full refund of ₹${maxAmount}</small>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Refund Reason:</label>
+          <textarea id="refundReason" placeholder="Enter reason for refund..." 
+                    style="width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; min-height: 80px; resize: vertical;"></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+          <button class="btn btn-secondary" onclick="closeRefundModal()">Cancel</button>
+          <button class="btn btn-warning" onclick="processRefund(${transactionId})"><i class="fas fa-undo"></i> Process Refund</button>
+        </div>
+      `;
+      
+      modal.appendChild(content);
+      
+      // Close modal when clicking outside
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeRefundModal();
+        }
+      });
+      
+      return modal;
+    }
+    
+    function closeRefundModal() {
+      const modal = document.querySelector('.refund-modal');
+      if (modal) {
+        modal.remove();
+      }
+    }
+    
+    async function processRefund(transactionId) {
+      const amountInput = document.getElementById('refundAmount');
+      const reasonInput = document.getElementById('refundReason');
+      
+      const amount = amountInput.value ? parseFloat(amountInput.value) : null;
+      const reason = reasonInput.value.trim() || 'Admin initiated refund';
+      
+      // Validation
+      if (amount && (amount <= 0 || isNaN(amount))) {
+        showNotification('Please enter a valid refund amount', 'error');
+        return;
       }
       
-      const ok = confirm(`Proceed with ${amount ? 'partial' : 'full'} refund for transaction #${id}?`);
-      if (!ok) return;
+      if (!reason) {
+        showNotification('Please provide a reason for the refund', 'error');
+        return;
+      }
       
       try {
-        const res = await fetch('/api/payments/stripe/refund', {
+        const res = await fetch(`/api/transactions/admin/${transactionId}/refund`, {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({ transactionId: id, amountCents })
+          body: JSON.stringify({ 
+            amount: amount,
+            reason: reason
+          })
         });
         
-        if (res.ok) {
-          const result = await res.json();
-          showNotification(`Refund processed successfully for transaction #${id}`, 'success');
-          load(); // Reload data
+        const result = await res.json();
+        
+        if (result.success) {
+          showNotification(
+            `Refund processed successfully! Refund ID: ${result.refundId}, Amount: ₹${result.refundAmount}`, 
+            'success'
+          );
+          closeRefundModal();
+          load(); // Reload transaction data
         } else {
-          const error = await res.text();
-          showNotification(`Refund failed: ${error}`, 'error');
+          showNotification(`Refund failed: ${result.message}`, 'error');
         }
       } catch (error) {
         console.error('Error processing refund:', error);
         showNotification('Error processing refund', 'error');
+      }
+    }
+    
+    async function showRefundDetails(transactionId) {
+      // Fetch transaction details to show refund information
+      try {
+        const res = await fetch(`/api/transactions/${transactionId}`);
+        const transaction = await res.json();
+        
+        if (transaction.paymentStatus === 'REFUNDED') {
+          const modal = document.createElement('div');
+          modal.style.cssText = `
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7); display: flex;
+            align-items: center; justify-content: center; z-index: 10000;
+          `;
+          
+          modal.innerHTML = `
+            <div style="background: white; border-radius: 16px; padding: 2rem; max-width: 500px; width: 90%; box-shadow: var(--shadow-lg);">
+              <h2 style="margin-bottom: 1rem; color: var(--success); font-family: 'Poppins', sans-serif;">
+                <i class="fas fa-check-circle"></i> Refund Information
+              </h2>
+              <div style="margin-bottom: 1.5rem;">
+                <p><strong>Transaction ID:</strong> #${transaction.id}</p>
+                <p><strong>Refund ID:</strong> ${transaction.refundId || 'N/A'}</p>
+                <p><strong>Refund Amount:</strong> ₹${transaction.refundAmount || 'N/A'}</p>
+                <p><strong>Refund Reason:</strong> ${transaction.refundReason || 'N/A'}</p>
+                <p><strong>Refund Date:</strong> ${transaction.refundProcessedAt ? new Date(transaction.refundProcessedAt).toLocaleString() : 'N/A'}</p>
+                <p><strong>Original Amount:</strong> ₹${transaction.amount}</p>
+              </div>
+              <button class="btn btn-primary" onclick="this.closest('div[style*=\"position: fixed\"]').remove()">
+                <i class="fas fa-times"></i> Close
+              </button>
+            </div>
+          `;
+          
+          // Close modal when clicking outside
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+              modal.remove();
+            }
+          });
+          
+          document.body.appendChild(modal);
+        }
+      } catch (error) {
+        console.error('Error fetching refund details:', error);
+        showNotification('Error fetching refund details', 'error');
       }
     }
     

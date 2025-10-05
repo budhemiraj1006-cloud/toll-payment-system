@@ -74,11 +74,14 @@ public class UserManagementController {
         model.addAttribute("fullName", user.getFullName() != null ? user.getFullName() : user.getUsername());
         model.addAttribute("walletBalance", user.getWalletBalance() != null ? user.getWalletBalance() : BigDecimal.ZERO);
         
-        // Get user statistics
+        // Get user statistics (COMPLETED transactions only)
         List<Transaction> transactions = transactionService.getRecentTransactionsByUser(user, 50);
-        model.addAttribute("totalTransactions", transactions.size());
+        List<Transaction> completedTransactions = transactions.stream()
+            .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED)
+            .collect(Collectors.toList());
+        model.addAttribute("totalTransactions", completedTransactions.size());
         
-        BigDecimal totalSpent = transactions.stream()
+        BigDecimal totalSpent = completedTransactions.stream()
             .map(Transaction::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         model.addAttribute("totalSpent", totalSpent);
@@ -289,10 +292,11 @@ public class UserManagementController {
         // Get all user transactions
         List<Transaction> allTransactions = transactionService.getTransactionHistoryByUser(user);
         
-        // Filter current month transactions
+        // Filter current month transactions (COMPLETED transactions only)
         LocalDateTime now = LocalDateTime.now();
         List<Transaction> monthlyTransactions = allTransactions.stream()
-            .filter(t -> t.getTransactionTime().getMonth() == now.getMonth() && 
+            .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED &&
+                       t.getTransactionTime().getMonth() == now.getMonth() && 
                        t.getTransactionTime().getYear() == now.getYear())
             .collect(Collectors.toList());
         
@@ -418,11 +422,20 @@ public class UserManagementController {
             Double latitude = null;
             Double longitude = null;
             
+            // Log the received request for debugging
+            System.out.println("Location update request received: " + locationRequest);
+            
             // Extract coordinates from request
             if (locationRequest.containsKey("latitude")) {
                 Object latObj = locationRequest.get("latitude");
                 if (latObj instanceof Number) {
                     latitude = ((Number) latObj).doubleValue();
+                } else if (latObj instanceof String) {
+                    try {
+                        latitude = Double.parseDouble((String) latObj);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Failed to parse latitude string: " + latObj);
+                    }
                 }
             }
             
@@ -430,8 +443,16 @@ public class UserManagementController {
                 Object lngObj = locationRequest.get("longitude");
                 if (lngObj instanceof Number) {
                     longitude = ((Number) lngObj).doubleValue();
+                } else if (lngObj instanceof String) {
+                    try {
+                        longitude = Double.parseDouble((String) lngObj);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Failed to parse longitude string: " + lngObj);
+                    }
                 }
             }
+            
+            System.out.println("Parsed coordinates: lat=" + latitude + ", lng=" + longitude);
             
             if (latitude == null || longitude == null) {
                 response.put("success", false);
@@ -457,6 +478,61 @@ public class UserManagementController {
             response.put("message", "Location updated successfully");
             response.put("latitude", latitude);
             response.put("longitude", longitude);
+            response.put("city", user.getCurrentCity());
+            response.put("state", user.getCurrentState());
+            response.put("address", user.getCurrentAddress());
+
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            response.put("success", false);
+            response.put("message", "Failed to update location: " + e.getMessage());
+            return ResponseEntity.status(500).body(response);
+        }
+    }
+    
+    /**
+     * Manual location update endpoint
+     */
+    @PostMapping("/location/update-manual")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> updateUserLocationManually(
+            @RequestBody Map<String, Object> locationRequest) {
+        Map<String, Object> response = new HashMap<>();
+        
+        try {
+            User user = getCurrentUser();
+            if (user == null) {
+                response.put("success", false);
+                response.put("message", "User not authenticated");
+                return ResponseEntity.status(401).body(response);
+            }
+
+            String city = (String) locationRequest.get("city");
+            String state = (String) locationRequest.get("state");
+            String address = (String) locationRequest.get("address");
+            
+            System.out.println("Manual location update request received: " + locationRequest);
+            
+            if (city == null || city.trim().isEmpty() || state == null || state.trim().isEmpty()) {
+                response.put("success", false);
+                response.put("message", "City and state are required");
+                return ResponseEntity.badRequest().body(response);
+            }
+            
+            // Update user location with manual data
+            user.setCurrentCity(city.trim());
+            user.setCurrentState(state.trim());
+            user.setCurrentAddress(address != null ? address.trim() : city.trim() + ", " + state.trim());
+            
+            // Clear GPS coordinates since this is manual entry
+            user.setLatitude(null);
+            user.setLongitude(null);
+            
+            userRepository.save(user);
+
+            response.put("success", true);
+            response.put("message", "Location updated successfully");
             response.put("city", user.getCurrentCity());
             response.put("state", user.getCurrentState());
             response.put("address", user.getCurrentAddress());

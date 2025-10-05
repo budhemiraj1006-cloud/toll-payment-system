@@ -152,6 +152,288 @@
       }
     }
 
+    // Function to load toll plazas by state
+    async function loadTollPlazasByState() {
+      const stateSelect = document.getElementById('stateSelect');
+      const plazaSelect = document.getElementById('plazaSelect');
+      
+      const selectedState = stateSelect.value;
+      if (!selectedState) {
+        plazaSelect.innerHTML = '<option value="">First select a state...</option>';
+        return;
+      }
+      
+      try {
+        // Fetch toll plazas by state using the existing API endpoint
+        const pRes = await fetch(`/toll-plaza-api/api/v1/toll-plazas/by-state?state=${encodeURIComponent(selectedState)}`);
+        if (pRes.ok) {
+          const plazas = await pRes.json();
+          if (plazaSelect && Array.isArray(plazas)) {
+            if (plazas.length === 0) {
+              plazaSelect.innerHTML = '<option value="">No toll plazas found in ' + selectedState + '</option>';
+            } else {
+              plazaSelect.innerHTML = '<option value="">Select a toll plaza...</option>' + 
+                plazas.map(p => `<option value="${p.id}">${p.name} - ${p.location} (${p.highway || 'Highway'})</option>`).join('');
+            }
+          }
+        } else {
+          plazaSelect.innerHTML = '<option value="">Error loading toll plazas</option>';
+        }
+      } catch (e) {
+        plazaSelect.innerHTML = '<option value="">Error loading toll plazas</option>';
+      }
+      
+      // Clear amount when changing toll plazas
+      document.getElementById('amount').value = '';
+    }
+
+    // Payment method selection
+    let selectedPaymentMethod = null;
+    
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      const stripeRadio = document.getElementById('stripeRadio');
+      const razorpayRadio = document.getElementById('razorpayRadio');
+      const paymentBtn = document.getElementById('paymentBtn');
+      
+      if (method === 'stripe') {
+        stripeRadio.checked = true;
+        razorpayRadio.checked = false;
+        paymentBtn.disabled = false;
+        paymentBtn.textContent = '💳 Pay with Stripe (Demo)';
+        paymentBtn.style.filter = 'hue-rotate(320deg)';
+      } else if (method === 'razorpay') {
+        razorpayRadio.checked = true;
+        stripeRadio.checked = false;
+        paymentBtn.disabled = false;
+        paymentBtn.textContent = '⚡ Pay with Razorpay';
+        paymentBtn.style.filter = 'hue-rotate(200deg)';
+      }
+    }
+    
+    // Main payment processing function
+    async function processPayment() {
+      if (!selectedPaymentMethod) {
+        alert('Please select a payment method');
+        return;
+      }
+      
+      const tollPlazaId = document.getElementById('plazaSelect').value;
+      const vehicleId = document.getElementById('vehicleSelect').value;
+      const amount = document.getElementById('amount').value;
+      
+      if (!tollPlazaId || !vehicleId || !amount) {
+        alert('Please select vehicle, state, toll plaza, and ensure amount is calculated');
+        return;
+      }
+      
+      if (selectedPaymentMethod === 'stripe') {
+        await processStripePayment(tollPlazaId, vehicleId, amount);
+      } else if (selectedPaymentMethod === 'razorpay') {
+        await processRazorpayPayment(tollPlazaId, vehicleId, amount);
+      }
+    }
+    
+    // Stripe dummy payment flow
+    async function processStripePayment(tollPlazaId, vehicleId, amount) {
+      showStripeDummyModal(tollPlazaId, vehicleId, amount);
+    }
+    
+    // Razorpay payment flow with options
+    async function processRazorpayPayment(tollPlazaId, vehicleId, amount) {
+      const paymentOptions = [
+        { label: 'Pay from Wallet', action: () => payFromWallet() },
+        { label: 'Pay by Card', action: () => pay() },
+        { label: 'Pay via QR Code', action: () => showQr() }
+      ];
+      
+      showRazorpayOptionsModal(paymentOptions);
+    }
+    
+    // Show Stripe dummy payment modal
+    function showStripeDummyModal(tollPlazaId, vehicleId, amount) {
+      const modal = document.createElement('div');
+      modal.style.cssText = `
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+        background: rgba(0,0,0,0.5); display: flex; align-items: center; 
+        justify-content: center; z-index: 1000;
+      `;
+      
+      modal.innerHTML = `
+        <div style="background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.3)">
+          <div style="color: #6772e5; font-size: 40px; margin-bottom: 16px">💳</div>
+          <h2 style="color: #32325d; margin: 0 0 16px 0">Stripe Demo Payment</h2>
+          <p style="color: #525f7f; margin-bottom: 20px">This is a demonstration. No real payment will be charged.</p>
+          
+          <div style="text-align: left; margin: 20px 0">
+            <label style="display: block; margin-bottom: 8px; font-weight: 500">Demo Card Number</label>
+            <input type="text" value="4242 4242 4242 4242" readonly 
+                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: #f8f9fa">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px">
+              <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 500">Expiry</label>
+                <input type="text" value="12/28" readonly 
+                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: #f8f9fa">
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 8px; font-weight: 500">CVC</label>
+                <input type="text" value="123" readonly 
+                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: #f8f9fa">
+              </div>
+            </div>
+          </div>
+          
+          <div style="background: #f8f9fa; padding: 12px; border-radius: 6px; margin: 20px 0; text-align: left">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 4px">
+              <span>Amount:</span>
+              <span style="font-weight: 500">₹${amount}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #666">
+              <span>Demo transaction</span>
+              <span>No charges applied</span>
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 10px; margin-top: 20px">
+            <button onclick="this.closest('[style*=fixed]').remove()" 
+                    style="flex: 1; padding: 12px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer">
+              Cancel
+            </button>
+            <button onclick="completeStripeDemoPayment(${tollPlazaId}, ${vehicleId}, ${amount}, this.closest('[style*=fixed]'))" 
+                    style="flex: 1; padding: 12px; background: #6772e5; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500">
+              Complete Demo Payment
+            </button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+    }
+    
+    // Complete Stripe demo payment
+    async function completeStripeDemoPayment(tollPlazaId, vehicleId, amount, modal) {
+      try {
+        // Show processing state
+        modal.innerHTML = `
+          <div style="background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; text-align: center">
+            <div style="color: #6772e5; font-size: 40px; margin-bottom: 16px">⏳</div>
+            <h2 style="color: #32325d; margin: 0 0 16px 0">Processing Demo Payment...</h2>
+            <p style="color: #525f7f; margin-bottom: 20px">Please wait while we process your Stripe demo payment.</p>
+          </div>
+        `;
+        
+        // Call backend to create transaction record
+        const response = await fetch('/toll-plaza-api/api/payments/stripe/demo', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            tollPlazaId: Number(tollPlazaId),
+            vehicleId: Number(vehicleId),
+            amount: Number(amount)
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+          // Show success with real transaction details
+          modal.innerHTML = `
+            <div style="background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; text-align: center">
+              <div style="color: #00d924; font-size: 40px; margin-bottom: 16px">✅</div>
+              <h2 style="color: #32325d; margin: 0 0 16px 0">Demo Payment Completed!</h2>
+              <p style="color: #525f7f; margin-bottom: 20px">Stripe demo payment of ₹${amount} was processed successfully.</p>
+              <div style="background: #f0f8ff; padding: 12px; border-radius: 6px; margin: 16px 0; text-align: left; font-size: 14px">
+                <div><strong>Transaction ID:</strong> ${data.transactionId}</div>
+                <div><strong>Status:</strong> ${data.paymentStatus}</div>
+                <div><strong>Amount:</strong> ₹${data.amount}</div>
+                <div><strong>Toll Plaza:</strong> ${data.tollPlaza}</div>
+                <div><strong>Vehicle:</strong> ${data.vehicle}</div>
+              </div>
+              <div style="display: flex; gap: 10px; margin-top: 20px">
+                <button onclick="window.open('/toll-plaza-api/api/transactions/${data.transactionId}/receipt', '_blank')" 
+                        style="flex: 1; padding: 12px; border: 1px solid #6772e5; background: white; color: #6772e5; border-radius: 6px; cursor: pointer; font-weight: 500">
+                  📧 View Receipt
+                </button>
+                <button onclick="modal.remove(); location.reload()" 
+                        style="flex: 1; padding: 12px; background: #6772e5; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500">
+                  Continue
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          // Show error
+          modal.innerHTML = `
+            <div style="background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; text-align: center">
+              <div style="color: #dc2626; font-size: 40px; margin-bottom: 16px">❌</div>
+              <h2 style="color: #32325d; margin: 0 0 16px 0">Demo Payment Failed</h2>
+              <p style="color: #525f7f; margin-bottom: 20px">Failed to process demo payment: ${data.message || 'Unknown error'}</p>
+              <button onclick="modal.remove()" 
+                      style="width: 100%; padding: 12px; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500">
+                Close
+              </button>
+            </div>
+          `;
+        }
+      } catch (error) {
+        // Show network error
+        modal.innerHTML = `
+          <div style="background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; text-align: center">
+            <div style="color: #dc2626; font-size: 40px; margin-bottom: 16px">⚠️</div>
+            <h2 style="color: #32325d; margin: 0 0 16px 0">Connection Error</h2>
+            <p style="color: #525f7f; margin-bottom: 20px">Unable to process demo payment. Please check your connection and try again.</p>
+            <button onclick="modal.remove()" 
+                    style="width: 100%; padding: 12px; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500">
+              Close
+            </button>
+          </div>
+        `;
+      }
+    }
+    
+    // Show Razorpay payment options
+    function showRazorpayOptionsModal(options) {
+      const modal = document.createElement('div');
+      modal.style.cssText = `
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+        background: rgba(0,0,0,0.5); display: flex; align-items: center; 
+        justify-content: center; z-index: 1000;
+      `;
+      
+      modal.innerHTML = `
+        <div style="background: white; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; text-align: center">
+          <div style="color: #3395ff; font-size: 40px; margin-bottom: 16px">⚡</div>
+          <h2 style="color: #32325d; margin: 0 0 16px 0">Razorpay Payment</h2>
+          <p style="color: #525f7f; margin-bottom: 20px">Choose your preferred Razorpay payment method:</p>
+          
+          <div style="margin: 20px 0">
+            <button onclick="payFromWallet(); this.closest('[style*=fixed]').remove();" 
+                    style="width: 100%; padding: 12px; margin: 6px 0; background: #3395ff; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500">
+              💰 Pay from Wallet
+            </button>
+            <button onclick="pay(); this.closest('[style*=fixed]').remove();" 
+                    style="width: 100%; padding: 12px; margin: 6px 0; background: #3395ff; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500">
+              💳 Pay by Card (Stripe)
+            </button>
+            <button onclick="showQr(); this.closest('[style*=fixed]').remove();" 
+                    style="width: 100%; padding: 12px; margin: 6px 0; background: #3395ff; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500">
+              📱 Pay via QR Code
+            </button>
+          </div>
+          
+          <button onclick="this.closest('[style*=fixed]').remove()" 
+                  style="width: 100%; padding: 12px; border: 1px solid #ddd; background: white; border-radius: 6px; cursor: pointer; margin-top: 10px">
+            Cancel
+          </button>
+        </div>
+      `;
+      
+      document.body.appendChild(modal);
+    }
+
     // Populate dropdowns
     document.addEventListener('DOMContentLoaded', async () => {
       try{
@@ -178,14 +460,15 @@
             }
           }
         }
-        // Active plazas
-        const pRes = await fetch('/toll-plaza-api/api/v1/toll-plazas');
-        if(pRes.ok){
-          const plazas = await pRes.json();
-          const pSel = document.getElementById('plazaSelect');
-          if(pSel && Array.isArray(plazas)){
-            pSel.innerHTML = '<option value="">Select a toll plaza...</option>' + 
-              plazas.map(p => `<option value="${p.id}">${p.name} - ${p.location} (${p.highway || 'Highway'})</option>`).join('');
+        
+        // Load available states
+        const statesRes = await fetch('/toll-plaza-api/api/v1/toll-plazas/states');
+        if(statesRes.ok){
+          const states = await statesRes.json();
+          const stateSel = document.getElementById('stateSelect');
+          if(stateSel && Array.isArray(states)){
+            stateSel.innerHTML = '<option value="">Select a state...</option>' + 
+              states.map(state => `<option value="${state}">${state}</option>`).join('');
           }
         }
       }catch(e){ /* ignore */ }
@@ -196,21 +479,14 @@
   <div class="container-center" style="align-items:flex-start">
     <div class="card" style="max-width:760px">
       <div class="brand" style="justify-content:flex-start;margin-bottom:10px"><div class="logo">PAY</div><h1>Pay Toll</h1></div>
-      <div class="muted" style="margin-bottom:16px">Choose a toll plaza and your vehicle, review the fee, then pay by wallet or card.</div>
+      <div class="muted" style="margin-bottom:16px">Choose your vehicle, select state and toll plaza, pick payment method, then complete payment.</div>
       <div style="margin-bottom:16px">
         <a href="/toll-plaza-api/user/vehicles" class="btn btn-secondary" style="padding:8px 16px;font-size:14px;text-decoration:none;display:inline-block">
           🚗 Manage Vehicles
         </a>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-        <div>
-          <label>Toll Plaza <span style="color:red">*</span></label>
-          <select id="plazaSelect" class="input" onchange="calcFee()" required>
-            <option value="">Select a toll plaza...</option>
-          </select>
-          <div class="muted" style="margin:6px 0">Choose your current toll plaza location</div>
-        </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
         <div>
           <label>Vehicle <span style="color:red">*</span></label>
           <select id="vehicleSelect" class="input" onchange="updateVehicleType()" required>
@@ -218,9 +494,23 @@
           </select>
           <div class="muted" style="margin:6px 0">Choose the vehicle you're driving</div>
         </div>
+        <div>
+          <label>State <span style="color:red">*</span></label>
+          <select id="stateSelect" class="input" onchange="loadTollPlazasByState()" required>
+            <option value="">Select a state...</option>
+          </select>
+          <div class="muted" style="margin:6px 0">Select the state you're traveling in</div>
+        </div>
+        <div>
+          <label>Toll Plaza <span style="color:red">*</span></label>
+          <select id="plazaSelect" class="input" onchange="calcFee()" required>
+            <option value="">First select a state...</option>
+          </select>
+          <div class="muted" style="margin:6px 0">Choose your current toll plaza location</div>
+        </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
         <div>
           <label>Vehicle Type</label>
           <select id="vehicleType" class="input" onchange="calcFee()"><option>CAR</option><option>TRUCK</option><option>BUS</option><option>MOTORCYCLE</option><option>AUTO_RICKSHAW</option></select>
@@ -231,10 +521,32 @@
         </div>
       </div>
 
+      <!-- Payment Method Selection -->
+      <div style="margin-top:16px;padding:16px;border:1px solid #e0e0e0;border-radius:8px;background-color:#f8f9fa">
+        <label style="font-weight:600;display:block;margin-bottom:8px">Payment Method <span style="color:red">*</span></label>
+        <div style="display:flex;gap:16px">
+          <label style="display:flex;align-items:center;cursor:pointer;padding:8px 12px;border:1px solid #ddd;border-radius:6px;background:white" onclick="selectPaymentMethod('stripe')">
+            <input type="radio" name="paymentMethod" value="stripe" id="stripeRadio" style="margin-right:8px">
+            <div>
+              <div style="font-weight:500;color:#6772e5">💳 Stripe (Demo)</div>
+              <div style="font-size:12px;color:#666">Test payment - No real charges</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;cursor:pointer;padding:8px 12px;border:1px solid #ddd;border-radius:6px;background:white" onclick="selectPaymentMethod('razorpay')">
+            <input type="radio" name="paymentMethod" value="razorpay" id="razorpayRadio" style="margin-right:8px">
+            <div>
+              <div style="font-weight:500;color:#3395ff">⚡ Razorpay (Real)</div>
+              <div style="font-size:12px;color:#666">Live payment gateway</div>
+            </div>
+          </label>
+        </div>
+        <div class="muted" style="margin:8px 0 0 0">Choose your preferred payment method</div>
+      </div>
+
       <div style="display:flex;gap:12px;margin-top:16px">
-        <button class="btn" style="flex:1" onclick="payFromWallet()">Pay from wallet</button>
-        <button class="btn" style="flex:1;filter:hue-rotate(320deg)" onclick="pay()">Pay by card (Stripe)</button>
-        <button class="btn" style="flex:1;filter:hue-rotate(200deg)" onclick="showQr()">Show QR</button>
+        <button class="btn" style="flex:1" onclick="processPayment()" id="paymentBtn" disabled>
+          Select payment method to continue
+        </button>
       </div>
 
       <div id="poll" style="display:none;margin-top:16px;gap:10px;align-items:center">

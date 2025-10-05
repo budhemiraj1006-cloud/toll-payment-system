@@ -64,9 +64,12 @@ public class DashboardController {
             List<Transaction> allTransactions = transactionService.getTransactionHistoryByUser(user);
             BigDecimal walletBalance = user.getWalletBalance() != null ? user.getWalletBalance() : BigDecimal.ZERO;
             
-            // Calculate basic statistics
-            long totalTrips = allTransactions.size(); // Use all transactions for total count
-            BigDecimal totalSpending = allTransactions.stream()
+            // Calculate basic statistics (COMPLETED transactions only)
+            List<Transaction> completedTransactions = allTransactions.stream()
+                .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED)
+                .collect(java.util.stream.Collectors.toList());
+            long totalTrips = completedTransactions.size();
+            BigDecimal totalSpending = completedTransactions.stream()
                 .map(Transaction::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             BigDecimal monthlySpending = calculateMonthlySpending(allTransactions);
@@ -117,7 +120,8 @@ public class DashboardController {
     private BigDecimal calculateMonthlySpending(List<Transaction> transactions) {
         LocalDateTime monthStart = LocalDateTime.now().withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0);
         return transactions.stream()
-            .filter(t -> t.getTransactionTime() != null && t.getTransactionTime().isAfter(monthStart))
+            .filter(t -> t.getPaymentStatus() == Transaction.PaymentStatus.COMPLETED &&
+                       t.getTransactionTime() != null && t.getTransactionTime().isAfter(monthStart))
             .map(Transaction::getAmount)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }

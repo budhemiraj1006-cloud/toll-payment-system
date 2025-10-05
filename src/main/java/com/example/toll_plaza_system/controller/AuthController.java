@@ -34,6 +34,7 @@ import com.example.toll_plaza_system.repository.UserRepository;
 import com.example.toll_plaza_system.repository.RoleRepository;
 import com.example.toll_plaza_system.service.SessionService;
 import com.example.toll_plaza_system.service.UserService;
+import com.example.toll_plaza_system.service.EmailService;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 
@@ -400,6 +401,9 @@ public class AuthController {
 
         @Autowired
         private RoleRepository roleRepository;
+        
+        @Autowired
+        private EmailService emailService;
 
         @PostMapping("/login")
         public ResponseEntity<?> apiLogin(@RequestBody Map<String, String> loginData) {
@@ -512,6 +516,20 @@ public class AuthController {
                 User savedUser = userRepository.save(user);
                 
                 log.info("User successfully created with ID: {} for username: {}", savedUser.getId(), req.getUsername());
+                
+                // Send welcome email asynchronously (don't fail registration if email fails)
+                try {
+                    emailService.sendWelcomeEmail(
+                        savedUser.getEmail(),
+                        savedUser.getFullName(),
+                        savedUser.getUsername()
+                    );
+                    log.info("Welcome email sent successfully to: {}", savedUser.getEmail());
+                } catch (Exception e) {
+                    // Log email sending failure but don't fail the registration
+                    log.warn("Failed to send welcome email to {}: {}", savedUser.getEmail(), e.getMessage());
+                }
+                
                 return ResponseEntity.ok(Map.of("success", true, "message", "User created successfully"));
                 
             } catch (Exception e) {

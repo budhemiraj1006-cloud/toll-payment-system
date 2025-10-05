@@ -28,42 +28,36 @@ public class VehicleController {
     @Autowired
     private UserRepository userRepository;
 
-    // ✅ Get all vehicles
     @GetMapping
     public ResponseEntity<List<VehicleResponseDTO>> getAllVehicles() {
         List<VehicleResponseDTO> vehicles = vehicleService.getAllVehicles();
         return ResponseEntity.ok(vehicles);
     }
 
-    // ✅ Get vehicle by ID
     @GetMapping("/{id}")
     public ResponseEntity<VehicleResponseDTO> getVehicleById(@PathVariable Long id) {
         VehicleResponseDTO vehicle = vehicleService.getVehicleById(id);
         return (vehicle != null) ? ResponseEntity.ok(vehicle) : ResponseEntity.notFound().build();
     }
 
-    // ✅ Search by license plate
     @GetMapping("/license/{licensePlate}")
     public ResponseEntity<VehicleResponseDTO> getVehicleByLicensePlate(@PathVariable String licensePlate) {
         VehicleResponseDTO vehicle = vehicleService.getVehicleByLicensePlate(licensePlate);
         return (vehicle != null) ? ResponseEntity.ok(vehicle) : ResponseEntity.notFound().build();
     }
 
-    // ✅ Search by type
     @GetMapping("/type/{vehicleType}")
     public ResponseEntity<List<VehicleResponseDTO>> getVehiclesByType(@PathVariable VehicleType vehicleType) {
         List<VehicleResponseDTO> vehicles = vehicleService.getVehiclesByType(vehicleType);
         return ResponseEntity.ok(vehicles);
     }
 
-    // ✅ Search by user ID
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<VehicleResponseDTO>> getVehiclesByUserId(@PathVariable Long userId) {
         List<VehicleResponseDTO> vehicles = vehicleService.getVehiclesByUserId(userId);
         return ResponseEntity.ok(vehicles);
     }
 
-    // ✅ Get current user's vehicles
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<VehicleResponseDTO>> getMyVehicles() {
@@ -73,9 +67,6 @@ public class VehicleController {
         return ResponseEntity.ok(vehicles);
     }
 
-    // FASTag-related endpoints removed (wallet is on User in current schema)
-
-    // ✅ Create a vehicle (admin only - requires userId in DTO)
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<VehicleResponseDTO> createVehicle(@Valid @RequestBody VehicleRequestDTO dto) {
@@ -83,17 +74,12 @@ public class VehicleController {
         return ResponseEntity.status(201).body(created);
     }
 
-    // ✅ Create a vehicle for current user
     @PostMapping("/me")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<VehicleResponseDTO> createMyVehicle(@Valid @RequestBody CreateVehicleRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
-        System.out.println("DEBUG - Creating vehicle for user: " + username);
-        System.out.println("DEBUG - Request: " + request.getLicensePlate() + " (" + request.getVehicleType() + ")");
-        
         Long userId = userRepository.findByUsername(username).orElseThrow().getId();
-        System.out.println("DEBUG - User ID: " + userId);
         
         VehicleRequestDTO dto = new VehicleRequestDTO();
         dto.setLicensePlate(request.getLicensePlate());

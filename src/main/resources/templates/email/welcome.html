@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Digital Toll Payment System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            background-color: #f5f5f5;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 3px solid #1d4ed8;
+        }
+        
+        .header .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        
+        .header .tagline {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: normal;
+        }
+        
+        .content {
+            padding: 30px 25px;
+        }
+        
+        .welcome-message {
+            margin-bottom: 25px;
+            color: #374151;
+            font-size: 16px;
+        }
+        
+        .welcome-message p {
+            margin-bottom: 15px;
+        }
+        
+        .account-details {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .account-details h3 {
+            color: #1f2937;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px;
+        }
+        
+        .detail-item {
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #4b5563;
+            display: inline-block;
+            width: 120px;
+        }
+        
+        .detail-value {
+            color: #1f2937;
+        }
+        
+        .features {
+            margin: 30px 0;
+        }
+        
+        .features h3 {
+            color: #1f2937;
+            margin-bottom: 18px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 12px;
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .feature-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #059669;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .cta-section {
+            text-align: center;
+            margin: 35px 0;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background-color: #1e3a8a;
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 8px;
+            border: 1px solid #1d4ed8;
+        }
+        
+        .cta-button:hover {
+            background-color: #1d4ed8;
+        }
+        
+        .cta-button.secondary {
+            background-color: #059669;
+            border: 1px solid #047857;
+        }
+        
+        .cta-button.secondary:hover {
+            background-color: #047857;
+        }
+        
+        .security-notice {
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 25px 0;
+            font-size: 13px;
+        }
+        
+        .security-notice .icon {
+            color: #d97706;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .support-section {
+            background-color: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            border-radius: 4px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .support-section h4 {
+            color: #0c4a6e;
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .support-section p {
+            font-size: 14px;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+        
+        .support-section a {
+            color: #1d4ed8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .footer {
+            background-color: #374151;
+            color: #d1d5db;
+            text-align: center;
+            padding: 25px 20px;
+            font-size: 13px;
+            border-top: 1px solid #4b5563;
+        }
+        
+        .footer .company-name {
+            font-weight: 600;
+            color: #f9fafb;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .footer .company-tagline {
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        
+        .footer a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+        
+        .contact-links {
+            margin: 15px 0;
+            font-size: 13px;
+        }
+        
+        .contact-links a {
+            color: #60a5fa;
+            text-decoration: none;
+            margin: 0 8px;
+        }
+        
+        .legal-text {
+            margin-top: 20px;
+            font-size: 11px;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+        
+        .trust-indicators {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #4b5563;
+        }
+        
+        .trust-indicators strong {
+            color: #1f2937;
+        }
+        
+        @media (max-width: 600px) {
+            .email-container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .cta-button {
+                display: block;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">DIGITAL TOLL PAYMENT SYSTEM</div>
+            <div class="tagline">Official Account Registration Confirmation</div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="content">
+            <div class="welcome-message">
+                <p>Dear <strong th:text="${fullName}">Valued Customer</strong>,</p>
+                <p>Thank you for registering with the Digital Toll Payment System. Your account has been successfully created and activated on <strong th:text="${signupDate}">today</strong>.</p>
+                <p>This email serves as your official registration confirmation and contains important information about your new account.</p>
+            </div>
+            
+            <!-- Account Details -->
+            <div class="account-details">
+                <h3>Account Information</h3>
+                <div class="detail-item">
+                    <span class="detail-label">Account Holder:</span>
+                    <span class="detail-value" th:text="${fullName}">John Doe</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Username:</span>
+                    <span class="detail-value" th:text="${username}">user123</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email Address:</span>
+                    <span class="detail-value" th:text="${email}">user@example.com</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Registration Date:</span>
+                    <span class="detail-value" th:text="${signupDate}">September 22, 2025</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Account Status:</span>
+                    <span class="detail-value" style="color: #059669; font-weight: 600;">Active</span>
+                </div>
+            </div>
+            
+            <!-- Security Notice -->
+            <div class="security-notice">
+                <span class="icon">⚠</span>
+                <strong>Security Notice:</strong> Your account is protected with industry-standard encryption. Never share your login credentials with anyone. We will never ask for your password via email or phone.
+            </div>
+            
+            <!-- Features Section -->
+            <div class="features">
+                <h3>Available Services</h3>
+                <ul class="feature-list">
+                    <li><strong>Vehicle Registration:</strong> Add and manage your vehicles for toll payments</li>
+                    <li><strong>Electronic Toll Collection:</strong> Pay tolls automatically as you travel</li>
+                    <li><strong>Account Management:</strong> Top up your wallet and monitor your balance</li>
+                    <li><strong>Transaction Records:</strong> Access detailed payment history and receipts</li>
+                    <li><strong>Real-time Notifications:</strong> Receive instant updates on all transactions</li>
+                    <li><strong>Customer Support:</strong> 24/7 assistance for all your inquiries</li>
+                </ul>
+            </div>
+            
+            <!-- Call to Action Buttons -->
+            <div class="cta-section">
+                <a th:href="${loginUrl}" href="#" class="cta-button">Access Your Account</a>
+                <a th:href="${dashboardUrl}" href="#" class="cta-button secondary">View Dashboard</a>
+            </div>
+            
+            <!-- Trust Indicators -->
+            <div class="trust-indicators">
+                <strong>Security & Compliance:</strong> Your data is protected under our comprehensive privacy policy. All transactions are processed through secure, encrypted channels. We are compliant with industry standards for digital payment processing and data protection.
+            </div>
+            
+            <!-- Support Section -->
+            <div class="support-section">
+                <h4>Customer Support</h4>
+                <p>If you need assistance with your account or have any questions about our services, our customer support team is available 24/7.</p>
+                <a th:href="${supportUrl}" href="#">Contact Support Center</a>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div class="company-name">Digital Toll Payment System</div>
+            <div class="company-tagline">Authorized Electronic Toll Collection Service</div>
+            
+            <div class="contact-links">
+                <a href="mailto:support@tollpayment.com">Email Support</a> |
+                <a href="tel:+1-800-TOLL-PAY">Customer Service</a> |
+                <a href="https://www.tollpayment.com">Official Website</a>
+            </div>
+            
+            <div class="legal-text">
+                © <span th:text="${currentYear}">2025</span> Digital Toll Payment System. All rights reserved.<br>
+                This is an automated system message. Please do not reply to this email address.<br>
+                For support inquiries, please use our official contact channels listed above.
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -34,20 +34,28 @@ public class TollPlazaCreateRequest {
     @Size(max = 100, message = "Email cannot exceed 100 characters")
     private String email;
     
+    @NotBlank(message = "State is required")
+    @Size(min = 2, max = 50, message = "State must be between 2 and 50 characters")
+    @Pattern(regexp = "^[a-zA-Z\\s\\-]+$", 
+             message = "State can only contain letters, spaces, and hyphens")
+    private String state;
+    
     // Constructors
     public TollPlazaCreateRequest() {}
     
-    public TollPlazaCreateRequest(String name, String location, String highway) {
+    public TollPlazaCreateRequest(String name, String location, String highway, String state) {
         this.name = name;
         this.location = location;
         this.highway = highway;
+        this.state = state;
     }
     
-    public TollPlazaCreateRequest(String name, String location, String highway, 
+    public TollPlazaCreateRequest(String name, String location, String highway, String state,
                                   String description, String contactNumber, String email) {
         this.name = name;
         this.location = location;
         this.highway = highway;
+        this.state = state;
         this.description = description;
         this.contactNumber = contactNumber;
         this.email = email;
@@ -103,10 +111,19 @@ public class TollPlazaCreateRequest {
         this.email = email != null ? email.trim().toLowerCase() : null;
     }
     
+    public String getState() {
+        return state;
+    }
+    
+    public void setState(String state) {
+        this.state = state != null ? state.trim() : null;
+    }
+    
     // Utility method to validate required fields
     public boolean hasRequiredFields() {
         return name != null && !name.trim().isEmpty() &&
-               location != null && !location.trim().isEmpty();
+               location != null && !location.trim().isEmpty() &&
+               state != null && !state.trim().isEmpty();
     }
     
     @Override
@@ -115,6 +132,7 @@ public class TollPlazaCreateRequest {
                 "name='" + name + '\'' +
                 ", location='" + location + '\'' +
                 ", highway='" + highway + '\'' +
+                ", state='" + state + '\'' +
                 ", description='" + description + '\'' +
                 ", contactNumber='" + contactNumber + '\'' +
                 ", email='" + email + '\'' +

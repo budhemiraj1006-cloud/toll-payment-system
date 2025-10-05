@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Support Tickets - Toll Plaza System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF9933;
+            --white: #FFFFFF;
+            --green: #138808;
+            --navy: #000080;
+            --gold: #FFD700;
+            --cream: #FFF8E1;
+            --light-gray: #F8FAFC;
+            --shadow: rgba(0, 0, 128, 0.15);
+            --border-radius: 16px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #FF9933 0%, #ffffffc6 50%, #138808 100%);
+      background-attachment: fixed;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px var(--shadow);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: var(--navy);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+        
+        .nav-breadcrumb {
+            margin-bottom: 2rem;
+        }
+        
+        .nav-breadcrumb a {
+            color: white;
+            text-decoration: none;
+            opacity: 0.8;
+        }
+        
+        .nav-breadcrumb a:hover {
+            opacity: 1;
+        }
+        
+        .nav-breadcrumb span {
+            color: white;
+            margin: 0 0.5rem;
+        }
+        
+        .search-filters {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .search-form input {
+            flex: 1;
+            min-width: 250px;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .search-form input:focus {
+            outline: none;
+            border-color: var(--saffron);
+        }
+        
+        .search-form button {
+            background: var(--saffron);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .search-form button:hover {
+            background: #e8851f;
+        }
+        
+        .tickets-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .tickets-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .tickets-header h2 {
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .create-ticket-btn {
+            background: var(--green);
+            color: white;
+            text-decoration: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .create-ticket-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(19, 136, 8, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .tickets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .ticket-item {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            border-left: 4px solid var(--saffron);
+        }
+        
+        .ticket-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        
+        .ticket-info {
+            flex: 1;
+        }
+        
+        .ticket-number {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 0.5rem;
+        }
+        
+        .ticket-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+        
+        .ticket-category {
+            font-size: 0.9rem;
+            color: #718096;
+            text-transform: capitalize;
+        }
+        
+        .ticket-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: end;
+            gap: 0.5rem;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-open {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-in_progress {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-pending_user_response {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .status-resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-closed {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .status-cancelled {
+            background: #fde8e8;
+            color: #9b2c2c;
+        }
+        
+        .ticket-date {
+            font-size: 0.9rem;
+            color: #718096;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .ticket-description {
+            color: #4a5568;
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .ticket-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .ticket-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: var(--saffron);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #e8851f;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            color: #2d3748;
+            text-decoration: none;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+            opacity: 0.5;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            color: #2d3748;
+        }
+        
+        .empty-state p {
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            padding: 2rem 0;
+        }
+        
+        .pagination a,
+        .pagination span {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .pagination a {
+            background: white;
+            color: var(--navy);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .pagination a:hover {
+            background: var(--saffron);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .pagination .current {
+            background: var(--saffron);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-form input {
+                min-width: 100%;
+            }
+            
+            .tickets-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .ticket-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .ticket-meta {
+                align-items: start;
+                width: 100%;
+            }
+            
+            .ticket-footer {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+            
+            .ticket-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Breadcrumb -->
+        <div class="nav-breadcrumb">
+            <a href="/user/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <span>/</span>
+            <a href="/user/support">Support</a>
+            <span>/</span>
+            <span>My Tickets</span>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-ticket-alt"></i> My Support Tickets</h1>
+            <p>Track and manage your support requests</p>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="search-filters">
+            <form class="search-form" method="get" th:action="@{/user/support/tickets}">
+                <input type="text" name="search" placeholder="Search tickets by title, description, or ticket number..."
+                       th:value="${search}" />
+                <button type="submit"><i class="fas fa-search"></i> Search</button>
+            </form>
+        </div>
+
+        <!-- Tickets Container -->
+        <div class="tickets-container">
+            <div class="tickets-header">
+                <h2><i class="fas fa-list"></i> Your Support Tickets</h2>
+                <a href="/user/support/create" class="create-ticket-btn">
+                    <i class="fas fa-plus"></i>
+                    Create New Ticket
+                </a>
+            </div>
+
+            <!-- Tickets List -->
+            <div th:if="${tickets != null and tickets.hasContent()}" class="tickets-list">
+                <div th:each="ticket : ${tickets.content}" class="ticket-item">
+                    <div class="ticket-header">
+                        <div class="ticket-info">
+                            <div class="ticket-number" th:text="'Ticket #' + ${ticket.ticketNumber}">Ticket #TPS000001</div>
+                            <div class="ticket-title" th:text="${ticket.problemTitle}">Payment failure issue</div>
+                            <div class="ticket-category" th:text="${ticket.problemCategory}">payment_failure</div>
+                        </div>
+                        <div class="ticket-meta">
+                            <span class="status-badge" 
+                                  th:class="'status-badge status-' + ${ticket.status.name().toLowerCase()}" 
+                                  th:text="${ticket.statusDisplayName}">Open</span>
+                            <div class="ticket-date">
+                                <i class="fas fa-clock"></i>
+                                <span th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy HH:mm')}">Dec 15, 2024 10:30</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="ticket-description" th:text="${#strings.abbreviate(ticket.problemDescription, 200)}">
+                        I'm experiencing issues with payment processing. The payment seems to fail but amount gets deducted from my account.
+                    </div>
+                    
+                    <div class="ticket-footer">
+                        <div style="font-size: 0.9rem; color: #718096;">
+                            <span th:if="${ticket.tollPlaza != null}">
+                                <i class="fas fa-map-marker-alt"></i> 
+                                <span th:text="${ticket.tollPlaza.name}">Toll Plaza Name</span>
+                            </span>
+                            <span th:if="${ticket.amountInvolved != null}" style="margin-left: 1rem;">
+                                <i class="fas fa-rupee-sign"></i>
+                                <span th:text="${ticket.amountInvolved}">500.00</span>
+                            </span>
+                        </div>
+                        
+                        <div class="ticket-actions">
+                            <a th:href="@{/user/support/ticket/{id}(id=${ticket.ticketId})}" class="btn btn-primary">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${tickets == null or !tickets.hasContent()}" class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No Support Tickets Found</h3>
+                <p th:if="${search != null and !search.isEmpty()}">
+                    No tickets match your search criteria. Try adjusting your search terms.
+                </p>
+                <p th:unless="${search != null and !search.isEmpty()}">
+                    You haven't created any support tickets yet.
+                </p>
+                <a href="/user/support/create" class="create-ticket-btn">
+                    <i class="fas fa-plus"></i>
+                    Create Your First Ticket
+                </a>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${tickets != null and tickets.hasContent() and tickets.totalPages > 1}" class="pagination">
+                <a th:if="${tickets.hasPrevious()}" 
+                   th:href="@{/user/support/tickets(page=${tickets.number - 1}, search=${search})}">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </a>
+                
+                <span th:if="${!tickets.hasPrevious()}" style="color: #cbd5e0;">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </span>
+                
+                <span class="current" th:text="'Page ' + ${tickets.number + 1} + ' of ' + ${tickets.totalPages}">
+                    Page 1 of 5
+                </span>
+                
+                <a th:if="${tickets.hasNext()}" 
+                   th:href="@{/user/support/tickets(page=${tickets.number + 1}, search=${search})}">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+                
+                <span th:if="${!tickets.hasNext()}" style="color: #cbd5e0;">
+                    Next <i class="fas fa-chevron-right"></i>
+                </span>
+            </div>
+        </div>
+
+        <!-- Summary Info -->
+        <div th:if="${tickets != null}" style="text-align: center; color: white; opacity: 0.8; margin-top: 1rem;">
+            <span th:text="'Showing ' + ${tickets.content.size()} + ' of ' + ${tickets.totalElements} + ' tickets'">
+                Showing 10 of 25 tickets
+            </span>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${successMessage}" 
+         style="position: fixed; top: 20px; right: 20px; background: #d1fae5; color: #065f46; padding: 1rem 2rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000;">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${successMessage}">Success message</span>
+    </div>
+    
+    <div th:if="${errorMessage}" 
+         style="position: fixed; top: 20px; right: 20px; background: #fee2e2; color: #dc2626; padding: 1rem 2rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000;">
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${errorMessage}">Error message</span>
+    </div>
+
+    <script>
+        // Auto-hide success/error messages after 5 seconds
+        setTimeout(function() {
+            const messages = document.querySelectorAll('[style*="position: fixed"]');
+            messages.forEach(msg => {
+                msg.style.opacity = '0';
+                msg.style.transform = 'translateX(100%)';
+                msg.style.transition = 'all 0.3s ease';
+                setTimeout(() => msg.remove(), 300);
+            });
+        }, 5000);
+
+        // Search form enhancements
+        const searchForm = document.querySelector('.search-form');
+        const searchInput = searchForm.querySelector('input[name="search"]');
+        
+        // Auto-submit on Enter key
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchForm.submit();
+            }
+        });
+
+        // Clear search button
+        if (searchInput.value.trim()) {
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.innerHTML = '<i class="fas fa-times"></i>';
+            clearBtn.style.cssText = 'position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #9ca3af; cursor: pointer;';
+            clearBtn.onclick = function() {
+                searchInput.value = '';
+                searchForm.submit();
+            };
+            
+            searchInput.style.paddingRight = '40px';
+            searchInput.parentElement.style.position = 'relative';
+            searchInput.parentElement.appendChild(clearBtn);
+        }
+    </script>
+</body>
+</html>

@@ -8,27 +8,32 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* Indian Flag Inspired Colors */
-            --saffron: #FF9933;
-            --saffron-light: #FFB366;
-            --saffron-dark: #E6851F;
-            --white: #FFFFFF;
-            --green: #138808;
-            --green-light: #4CAF50;
-            --green-dark: #0F6B07;
-            --navy: #000080;
-            --navy-light: #1E3A8A;
-            --navy-dark: #000066;
-            --gold: #FFD700;
-            --cream: #FFF8E1;
-            --light-gray: #F8FAFC;
-            --shadow: rgba(0, 0, 128, 0.15);
-            --shadow-hover: rgba(255, 153, 51, 0.25);
-            --gradient-tricolor: linear-gradient(180deg, var(--saffron) 0%, var(--white) 50%, var(--green) 100%);
-            --gradient-primary: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
-            --gradient-secondary: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
-            --border-radius: 16px;
-            --animation-speed: 0.3s;
+            /* Professional Color Palette - Based on Main Site */
+            --primary-orange: #FF9933;
+            --primary-green: #138808;
+            --primary-blue: #000080;
+            --accent-saffron: #FF8C00;
+            --accent-white: #FFFFFF;
+            --white: #ffffffc6;
+            --background-light: #F8FAFC;
+            --background-card: rgba(255, 255, 255, 0.95);
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-muted: #9CA3AF;
+            --border-light: #E5E7EB;
+            --border-medium: #D1D5DB;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --gradient-orange: linear-gradient(135deg, var(--primary-orange), var(--accent-saffron));
+            --gradient-green: linear-gradient(135deg, var(--primary-green), #16A34A);
+            --gradient-blue: linear-gradient(135deg, var(--primary-blue), #1E3A8A);
+            --gradient-india: linear-gradient(135deg, #FF9933 0%, #ffffffc6 50%, #138808 100%);
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 16px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         * {
@@ -38,29 +43,15 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: var(--gradient-india);
+            background-attachment: fixed;
             min-height: 100vh;
-            color: var(--navy-dark);
-        }
-
-        /* Animated Background */
-        .bg-animation {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            background: linear-gradient(-45deg, #FF9933, #138808, #000080, #FFD700);
-            background-size: 400% 400%;
-            animation: gradientShift 15s ease infinite;
-        }
-
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
         }
 
         /* Header */
@@ -68,13 +59,25 @@
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
             padding: 1.5rem 2rem;
-            margin: 1rem;
-            border-radius: var(--border-radius);
-            box-shadow: 0 8px 32px var(--shadow);
-            border: 1px solid rgba(255, 153, 51, 0.2);
+            margin: 1.5rem 1.5rem 0;
+            border-radius: var(--border-radius-lg);
+            box-shadow: 0 8px 32px rgba(255, 153, 51, 0.15);
+            border: 1px solid rgba(255, 153, 51, 0.1);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-orange);
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
         }
 
         .admin-title {
@@ -84,171 +87,266 @@
         }
 
         .admin-icon {
-            font-size: 2rem;
-            color: var(--saffron);
-            animation: bounce 2s infinite;
-        }
-
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-            40% { transform: translateY(-10px); }
-            60% { transform: translateY(-5px); }
+            font-size: 1.75rem;
+            color: var(--primary-orange);
+            padding: 0.75rem;
+            background: rgba(255, 153, 51, 0.1);
+            border-radius: var(--border-radius-md);
+            transition: var(--transition);
         }
 
         .title-text h1 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 2rem;
-            font-weight: 700;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
         }
 
         .title-text p {
-            color: var(--navy-light);
-            opacity: 0.8;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin: 0;
+            font-weight: 500;
         }
 
         .admin-actions {
             display: flex;
-            gap: 1rem;
+            gap: 0.75rem;
             align-items: center;
         }
 
         .btn {
-            padding: 0.75rem 1.5rem;
+            padding: 0.625rem 1.25rem;
             border: none;
-            border-radius: 12px;
+            border-radius: var(--border-radius-md);
             cursor: pointer;
             font-weight: 500;
+            font-size: 0.875rem;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            transition: all var(--animation-speed);
+            transition: var(--transition);
+            border: 1px solid transparent;
         }
 
         .btn-primary {
-            background: var(--gradient-primary);
+            background: var(--gradient-orange);
             color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+            filter: brightness(1.05);
         }
 
         .btn-secondary {
-            background: var(--gradient-secondary);
+            background: var(--gradient-blue);
             color: white;
+            box-shadow: var(--shadow-sm);
+            position: relative;
         }
 
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px var(--shadow-hover);
+        .btn-secondary:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+            filter: brightness(1.05);
+        }
+
+        .success-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary-green);
+            font-weight: 500;
+            font-size: 0.875rem;
+            padding: 0.5rem 0.75rem;
+            background: rgba(19, 136, 8, 0.1);
+            border-radius: var(--border-radius-md);
+            border: 1px solid rgba(19, 136, 8, 0.2);
         }
 
         /* Dashboard Grid */
         .dashboard-container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 1rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        .dashboard-row {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 1.5rem;
+        }
+        
+        .row-3-cards {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .row-2-cards {
+            grid-template-columns: repeat(2, 1fr);
         }
 
         .dashboard-card {
             background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: var(--border-radius);
+            backdrop-filter: blur(15px);
+            border-radius: var(--border-radius-lg);
             padding: 2rem;
-            box-shadow: 0 8px 32px var(--shadow);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            transition: all var(--animation-speed);
+            box-shadow: 0 8px 32px rgba(255, 153, 51, 0.15);
+            border: 1px solid rgba(255, 153, 51, 0.1);
+            transition: var(--transition);
+            position: relative;
         }
 
         .dashboard-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 48px var(--shadow-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-orange);
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .dashboard-card:hover::before {
+            opacity: 1;
         }
 
         .card-header {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
 
         .card-icon {
-            font-size: 2.5rem;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
+            font-size: 1.5rem;
+            width: 48px;
+            height: 48px;
+            border-radius: var(--border-radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--gradient-primary);
+            background: rgba(255, 153, 51, 0.1);
+            color: var(--primary-orange);
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .dashboard-card:hover .card-icon {
+            background: var(--gradient-orange);
             color: white;
+            transform: scale(1.05);
+        }
+
+        .card-content {
+            flex: 1;
         }
 
         .card-content h3 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.5rem;
+            font-size: 1.125rem;
             font-weight: 600;
-            color: var(--navy-dark);
-            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            line-height: 1.4;
         }
 
         .card-content p {
-            color: var(--navy-light);
-            opacity: 0.8;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.4;
+            margin: 0;
         }
 
         .stats-number {
-            font-size: 3rem;
+            font-size: 2.5rem;
             font-weight: 700;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: var(--text-primary);
+            margin: 1rem 0;
+            line-height: 1;
         }
 
         /* Quick Actions */
         .quick-actions {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
         }
 
         .action-btn {
-            background: var(--gradient-secondary);
-            color: white;
-            padding: 1rem;
-            border-radius: 12px;
+            background: var(--accent-white);
+            color: var(--text-primary);
+            padding: 0.875rem 1rem;
+            border-radius: var(--border-radius-md);
             text-decoration: none;
             display: flex;
             align-items: center;
             gap: 0.75rem;
             font-weight: 500;
-            transition: all var(--animation-speed);
+            font-size: 0.875rem;
+            transition: var(--transition);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
         }
 
         .action-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px var(--shadow-hover);
+            background: var(--gradient-orange);
             color: white;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+            border-color: transparent;
+        }
+
+        .action-btn i {
+            width: 18px;
+            text-align: center;
+            opacity: 0.8;
+        }
+
+        .action-btn:hover i {
+            opacity: 1;
         }
 
         /* Recent Activity */
         .activity-list {
-            max-height: 300px;
+            max-height: 400px;
             overflow-y: auto;
+            margin: 0 -2rem;
+            padding: 0 2rem;
         }
 
+        .activity-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .activity-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        .activity-list::-webkit-scrollbar-thumb {
+            background: var(--border-medium);
+            border-radius: 10px;
+        }
+        
         .activity-item {
             display: flex;
             align-items: center;
             gap: 1rem;
-            padding: 1rem 0;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 1.25rem 0;
+            border-bottom: 1px solid var(--border-light);
         }
 
         .activity-item:last-child {
@@ -256,14 +354,15 @@
         }
 
         .activity-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: var(--gradient-primary);
-            color: white;
+            width: 42px;
+            height: 42px;
+            border-radius: var(--border-radius-md);
+            background: rgba(255, 153, 51, 0.1);
+            color: var(--primary-orange);
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
 
         .activity-content {
@@ -271,47 +370,48 @@
         }
 
         .activity-content h4 {
-            font-weight: 500;
-            color: var(--navy-dark);
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
             margin-bottom: 0.25rem;
+            line-height: 1.4;
         }
 
         .activity-content p {
-            font-size: 0.9rem;
-            color: var(--navy-light);
-            opacity: 0.8;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.5;
         }
 
         .activity-time {
-            color: var(--navy-light);
-            font-size: 0.8rem;
-            opacity: 0.6;
+            color: var(--text-muted);
+            font-size: 0.8125rem;
+            white-space: nowrap;
+            padding: 0.375rem 0.75rem;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 30px;
+            font-weight: 500;
         }
 
-        .success-indicator {
-            color: var(--green);
-            font-weight: bold;
-            padding: 0.25rem 0.5rem;
-            background: rgba(19, 136, 8, 0.1);
-            border-radius: 4px;
-        }
 
         /* Notification Badge */
         .notification-badge {
             position: absolute;
-            top: -8px;
-            right: -8px;
+            top: -6px;
+            right: -6px;
             background: #dc2626;
             color: white;
             border-radius: 50%;
             font-size: 0.75rem;
             padding: 0.25rem 0.5rem;
-            min-width: 20px;
-            height: 20px;
+            min-width: 18px;
+            height: 18px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
             animation: pulse 2s infinite;
         }
         
@@ -333,18 +433,20 @@
         .transaction-item {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             padding: 1rem;
-            border-left: 4px solid var(--green);
-            background: rgba(19, 136, 8, 0.05);
-            border-radius: 8px;
-            margin-bottom: 0.5rem;
-            transition: all 0.3s ease;
+            border-left: 3px solid var(--primary-green);
+            background: rgba(19, 136, 8, 0.03);
+            border-radius: var(--border-radius-md);
+            margin-bottom: 0.75rem;
+            transition: var(--transition);
+            border: 1px solid rgba(19, 136, 8, 0.1);
         }
         
         .transaction-item:hover {
-            background: rgba(19, 136, 8, 0.1);
-            transform: translateX(5px);
+            background: rgba(19, 136, 8, 0.08);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
         }
         
         .transaction-info {
@@ -352,49 +454,91 @@
         }
         
         .transaction-info h4 {
-            margin: 0 0 0.25rem 0;
-            color: var(--navy-dark);
+            margin: 0 0 0.5rem 0;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.95rem;
         }
         
         .transaction-info p {
-            margin: 0;
-            color: var(--navy-light);
-            font-size: 0.9rem;
+            margin: 0 0 0.25rem 0;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.4;
         }
         
         .transaction-amount {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: var(--green);
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            white-space: nowrap;
         }
         
-        /* Responsive */
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .row-3-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
         @media (max-width: 768px) {
             .header {
                 flex-direction: column;
                 gap: 1rem;
+                margin: 1rem;
+                padding: 1.25rem;
             }
 
             .admin-actions {
                 width: 100%;
                 justify-content: center;
+                flex-wrap: wrap;
             }
 
             .dashboard-container {
+                padding: 1rem;
+                gap: 1.5rem;
+            }
+            
+            .row-3-cards,
+            .row-2-cards {
                 grid-template-columns: 1fr;
-                padding: 0.5rem;
             }
 
-            .quick-actions {
-                grid-template-columns: 1fr;
+            .dashboard-card {
+                padding: 1.5rem;
+            }
+
+            .stats-number {
+                font-size: 2rem;
+            }
+
+            .title-text h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-container {
+                padding: 0.75rem;
+                gap: 1rem;
+            }
+
+            .dashboard-card {
+                padding: 1.25rem;
+            }
+
+            .card-header {
+                margin-bottom: 1rem;
+            }
+
+            .stats-number {
+                font-size: 1.75rem;
             }
         }
     </style>
 </head>
 <body>
-    <!-- Animated Background -->
-    <div class="bg-animation"></div>
-
     <!-- Header -->
     <header class="header">
         <div class="admin-title">
@@ -410,11 +554,6 @@
             <span class="success-indicator">
                 <i class="fas fa-check-circle"></i> Live Data Connected
             </span>
-            <a href="#" class="btn btn-secondary" id="notificationBtn">
-                <i class="fas fa-bell"></i>
-                <span id="notificationText">Notifications</span>
-                <span id="notificationBadge" class="notification-badge">0</span>
-            </a>
             <a href="/" class="btn btn-primary">
                 <i class="fas fa-sign-out-alt"></i>
                 Logout
@@ -424,203 +563,216 @@
 
     <!-- Dashboard Container -->
     <main class="dashboard-container">
-        <!-- Statistics Cards -->
-        <div class="dashboard-card">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-road"></i>
+        <!-- First Row: Statistics Cards -->
+        <div class="dashboard-row row-3-cards">
+            <!-- Toll Plazas -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Toll Plazas</h3>
+                        <p>Active toll collection points</p>
+                    </div>
                 </div>
-                <div class="card-content">
-                    <h3>Toll Plazas</h3>
-                    <p>Active toll collection points</p>
+                <div class="stats-number" th:text="${totalPlazas}">0</div>
+                <div class="quick-actions">
+                    <a href="/admin/plazas" class="action-btn">
+                        <i class="fas fa-eye"></i>
+                        View All
+                    </a>
                 </div>
             </div>
-            <div class="stats-number" th:text="${totalPlazas}">0</div>
-            <div class="quick-actions">
-                <a href="/admin/plazas" class="action-btn">
-                    <i class="fas fa-eye"></i>
-                    View All
-                </a>
-                <a href="#" class="action-btn">
-                    <i class="fas fa-plus"></i>
-                    Add New
-                </a>
+
+            <!-- Total Users -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Total Users</h3>
+                        <p>Registered system users</p>
+                    </div>
+                </div>
+                <div class="stats-number" th:text="${totalUsers}">0</div>
+                <div class="quick-actions">
+                    <a href="/admin/users" class="action-btn">
+                        <i class="fas fa-list"></i>
+                        User List
+                    </a>
+                </div>
+            </div>
+
+            <!-- Daily Revenue -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Daily Revenue</h3>
+                        <p>Today's toll collection</p>
+                    </div>
+                </div>
+                <div class="stats-number">₹<span th:text="${#numbers.formatInteger(todayRevenue, 0, 'COMMA')}">0</span></div>
+                <div class="quick-actions">
+                    <a href="/admin/transactions" class="action-btn">
+                        <i class="fas fa-chart-line"></i>
+                        View Details
+                    </a>
+                </div>
             </div>
         </div>
 
-        <div class="dashboard-card">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-users"></i>
+        <!-- Second Row: Management Cards -->
+        <div class="dashboard-row row-3-cards">
+            <!-- Total Vehicles -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Total Vehicles</h3>
+                        <p>Registered in the system</p>
+                    </div>
                 </div>
-                <div class="card-content">
-                    <h3>Total Users</h3>
-                    <p>Registered system users</p>
+                <div class="stats-number" th:text="${totalVehicles}">0</div>
+                <div class="quick-actions">
+                    <a href="/admin/live-traffic" class="action-btn">
+                        <i class="fas fa-traffic-light"></i>
+                        Live Traffic
+                    </a>
                 </div>
             </div>
-            <div class="stats-number" th:text="${totalUsers}">0</div>
-            <div class="quick-actions">
-                <a href="/admin/users" class="action-btn">
-                    <i class="fas fa-list"></i>
-                    User List
-                </a>
-                <a href="#" class="action-btn">
-                    <i class="fas fa-user-plus"></i>
-                    Add User
-                </a>
+
+            <!-- Toll Plaza Management -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-toll"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Toll Plaza Management</h3>
+                        <p>Transaction tracking and entry management</p>
+                    </div>
+                </div>
+                <div class="stats-number" th:text="${totalTransactions}">0</div>
+                <div class="quick-actions">
+                    <a href="/admin/toll-plaza-management" class="action-btn">
+                        <i class="fas fa-table"></i>
+                        View Details
+                    </a>
+                    <a href="/admin/toll-plaza-management?filter=completed" class="action-btn">
+                        <i class="fas fa-check-circle"></i>
+                        Entry Status
+                    </a>
+                </div>
+            </div>
+
+            <!-- User Problem Management -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-life-ring"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>User Problem Management</h3>
+                        <p>Support ticket tracking and user assistance</p>
+                    </div>
+                </div>
+                <div class="stats-number" id="supportTicketsCount">0</div>
+                <div class="quick-actions">
+                    <a href="/admin/support" class="action-btn">
+                        <i class="fas fa-tachometer-alt"></i>
+                        Dashboard
+                    </a>
+                    <a href="/admin/support/tickets" class="action-btn">
+                        <i class="fas fa-ticket-alt"></i>
+                        All Tickets
+                    </a>
+                </div>
             </div>
         </div>
 
-        <div class="dashboard-card">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-credit-card"></i>
+        <!-- Third Row: Monitoring and System Cards -->
+        <div class="dashboard-row row-2-cards">
+            <!-- Payment Monitoring -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-receipt"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Payment Monitoring</h3>
+                        <p>Real-time payment tracking and transaction details</p>
+                    </div>
                 </div>
-                <div class="card-content">
-                    <h3>Daily Revenue</h3>
-                    <p>Today's toll collection</p>
-                </div>
-            </div>
-            <div class="stats-number">₹<span th:text="${#numbers.formatInteger(todayRevenue, 0, 'COMMA')}">0</span></div>
-            <div class="quick-actions">
-                <a href="/admin/transactions" class="action-btn">
-                    <i class="fas fa-chart-line"></i>
-                    View Details
-                </a>
-                <a href="/admin/reports/daily" class="action-btn">
-                    <i class="fas fa-file-alt"></i>
-                    Reports
-                </a>
-            </div>
-        </div>
-
-        <div class="dashboard-card">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-car"></i>
-                </div>
-                <div class="card-content">
-                    <h3>Total Vehicles</h3>
-                    <p>Registered in the system</p>
-                </div>
-            </div>
-            <div class="stats-number" th:text="${totalVehicles}">0</div>
-            <div class="quick-actions">
-                <a href="#" class="action-btn">
-                    <i class="fas fa-traffic-light"></i>
-                    Live Traffic
-                </a>
-                <a href="#" class="action-btn">
-                    <i class="fas fa-history"></i>
-                    History
-                </a>
-            </div>
-        </div>
-
-        <!-- Recent Transactions -->
-        <div class="dashboard-card" style="grid-column: span 2;">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-receipt"></i>
-                </div>
-                <div class="card-content">
-                    <h3>Payment Monitoring</h3>
-                    <p>Real-time payment tracking and transaction details</p>
-                </div>
-            </div>
-            <div id="recentTransactions" class="activity-list">
-                <div class="transaction-item">
-                    <div class="transaction-info">
-                        <h4>Loading recent transactions...</h4>
-                        <p>Please wait while we fetch the latest data</p>
+                <div id="recentTransactions" class="activity-list">
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <h4>Loading recent transactions...</h4>
+                            <p>Please wait while we fetch the latest data</p>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-        
-        <!-- System Information -->
-        <div class="dashboard-card" style="grid-column: span 2;">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-clock"></i>
-                </div>
-                <div class="card-content">
-                    <h3>System Information</h3>
-                    <p>Real-time system data and statistics</p>
-                </div>
-            </div>
-            <div class="activity-list">
-                <div class="activity-item">
-                    <div class="activity-icon">
-                        <i class="fas fa-database"></i>
-                    </div>
-                    <div class="activity-content">
-                        <h4>Database Status</h4>
-                        <p>All database connections active and running</p>
-                    </div>
-                    <div class="activity-time">Online</div>
-                </div>
-                <div class="activity-item">
-                    <div class="activity-icon">
-                        <i class="fas fa-server"></i>
-                    </div>
-                    <div class="activity-content">
-                        <h4>Total Transactions</h4>
-                        <p>Total transactions in database: <span th:text="${totalTransactions}">0</span></p>
-                    </div>
-                    <div class="activity-time">Live</div>
-                </div>
-                <div class="activity-item">
-                    <div class="activity-icon">
+            
+            <!-- System Information -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon">
                         <i class="fas fa-clock"></i>
                     </div>
-                    <div class="activity-content">
-                        <h4>Last Updated</h4>
-                        <p>System data refreshed at <span th:text="${#temporals.format(currentTime, 'HH:mm:ss')}">--:--:--</span></p>
+                    <div class="card-content">
+                        <h3>System Information</h3>
+                        <p>Real-time system data and statistics</p>
                     </div>
-                    <div class="activity-time" th:text="${#temporals.format(currentTime, 'dd/MM/yyyy')}">Today</div>
                 </div>
-                <div class="activity-item">
-                    <div class="activity-icon">
-                        <i class="fas fa-chart-line"></i>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>Database Status</h4>
+                            <p>All database connections active and running</p>
+                        </div>
+                        <div class="activity-time">Online</div>
                     </div>
-                    <div class="activity-content">
-                        <h4>System Performance</h4>
-                        <p>All services running optimally with real database connectivity</p>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>Total Transactions</h4>
+                            <p>Total transactions in database: <span th:text="${totalTransactions}">0</span></p>
+                        </div>
+                        <div class="activity-time">Live</div>
                     </div>
-                    <div class="activity-time">Excellent</div>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>Last Updated</h4>
+                            <p>System data refreshed at <span th:text="${#temporals.format(currentTime, 'HH:mm:ss')}">--:--:--</span></p>
+                        </div>
+                        <div class="activity-time" th:text="${#temporals.format(currentTime, 'dd/MM/yyyy')}">Today</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>System Performance</h4>
+                            <p>All services running optimally with real database connectivity</p>
+                        </div>
+                        <div class="activity-time">Excellent</div>
+                    </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Quick Management -->
-        <div class="dashboard-card">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-cogs"></i>
-                </div>
-                <div class="card-content">
-                    <h3>Quick Management</h3>
-                    <p>System administration tools</p>
-                </div>
-            </div>
-            <div class="quick-actions">
-                <a href="/admin/rates" class="action-btn">
-                    <i class="fas fa-rupee-sign"></i>
-                    Toll Rates
-                </a>
-                <a href="#" class="action-btn">
-                    <i class="fas fa-wrench"></i>
-                    Settings
-                </a>
-                <a href="/h2-console" target="_blank" class="action-btn">
-                    <i class="fas fa-database"></i>
-                    Database
-                </a>
-                <a href="/admin/reports/monthly" class="action-btn">
-                    <i class="fas fa-chart-bar"></i>
-                    Analytics
-                </a>
             </div>
         </div>
     </main>
@@ -641,9 +793,15 @@
                     // You can update additional user-related UI elements here
                     // For example, if you have elements for active/inactive users
                     updateUserStatsDisplay(userStats);
+                } else {
+                    console.warn('Failed to load user statistics - API returned error');
+                    // Update display with empty/zero states if needed
+                    updateUserStatsDisplay({ activeUsers: 0, inactiveUsers: 0 });
                 }
             } catch (error) {
                 console.warn('Could not load user statistics:', error);
+                // Update display with empty/zero states on error
+                updateUserStatsDisplay({ activeUsers: 0, inactiveUsers: 0 });
             }
         }
         
@@ -700,6 +858,7 @@
             loadNotifications();
             loadRecentTransactions();
             loadUserStatistics();
+            loadSupportTicketStats();
             
             // Verify user data integrity
             verifyUserDataIntegrity().then(isValid => {
@@ -716,6 +875,7 @@
             setInterval(loadNotifications, 10000); // Check notifications every 10 seconds
             setInterval(loadRecentTransactions, 15000); // Check transactions every 15 seconds
             setInterval(loadUserStatistics, 30000); // Check user stats every 30 seconds
+            setInterval(loadSupportTicketStats, 30000); // Check support tickets every 30 seconds
         });
 
         function animateNumber(element, target) {
@@ -741,6 +901,9 @@
                 if (response.ok) {
                     const data = await response.json();
                     updateNotificationBadge(data.completedTransactions || 0);
+                } else {
+                    // No notifications available - show zero
+                    updateNotificationBadge(0);
                 }
             } catch (error) {
                 console.error('Failed to load notifications:', error);
@@ -750,9 +913,14 @@
                     if (notifResponse.ok) {
                         const notifData = await notifResponse.json();
                         updateNotificationBadge(notifData.unreadCount || 0);
+                    } else {
+                        // No notification service available - show zero
+                        updateNotificationBadge(0);
                     }
                 } catch (notifError) {
                     console.warn('Notification service not available:', notifError);
+                    // Final fallback - show zero instead of dummy data
+                    updateNotificationBadge(0);
                 }
             }
         }
@@ -761,6 +929,11 @@
         function updateNotificationBadge(count) {
             const badge = document.getElementById('notificationBadge');
             const text = document.getElementById('notificationText');
+            // If notification UI is removed, safely skip updates
+            if (!badge || !text) {
+                notificationCount = count;
+                return;
+            }
             
             if (count > 0) {
                 badge.textContent = count > 99 ? '99+' : count;
@@ -786,18 +959,28 @@
                 if (response.ok) {
                     const transactions = await response.json();
                     displayRecentTransactions(transactions);
+                } else {
+                    // Show empty state for failed API call
+                    showEmptyTransactionState();
                 }
             } catch (error) {
                 console.error('Failed to load recent transactions:', error);
-                document.getElementById('recentTransactions').innerHTML = `
-                    <div class="transaction-item">
-                        <div class="transaction-info">
-                            <h4>Failed to load transactions</h4>
-                            <p>Please check your connection and try again</p>
-                        </div>
-                    </div>
-                `;
+                // Show empty state instead of error message
+                showEmptyTransactionState();
             }
+        }
+        
+        // Show empty transaction state when no data is available
+        function showEmptyTransactionState() {
+            const container = document.getElementById('recentTransactions');
+            container.innerHTML = `
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <h4>📝 No Recent Transactions</h4>
+                        <p>No toll payments have been processed recently. Real transactions will appear here once users make payments.</p>
+                    </div>
+                </div>
+            `;
         }
         
         // Display recent transactions
@@ -805,14 +988,7 @@
             const container = document.getElementById('recentTransactions');
             
             if (!transactions || transactions.length === 0) {
-                container.innerHTML = `
-                    <div class="transaction-item">
-                        <div class="transaction-info">
-                            <h4>No recent transactions</h4>
-                            <p>No toll payments have been made recently</p>
-                        </div>
-                    </div>
-                `;
+                showEmptyTransactionState();
                 return;
             }
             
@@ -885,6 +1061,33 @@
             }, 3000);
         }
 
+        // Load support ticket statistics
+        async function loadSupportTicketStats() {
+            try {
+                const response = await fetch('/admin/support/api/stats');
+                if (response.ok) {
+                    const stats = await response.json();
+                    const countElement = document.getElementById('supportTicketsCount');
+                    if (countElement) {
+                        countElement.textContent = stats.totalActiveCount || 0;
+                    }
+                } else {
+                    // API failed - show zero instead of dummy data
+                    const countElement = document.getElementById('supportTicketsCount');
+                    if (countElement) {
+                        countElement.textContent = '0';
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not load support ticket stats:', error);
+                // Error occurred - show zero instead of dummy data
+                const countElement = document.getElementById('supportTicketsCount');
+                if (countElement) {
+                    countElement.textContent = '0';
+                }
+            }
+        }
+        
         // Add CSS for animations
         const style = document.createElement('style');
         style.textContent = `

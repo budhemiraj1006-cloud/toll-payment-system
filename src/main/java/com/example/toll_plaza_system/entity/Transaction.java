@@ -11,9 +11,6 @@ import java.time.LocalDateTime;
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Transaction {
 
-    // -------------------------------
-    // Enums
-    // -------------------------------
     public enum TransactionType {
         TOLL_PAYMENT, ENTRY, EXIT
     }
@@ -22,9 +19,6 @@ public class Transaction {
         PENDING, COMPLETED, FAILED, CANCELLED, REFUNDED
     }
 
-    // -------------------------------
-    // Fields
-    // -------------------------------
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -54,10 +48,9 @@ public class Transaction {
 
     @Column(name = "failure_reason")
     private String failureReason;
-    
-    // Enhanced payment gateway tracking fields
+
     @Column(name = "payment_gateway")
-    private String paymentGateway; // RAZORPAY, STRIPE, PAYPAL, INTERNAL
+    private String paymentGateway; 
     
     @Column(name = "gateway_order_id")
     private String gatewayOrderId;
@@ -82,23 +75,19 @@ public class Transaction {
     
     @Column(name = "net_amount", precision = 12, scale = 2)
     private BigDecimal netAmount;
-    
-    // Payment method category for analytics
+
     @Column(name = "payment_category")
-    private String paymentCategory; // UPI, CARD, WALLET, NET_BANKING, etc.
-    
-    // Customer details for payment
+    private String paymentCategory; 
+
     @Column(name = "customer_email")
     private String customerEmail;
     
     @Column(name = "customer_phone")
     private String customerPhone;
-    
-    // Transaction metadata as JSON
+
     @Column(name = "transaction_metadata", columnDefinition = "TEXT")
     private String transactionMetadata;
-    
-    // Refund details
+
     @Column(name = "refund_id")
     private String refundId;
     
@@ -110,15 +99,13 @@ public class Transaction {
     
     @Column(name = "refund_processed_at")
     private LocalDateTime refundProcessedAt;
-    
-    // Settlement details
+
     @Column(name = "settlement_id")
     private String settlementId;
     
     @Column(name = "settled_at")
     private LocalDateTime settledAt;
-    
-    // Retry and reconciliation
+
     @Column(name = "retry_count")
     private Integer retryCount = 0;
     
@@ -131,9 +118,6 @@ public class Transaction {
     @Column(name = "reconciled_at")
     private LocalDateTime reconciledAt;
 
-    // -------------------------------
-    // Relationships
-    // -------------------------------
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -146,11 +130,6 @@ public class Transaction {
     @JoinColumn(name = "vehicle_id", nullable = true)
     private Vehicle vehicle;
 
-    // Schema B: no toll_rate association
-
-    // -------------------------------
-    // Constructors
-    // -------------------------------
     public Transaction() {
         this.transactionTime = LocalDateTime.now();
         this.paymentStatus = PaymentStatus.PENDING;
@@ -166,9 +145,6 @@ public class Transaction {
         this.vehicle = vehicle;
     }
 
-    // -------------------------------
-    // Business Methods
-    // -------------------------------
     public void markAsCompleted(String paymentMethod, String transactionReference) {
         this.paymentStatus = PaymentStatus.COMPLETED;
         this.paymentMethod = paymentMethod;
@@ -184,9 +160,6 @@ public class Transaction {
         this.paymentStatus = PaymentStatus.REFUNDED;
     }
 
-    // -------------------------------
-    // Getters and Setters
-    // -------------------------------
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -225,7 +198,6 @@ public class Transaction {
     public Vehicle getVehicle() { return vehicle; }
     public void setVehicle(Vehicle vehicle) { this.vehicle = vehicle; }
 
-    // Enhanced payment gateway getters and setters
     public String getPaymentGateway() { return paymentGateway; }
     public void setPaymentGateway(String paymentGateway) { this.paymentGateway = paymentGateway; }
 
@@ -295,7 +267,6 @@ public class Transaction {
     public LocalDateTime getReconciledAt() { return reconciledAt; }
     public void setReconciledAt(LocalDateTime reconciledAt) { this.reconciledAt = reconciledAt; }
 
-    // Enhanced business methods
     public void markAsCompletedWithGateway(String paymentMethod, String transactionReference, 
                                           String paymentGateway, String gatewayOrderId, String gatewayPaymentId) {
         this.paymentStatus = PaymentStatus.COMPLETED;
@@ -324,7 +295,6 @@ public class Transaction {
         this.reconciledAt = LocalDateTime.now();
     }
 
-    // Utility methods for payment analytics
     public boolean isSuccessful() {
         return paymentStatus == PaymentStatus.COMPLETED;
     }
@@ -349,7 +319,6 @@ public class Transaction {
         return total;
     }
 
-    // Additional methods for compatibility
     public String getStatus() {
         return paymentStatus != null ? paymentStatus.toString() : null;
     }
@@ -359,21 +328,16 @@ public class Transaction {
     }
     
     public LocalDateTime getUpdatedAt() {
-        return transactionTime; // In a real system, this would be a separate field
+        return transactionTime; 
     }
-    
-    // Extended gateway data (could be stored as JSON in transactionMetadata)
+
     public java.util.Map<String, Object> getExtendedGatewayData() {
-        // For simplicity, returning empty map - in real implementation would parse JSON
         return new java.util.HashMap<>();
     }
     
     public void setExtendedGatewayData(java.util.Map<String, Object> data) {
-        // For simplicity, doing nothing - in real implementation would serialize to JSON
-        // this.transactionMetadata = new ObjectMapper().writeValueAsString(data);
     }
-    
-    // Alias method for paymentId
+
     public String getPaymentId() {
         return gatewayPaymentId;
     }
@@ -382,5 +346,4 @@ public class Transaction {
         this.gatewayPaymentId = paymentId;
     }
 
-    // No tollRate in Schema B
 }

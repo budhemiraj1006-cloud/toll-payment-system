@@ -1,5 +1,6 @@
 package com.example.toll_plaza_system.config;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,8 @@ import com.example.toll_plaza_system.entity.Role;
 import com.example.toll_plaza_system.entity.User;
 import com.example.toll_plaza_system.repository.RoleRepository;
 import com.example.toll_plaza_system.repository.UserRepository;
+import com.tollplaza.management.entity.Administrator;
+import com.tollplaza.management.repository.AdministratorRepository;
 
 @Component
 @Order(1) // Run before DataInitializationComponent
@@ -26,6 +29,9 @@ public class ForceCreateAdminComponent implements CommandLineRunner {
     
     @Autowired
     private PasswordEncoder passwordEncoder;
+    
+    @Autowired
+    private AdministratorRepository administratorRepository;
     
     @Override
     @Transactional
@@ -108,8 +114,42 @@ public class ForceCreateAdminComponent implements CommandLineRunner {
                 }
             }
             
+            // Create administrator entry in ADMINISTRATORS table
+            createAdministratorEntry();
+            
         } catch (Exception e) {
             System.err.println("❌ Error creating admin account: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    
+    private void createAdministratorEntry() {
+        try {
+            // Check if administrator entry already exists
+            Optional<Administrator> existingAdmin = administratorRepository.findByEmail("budhemiraj26@gmail.com");
+            
+            if (!existingAdmin.isPresent()) {
+                // Create new administrator entry
+                Administrator administrator = new Administrator();
+                administrator.setName("Miraj Manoj Budhe");
+                administrator.setEmail("budhemiraj26@gmail.com");
+                administrator.setPassword(passwordEncoder.encode("india@11"));
+                administrator.setPhoneNumber("+91-9876543210"); // Default phone number
+                administrator.setIsActive(true);
+                administrator.setCreatedAt(LocalDateTime.now());
+                
+                administratorRepository.save(administrator);
+                System.out.println("✅ CREATED ADMINISTRATOR ENTRY: " + administrator.getEmail());
+            } else {
+                // Update existing administrator
+                Administrator administrator = existingAdmin.get();
+                administrator.setPassword(passwordEncoder.encode("india@11"));
+                administrator.setIsActive(true);
+                administratorRepository.save(administrator);
+                System.out.println("✅ UPDATED ADMINISTRATOR ENTRY: " + administrator.getEmail());
+            }
+        } catch (Exception e) {
+            System.err.println("❌ Error creating administrator entry: " + e.getMessage());
             e.printStackTrace();
         }
     }

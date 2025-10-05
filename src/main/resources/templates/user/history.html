@@ -40,29 +40,11 @@
     
     body {
       font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #FF9933 0%, #ffffffc6 50%, #138808 100%);
+      background-attachment: fixed;
       min-height: 100vh;
       color: var(--navy-dark);
       overflow-x: hidden;
-    }
-    
-    /* Animated Background */
-    .bg-animation {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      background: linear-gradient(-45deg, #FF9933, #138808, #000080, #FFD700);
-      background-size: 400% 400%;
-      animation: gradientShift 15s ease infinite;
-    }
-    
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
     }
     
     /* Header */
@@ -606,10 +588,33 @@
         'COMPLETED': 'fas fa-check-circle',
         'PENDING': 'fas fa-clock',
         'FAILED': 'fas fa-times-circle',
-        'CANCELLED': 'fas fa-ban',
+        'CANCELLED': 'fas fa-times-circle', // Show cancelled as failed icon
         'REFUNDED': 'fas fa-undo'
       };
       return icons[status] || 'fas fa-question-circle';
+    }
+    
+    // Transform payment status for display - user cancellations show as FAILED
+    function getDisplayStatus(transaction) {
+      if (transaction.paymentStatus === 'CANCELLED') {
+        // Check if it was user-cancelled (show as FAILED) vs system issue (show as PENDING)
+        if (transaction.failureReason && transaction.failureReason.includes('user')) {
+          return 'FAILED';
+        }
+        return 'FAILED'; // Default cancelled to failed
+      }
+      
+      if (transaction.paymentStatus === 'PENDING') {
+        // Only show PENDING for genuine system/network issues
+        if (transaction.failureReason && 
+            (transaction.failureReason.includes('System') || transaction.failureReason.includes('Network'))) {
+          return 'PENDING';
+        }
+        // If no system issue reason, treat as FAILED
+        return 'FAILED';
+      }
+      
+      return transaction.paymentStatus;
     }
     
     function getTransactionTypeEmoji(type) {
@@ -635,6 +640,7 @@
       emptyState.style.display = 'none';
       
       transactions.forEach(transaction => {
+        const displayStatus = getDisplayStatus(transaction);
         const item = document.createElement('div');
         item.className = 'transaction-item';
         item.innerHTML = `
@@ -643,9 +649,9 @@
               ${getTransactionTypeEmoji(transaction.transactionType)} #${transaction.id}
             </div>
             <div class="transaction-amount">₹${transaction.amount}</div>
-            <div class="status-badge status-${transaction.paymentStatus.toLowerCase()}">
-              <i class="${getStatusIcon(transaction.paymentStatus)}"></i>
-              ${transaction.paymentStatus}
+            <div class="status-badge status-${displayStatus.toLowerCase()}">
+              <i class="${getStatusIcon(displayStatus)}"></i>
+              ${displayStatus}
             </div>
             <div class="transaction-date">
               ${new Date(transaction.transactionTime).toLocaleDateString('en-IN')}<br>

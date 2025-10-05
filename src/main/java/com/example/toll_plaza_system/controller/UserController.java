@@ -52,7 +52,6 @@ public class UserController {
             User existingUser = user.get();
             existingUser.setUsername(userDetails.getUsername());
             existingUser.setEmail(userDetails.getEmail());
-            // User entity has no phone field
             return ResponseEntity.ok(userService.saveUser(existingUser));
         }
         return ResponseEntity.notFound().build();

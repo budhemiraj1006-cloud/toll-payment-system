@@ -6,109 +6,132 @@
     <title>Transaction History - Toll Plaza System</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/indian-theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="container mt-4">
+    <!-- Professional Header -->
+    <header class="page-header indian-flag-accent">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="page-title">
+                        <i class="bi bi-clock-history me-3"></i>Transaction History
+                    </h1>
+                    <p class="page-subtitle">Track your toll payments and transaction history with detailed insights</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="d-flex gap-2 justify-content-md-end justify-content-start mt-3 mt-md-0">
+                        <button class="btn btn-outline-light" onclick="loadAllTransactions()" id="refreshBtn">
+                            <i class="bi bi-arrow-clockwise me-2"></i>Refresh
+                        </button>
+                        <a href="/user/dashboard" class="btn btn-light">
+                            <i class="bi bi-arrow-left me-2"></i>Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
         <div class="row">
             <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h3><i class="bi bi-clock-history"></i> Transaction History</h3>
-                    </div>
-                    <div class="card-body">
-                        <!-- Search Form -->
-                        <div class="row mb-4">
-                            <div class="col-md-4">
-                                <label for="vehicleNumber" class="form-label">Vehicle Number</label>
-                                <input type="text" class="form-control" id="vehicleNumber" 
-                                       placeholder="Enter vehicle number">
-                            </div>
-                            <div class="col-md-3">
-                                <label for="startDate" class="form-label">Start Date</label>
-                                <input type="date" class="form-control" id="startDate">
-                            </div>
-                            <div class="col-md-3">
-                                <label for="endDate" class="form-label">End Date</label>
-                                <input type="date" class="form-control" id="endDate">
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label">&nbsp;</label>
-                                <button type="button" class="btn btn-primary d-block w-100" 
-                                        onclick="searchTransactions()">
-                                    <i class="bi bi-search"></i> Search
-                                </button>
-                            </div>
+                <!-- Filter Section -->
+                <div class="filter-section fade-in">
+                    <h5 class="mb-3">
+                        <i class="bi bi-funnel me-2 text-warning"></i>Filter Transactions
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="vehicleFilter" class="form-label fw-semibold">
+                                <i class="bi bi-car-front me-1"></i>Filter by Vehicle
+                            </label>
+                            <select class="form-select" id="vehicleFilter">
+                                <option value="">All Vehicles</option>
+                            </select>
                         </div>
-
-                        <!-- Statistics Cards -->
-                        <div class="row mb-4" id="statisticsSection" style="display: none;">
-                            <div class="col-md-3">
-                                <div class="card text-center">
-                                    <div class="card-body">
-                                        <h5 class="card-title">Total Transactions</h5>
-                                        <h3 class="text-primary" id="totalTransactions">0</h3>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card text-center">
-                                    <div class="card-body">
-                                        <h5 class="card-title">Total Amount</h5>
-                                        <h3 class="text-success" id="totalAmount">₹0</h3>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card text-center">
-                                    <div class="card-body">
-                                        <h5 class="card-title">Average Amount</h5>
-                                        <h3 class="text-info" id="averageAmount">₹0</h3>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card text-center">
-                                    <div class="card-body">
-                                        <h5 class="card-title">Max Amount</h5>
-                                        <h3 class="text-warning" id="maxAmount">₹0</h3>
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="col-md-3">
+                            <label for="startDate" class="form-label fw-semibold">
+                                <i class="bi bi-calendar-event me-1"></i>Start Date
+                            </label>
+                            <input type="date" class="form-control" id="startDate">
                         </div>
-
-                        <!-- Transaction Table -->
-                        <div class="table-responsive">
-                            <table class="table table-striped table-hover" id="transactionTable">
-                                <thead class="table-dark">
-                                    <tr>
-                                        <th>Transaction ID</th>
-                                        <th>Vehicle Number</th>
-                                        <th>Toll Plaza Name</th>
-                                        <th>Vehicle Type</th>
-                                        <th>Transaction Date</th>
-                                        <th>Amount</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="transactionTableBody">
-                                    <tr>
-                                        <td colspan="7" class="text-center text-muted">
-                                            <i class="bi bi-search"></i><br>
-                                            Enter vehicle number and click search to view transactions
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="col-md-3">
+                            <label for="endDate" class="form-label fw-semibold">
+                                <i class="bi bi-calendar-check me-1"></i>End Date
+                            </label>
+                            <input type="date" class="form-control" id="endDate">
                         </div>
-
-                        <!-- Loading Indicator -->
-                        <div class="text-center" id="loadingIndicator" style="display: none;">
-                            <div class="spinner-border text-primary" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>
-                            <p class="mt-2">Loading transaction history...</p>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="button" class="btn btn-primary d-block w-100" onclick="applyFilters()">
+                                <i class="bi bi-search me-2"></i>Apply Filters
+                            </button>
                         </div>
                     </div>
+                </div>
+
+                <!-- Statistics Section -->
+                <div class="stats-container" id="statisticsSection" style="display: none;">
+                    <div class="stats-card slide-up">
+                        <i class="bi bi-receipt stats-icon text-primary"></i>
+                        <div class="stats-title">Total Transactions</div>
+                        <div class="stats-value primary" id="totalTransactions">0</div>
+                    </div>
+                    <div class="stats-card slide-up">
+                        <i class="bi bi-currency-rupee stats-icon text-success"></i>
+                        <div class="stats-title">Total Amount</div>
+                        <div class="stats-value success" id="totalAmount">₹0</div>
+                    </div>
+                    <div class="stats-card slide-up">
+                        <i class="bi bi-calculator stats-icon text-info"></i>
+                        <div class="stats-title">Average Amount</div>
+                        <div class="stats-value info" id="averageAmount">₹0</div>
+                    </div>
+                    <div class="stats-card slide-up">
+                        <i class="bi bi-graph-up stats-icon text-warning"></i>
+                        <div class="stats-title">Highest Amount</div>
+                        <div class="stats-value warning" id="maxAmount">₹0</div>
+                    </div>
+                </div>
+
+                <!-- Professional Transaction Table -->
+                <div class="table-container professional-card slide-up">
+                    <div class="table-responsive">
+                        <table class="table" id="transactionTable">
+                            <thead>
+                                <tr>
+                                    <th><i class="bi bi-hash me-2"></i>ID</th>
+                                    <th><i class="bi bi-car-front me-2"></i>Vehicle</th>
+                                    <th><i class="bi bi-geo-alt me-2"></i>Toll Plaza</th>
+                                    <th><i class="bi bi-truck me-2"></i>Type</th>
+                                    <th><i class="bi bi-calendar me-2"></i>Date & Time</th>
+                                    <th><i class="bi bi-arrow-up-circle me-2"></i>Top Up</th>
+                                    <th><i class="bi bi-currency-rupee me-2"></i>Amount</th>
+                                    <th><i class="bi bi-check-circle me-2"></i>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTableBody">
+                                <tr>
+                                    <td colspan="8" class="loading-container">
+                                        <div class="loading-spinner"></div>
+                                        <h5 class="text-muted">Loading your transaction history...</h5>
+                                        <p class="text-muted mb-0">Please wait while we fetch your data</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Loading Indicator -->
+                <div class="loading-container" id="loadingIndicator" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <h5 class="text-muted">Loading transaction history...</h5>
+                    <p class="text-muted mb-0">Please wait while we fetch your data</p>
                 </div>
             </div>
         </div>
@@ -116,65 +139,141 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        function searchTransactions() {
-            const vehicleNumber = document.getElementById('vehicleNumber').value.trim();
-            if (!vehicleNumber) {
-                alert('Please enter a vehicle number');
-                return;
+        let allTransactions = [];
+        let userVehicles = [];
+        
+        // Load transactions and vehicles when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllTransactions();
+        });
+        
+        function loadAllTransactions() {
+            // Show visual feedback on refresh button
+            const refreshBtn = document.getElementById('refreshBtn');
+            if (refreshBtn) {
+                refreshBtn.innerHTML = '<i class="bi bi-arrow-clockwise spin"></i> Refreshing...';
+                refreshBtn.disabled = true;
             }
-
-            const startDate = document.getElementById('startDate').value;
-            const endDate = document.getElementById('endDate').value;
-
+            
             // Show loading indicator
             document.getElementById('loadingIndicator').style.display = 'block';
-            document.getElementById('transactionTableBody').innerHTML = '';
-
-            let apiUrl = `/api/transaction-history?vehicleNumber=${encodeURIComponent(vehicleNumber)}`;
             
-            if (startDate && endDate) {
-                apiUrl = `/api/transaction-history/date-range?vehicleNumber=${encodeURIComponent(vehicleNumber)}&startDate=${startDate}&endDate=${endDate}`;
-            }
-
-            // Fetch transaction history
-            fetch(apiUrl)
-                .then(response => response.json())
+            // Fetch all user transactions
+            fetch('/api/user-transactions')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to load transactions');
+                    }
+                    return response.json();
+                })
                 .then(data => {
+                    allTransactions = data;
+                    populateVehicleFilter(data);
                     displayTransactions(data);
-                    loadStatistics(vehicleNumber);
+                    calculateAndDisplayStatistics(data);
                 })
                 .catch(error => {
                     console.error('Error:', error);
-                    document.getElementById('transactionTableBody').innerHTML = 
-                        '<tr><td colspan="7" class="text-center text-danger">Error loading transaction history</td></tr>';
+                    showError('Failed to load transaction history. Please refresh the page.');
                 })
                 .finally(() => {
                     document.getElementById('loadingIndicator').style.display = 'none';
+                    
+                    // Reset refresh button
+                    const refreshBtn = document.getElementById('refreshBtn');
+                    if (refreshBtn) {
+                        refreshBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh';
+                        refreshBtn.disabled = false;
+                    }
                 });
+        }
+        
+        function populateVehicleFilter(transactions) {
+            const vehicleFilter = document.getElementById('vehicleFilter');
+            const vehicleNumbers = [...new Set(transactions.map(t => t.vehicleNumber).filter(v => v !== 'N/A'))];
+            
+            // Clear existing options except "All Vehicles"
+            while (vehicleFilter.children.length > 1) {
+                vehicleFilter.removeChild(vehicleFilter.lastChild);
+            }
+            
+            // Add vehicle options
+            vehicleNumbers.forEach(vehicleNumber => {
+                const option = document.createElement('option');
+                option.value = vehicleNumber;
+                option.textContent = vehicleNumber;
+                vehicleFilter.appendChild(option);
+            });
+        }
+        
+        function applyFilters() {
+            const vehicleFilter = document.getElementById('vehicleFilter').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            let filteredTransactions = [...allTransactions];
+            
+            // Filter by vehicle if selected
+            if (vehicleFilter) {
+                filteredTransactions = filteredTransactions.filter(t => t.vehicleNumber === vehicleFilter);
+            }
+            
+            // Filter by date range if provided
+            if (startDate && endDate) {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                end.setHours(23, 59, 59, 999); // Include entire end date
+                
+                filteredTransactions = filteredTransactions.filter(t => {
+                    const transactionDate = new Date(t.transactionDate);
+                    return transactionDate >= start && transactionDate <= end;
+                });
+            }
+            
+            displayTransactions(filteredTransactions);
+            calculateAndDisplayStatistics(filteredTransactions);
         }
 
         function displayTransactions(transactions) {
             const tableBody = document.getElementById('transactionTableBody');
+            const statisticsSection = document.getElementById('statisticsSection');
             
             if (transactions.length === 0) {
-                tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No transactions found</td></tr>';
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <i class="bi bi-inbox empty-state-icon"></i>
+                            <h4 class="empty-state-title">No Transactions Found</h4>
+                            <p class="empty-state-text">You haven't made any toll payments or wallet top-ups yet. Start by making your first transaction to see your history here!</p>
+                        </td>
+                    </tr>
+                `;
+                statisticsSection.style.display = 'none';
                 return;
             }
+            
+            statisticsSection.style.display = 'grid';
 
             let html = '';
             transactions.forEach(transaction => {
                 const statusClass = getStatusClass(transaction.transactionStatus);
                 const formattedDate = new Date(transaction.transactionDate).toLocaleString();
                 
+                const topUpDisplay = transaction.topUp || '';
+                const vehicleNumber = transaction.vehicleNumber === 'N/A' ? '' : transaction.vehicleNumber;
+                const tollPlazaName = transaction.tollPlazaName === 'N/A' ? '' : transaction.tollPlazaName;
+                const vehicleType = transaction.vehicleType === 'N/A' ? '' : transaction.vehicleType;
+                
                 html += `
-                    <tr>
-                        <td>${transaction.id}</td>
-                        <td><strong>${transaction.vehicleNumber}</strong></td>
-                        <td>${transaction.tollPlazaName}</td>
-                        <td>${transaction.vehicleType}</td>
-                        <td>${formattedDate}</td>
-                        <td><strong>₹${transaction.amount.toFixed(2)}</strong></td>
-                        <td><span class="badge ${statusClass}">${transaction.transactionStatus}</span></td>
+                    <tr class="fade-in">
+                        <td><span class="fw-semibold text-primary">#${transaction.id}</span></td>
+                        <td><strong class="text-dark">${vehicleNumber}</strong></td>
+                        <td><span class="text-muted">${tollPlazaName}</span></td>
+                        <td><span class="badge bg-light text-dark">${vehicleType}</span></td>
+                        <td><small class="text-muted">${formattedDate}</small></td>
+                        <td><strong class="text-success">${topUpDisplay}</strong></td>
+                        <td><strong class="text-dark fs-6">₹${parseFloat(transaction.amount).toFixed(2)}</strong></td>
+                        <td><span class="status-badge ${getStatusBadgeClass(transaction.transactionStatus)}">${transaction.transactionStatus}</span></td>
                     </tr>
                 `;
             });
@@ -182,17 +281,28 @@
             tableBody.innerHTML = html;
         }
 
-        function loadStatistics(vehicleNumber) {
-            fetch(`/api/transaction-statistics?vehicleNumber=${encodeURIComponent(vehicleNumber)}`)
-                .then(response => response.json())
-                .then(stats => {
-                    document.getElementById('totalTransactions').textContent = stats.totalTransactions;
-                    document.getElementById('totalAmount').textContent = `₹${stats.totalAmount.toFixed(2)}`;
-                    document.getElementById('averageAmount').textContent = `₹${stats.averageAmount.toFixed(2)}`;
-                    document.getElementById('maxAmount').textContent = `₹${stats.maxAmount.toFixed(2)}`;
-                    document.getElementById('statisticsSection').style.display = 'block';
-                })
-                .catch(error => console.error('Error loading statistics:', error));
+        function calculateAndDisplayStatistics(transactions) {
+            const totalTransactions = transactions.length;
+            const totalAmount = transactions.reduce((sum, t) => sum + parseFloat(t.amount), 0);
+            const averageAmount = totalTransactions > 0 ? totalAmount / totalTransactions : 0;
+            const maxAmount = transactions.length > 0 ? Math.max(...transactions.map(t => parseFloat(t.amount))) : 0;
+            
+            document.getElementById('totalTransactions').textContent = totalTransactions;
+            document.getElementById('totalAmount').textContent = `₹${totalAmount.toFixed(2)}`;
+            document.getElementById('averageAmount').textContent = `₹${averageAmount.toFixed(2)}`;
+            document.getElementById('maxAmount').textContent = `₹${maxAmount.toFixed(2)}`;
+        }
+        
+        function showError(message) {
+            const tableBody = document.getElementById('transactionTableBody');
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="text-center text-danger">
+                        <i class="bi bi-exclamation-circle"></i><br>
+                        ${message}
+                    </td>
+                </tr>
+            `;
         }
 
         function getStatusClass(status) {
@@ -201,6 +311,15 @@
                 case 'PENDING': return 'bg-warning';
                 case 'FAILED': return 'bg-danger';
                 default: return 'bg-secondary';
+            }
+        }
+        
+        function getStatusBadgeClass(status) {
+            switch(status) {
+                case 'COMPLETED': return 'status-success';
+                case 'PENDING': return 'status-pending';
+                case 'FAILED': return 'status-failed';
+                default: return 'status-pending';
             }
         }
     </script>

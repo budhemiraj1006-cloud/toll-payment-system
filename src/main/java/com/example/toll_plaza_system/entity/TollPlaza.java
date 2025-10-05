@@ -61,11 +61,9 @@ public class TollPlaza {
     @Column(length = 100)
     private String highway;
 
-    // Schema B: flat rate per plaza
     @Column(name = "rate", precision = 12, scale = 2)
     private BigDecimal rate;
-    
-    // Audit fields
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
     
@@ -75,8 +73,7 @@ public class TollPlaza {
     @NotNull(message = "Active status is required")
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
-    
-    // Additional validation fields
+
     @Size(max = 500, message = "Description cannot exceed 500 characters")
     @Column(length = 500)
     private String description;
@@ -92,23 +89,20 @@ public class TollPlaza {
     private String email;
     
     @Size(max = 50, message = "State name cannot exceed 50 characters")
-    @Pattern(regexp = "^[a-zA-Z\\s\\-]*$", 
-             message = "State name can only contain letters, spaces, and hyphens")
+    @Pattern(regexp = "^$|^[a-zA-Z\\s\\-&]+$", 
+             message = "State name can only contain letters, spaces, hyphens, and ampersands")
     @Column(name = "state", length = 50)
     private String state;
-    
-    // Many toll plazas can be managed by one administrator
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "administrator_id")
     @JsonIgnore
     private Administrator administrator;
-    
-    // One toll plaza can have many toll rates (for different vehicle types)
+
     @OneToMany(mappedBy = "tollPlaza", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     @JsonIgnore
     private List<TollRate> tollRates = new ArrayList<>();
-    
-    // JPA lifecycle callbacks
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
@@ -116,20 +110,15 @@ public class TollPlaza {
         if (isActive == null) {
             isActive = true;
         }
-        // Trim whitespace from string fields
         trimStringFields();
     }
     
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
-        // Trim whitespace from string fields
         trimStringFields();
     }
     
-    /**
-     * Utility method to trim whitespace from string fields
-     */
     private void trimStringFields() {
         if (name != null) {
             name = name.trim();
@@ -153,8 +142,7 @@ public class TollPlaza {
             state = state.trim();
         }
     }
-    
-    // Constructors
+
     public TollPlaza() {}
     
     public TollPlaza(String name, String location, String highway) {

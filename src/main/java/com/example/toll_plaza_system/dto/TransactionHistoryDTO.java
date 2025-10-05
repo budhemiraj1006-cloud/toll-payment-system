@@ -28,6 +28,8 @@ public class TransactionHistoryDTO {
     private Double tollRate; // Base rate for the vehicle type
     private String description; // Transaction description
     private String receiptNumber; // For receipt generation
+    private String topUp; // "Wallet" for wallet top-ups, empty for toll payments
+    private String transactionSource; // "TOLL_PAYMENT" or "WALLET_TOPUP" to indicate source
 
     // Constructors
     public TransactionHistoryDTO() {}
@@ -55,6 +57,25 @@ public class TransactionHistoryDTO {
         this.tollRate = tollRate;
         this.description = description;
         this.receiptNumber = receiptNumber;
+        this.topUp = "";
+        this.transactionSource = "TOLL_PAYMENT";
+    }
+
+    // Constructor for wallet top-up transactions
+    public TransactionHistoryDTO(Long id, LocalDateTime transactionDate, Double amount, 
+                                String transactionStatus, String paymentMethod, String description) {
+        this.id = id;
+        this.transactionDate = transactionDate;
+        this.amount = amount;
+        this.transactionStatus = Transaction.PaymentStatus.valueOf(transactionStatus);
+        this.paymentMethod = paymentMethod;
+        this.description = description;
+        this.topUp = "Wallet";
+        this.transactionSource = "WALLET_TOPUP";
+        // Set other fields to empty/null for wallet transactions
+        this.vehicleNumber = "";
+        this.tollPlazaName = "";
+        this.vehicleType = "";
     }
 
     // Simplified constructor for basic data
@@ -119,9 +140,25 @@ public class TransactionHistoryDTO {
     public void setDescription(String description) { this.description = description; }
 
     public String getReceiptNumber() { return receiptNumber; }
-    public void setReceiptNumber(String receiptNumber) { this.receiptNumber = receiptNumber; }
+    public void setReceiptNumber(String receiptNumber) {
+        this.receiptNumber = receiptNumber;
+    }
 
-    // Utility methods
+    public String getTopUp() {
+        return topUp;
+    }
+
+    public void setTopUp(String topUp) {
+        this.topUp = topUp;
+    }
+
+    public String getTransactionSource() {
+        return transactionSource;
+    }
+
+    public void setTransactionSource(String transactionSource) {
+        this.transactionSource = transactionSource;
+    }
     public String getFormattedAmount() {
         return amount != null ? String.format("₹%.2f", amount) : "₹0.00";
     }

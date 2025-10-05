@@ -12,7 +12,8 @@
             justify-content: space-between;
             align-items: center;
             padding: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #FF9933 0%, #ffffffc6 50%, #138808 100%);
+      background-attachment: fixed;
             color: white;
             border-radius: 10px;
             margin-bottom: 20px;
@@ -70,6 +71,15 @@
             margin: 5px 0;
             color: #666;
         }
+        
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
@@ -101,9 +111,14 @@
         <div class="row">
             <div class="col-12">
                 <div class="card">
-                    <div class="card-header">
-                        <h3><i class="bi bi-car-front"></i> Total Trips</h3>
-                        <p class="mb-0 text-muted">Your complete transaction history</p>
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3><i class="bi bi-car-front"></i> Total Trips</h3>
+                            <p class="mb-0 text-muted">Your complete transaction history</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="refreshTransactionData()" id="refreshBtn">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                        </button>
                     </div>
                     <div class="card-body">
                         <!-- Statistics Cards -->
@@ -111,7 +126,7 @@
                             <div class="col-md-3">
                                 <div class="card text-center">
                                     <div class="card-body">
-                                        <h5 class="card-title">Total Trips</h5>
+                                        <h5 class="card-title"><i class="bi bi-car-front"></i> Total Trips</h5>
                                         <h3 class="text-primary" id="totalTransactions">0</h3>
                                     </div>
                                 </div>
@@ -119,7 +134,7 @@
                             <div class="col-md-3">
                                 <div class="card text-center">
                                     <div class="card-body">
-                                        <h5 class="card-title">Total Amount</h5>
+                                        <h5 class="card-title"><i class="bi bi-cash-coin"></i> Total Amount</h5>
                                         <h3 class="text-success" id="totalAmount">₹0</h3>
                                     </div>
                                 </div>
@@ -127,7 +142,7 @@
                             <div class="col-md-3">
                                 <div class="card text-center">
                                     <div class="card-body">
-                                        <h5 class="card-title">Average Amount</h5>
+                                        <h5 class="card-title"><i class="bi bi-calculator"></i> Average Amount</h5>
                                         <h3 class="text-info" id="averageAmount">₹0</h3>
                                     </div>
                                 </div>
@@ -135,7 +150,7 @@
                             <div class="col-md-3">
                                 <div class="card text-center">
                                     <div class="card-body">
-                                        <h5 class="card-title">Max Amount</h5>
+                                        <h5 class="card-title"><i class="bi bi-graph-up"></i> Max Amount</h5>
                                         <h3 class="text-warning" id="maxAmount">₹0</h3>
                                     </div>
                                 </div>
@@ -198,8 +213,9 @@
             loadUserStatistics();
         });
 
-        function loadUserTransactions() {
-            fetch('/user/total-trips/transactions')
+        function loadUserTransactions(forceRefresh = false) {
+            const refreshParam = forceRefresh ? '?refresh=true' : '';
+            fetch('/user/total-trips/transactions' + refreshParam)
                 .then(response => response.json())
                 .then(data => {
                     if (data.error) {
@@ -294,6 +310,41 @@
                 default: return 'bg-secondary';
             }
         }
+        
+        /**
+         * Refresh transaction data manually
+         */
+        function refreshTransactionData() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            refreshBtn.innerHTML = '<i class="bi bi-arrow-clockwise spin"></i> Refreshing...';
+            refreshBtn.disabled = true;
+            
+            // Load fresh data from server
+            loadUserTransactions(true);
+            loadUserStatistics();
+            
+            // Reset button after a short delay
+            setTimeout(() => {
+                refreshBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh';
+                refreshBtn.disabled = false;
+            }, 2000);
+        }
+        
+        /**
+         * Auto-refresh data every 30 seconds
+         */
+        function startAutoRefresh() {
+            setInterval(() => {
+                console.log('Auto-refreshing transaction data...');
+                loadUserTransactions(true);
+                loadUserStatistics();
+            }, 30000); // Refresh every 30 seconds
+        }
+        
+        // Start auto-refresh when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            startAutoRefresh();
+        });
     </script>
 </body>
 </html>

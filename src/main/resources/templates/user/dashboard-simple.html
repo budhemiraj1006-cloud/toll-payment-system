@@ -203,11 +203,85 @@
       </div>
       <div class="location-text">
         <div class="location-city">Set Your Location</div>
-        <div class="location-address">Click to detect your current location for personalized experience</div>
+        <div class="location-address">Enable location services or set manually for personalized experience</div>
       </div>
-      <button class="update-location-btn" onclick="updateLocation()">
-        <i class="fas fa-crosshairs"></i> Detect
-      </button>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <button class="update-location-btn" onclick="updateLocation()">
+          <i class="fas fa-crosshairs"></i> Auto Detect
+        </button>
+        <button class="update-location-btn" onclick="showManualLocationForm()" style="background: rgba(59, 130, 246, 0.2); color: #3B82F6; border-color: #3B82F6;">
+          <i class="fas fa-edit"></i> Manual
+        </button>
+      </div>
+    </div>
+    
+    <!-- Manual Location Form Modal -->
+    <div id="manual-location-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center;">
+      <div style="background: white; padding: 2rem; border-radius: 12px; max-width: 500px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+        <h3 style="margin: 0 0 1.5rem 0; color: #1a202c;">Set Your Location Manually</h3>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #374151;">City</label>
+          <input type="text" id="manual-city" placeholder="Enter your city" style="width: 100%; padding: 0.75rem; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s;">
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #374151;">State</label>
+          <select id="manual-state" style="width: 100%; padding: 0.75rem; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s;">
+            <option value="">Select State</option>
+            <option value="Andhra Pradesh">Andhra Pradesh</option>
+            <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+            <option value="Assam">Assam</option>
+            <option value="Bihar">Bihar</option>
+            <option value="Chhattisgarh">Chhattisgarh</option>
+            <option value="Goa">Goa</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Himachal Pradesh">Himachal Pradesh</option>
+            <option value="Jharkhand">Jharkhand</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Manipur">Manipur</option>
+            <option value="Meghalaya">Meghalaya</option>
+            <option value="Mizoram">Mizoram</option>
+            <option value="Nagaland">Nagaland</option>
+            <option value="Odisha">Odisha</option>
+            <option value="Punjab">Punjab</option>
+            <option value="Rajasthan">Rajasthan</option>
+            <option value="Sikkim">Sikkim</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+            <option value="Telangana">Telangana</option>
+            <option value="Tripura">Tripura</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Uttarakhand">Uttarakhand</option>
+            <option value="West Bengal">West Bengal</option>
+            <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+            <option value="Chandigarh">Chandigarh</option>
+            <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+            <option value="Ladakh">Ladakh</option>
+            <option value="Lakshadweep">Lakshadweep</option>
+            <option value="Puducherry">Puducherry</option>
+          </select>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: #374151;">Address (Optional)</label>
+          <input type="text" id="manual-address" placeholder="Enter your address" style="width: 100%; padding: 0.75rem; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s;">
+        </div>
+        
+        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+          <button onclick="hideManualLocationForm()" style="padding: 0.75rem 1.5rem; background: #F3F4F6; color: #374151; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; transition: all 0.2s;">
+            Cancel
+          </button>
+          <button onclick="saveManualLocation()" style="padding: 0.75rem 1.5rem; background: #3B82F6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; transition: all 0.2s;">
+            Save Location
+          </button>
+        </div>
+      </div>
     </div>
     
     <div class="stats-grid">
@@ -270,7 +344,7 @@
       console.log('updateLocation called');
       
       if (!navigator.geolocation) {
-        alert('Geolocation is not supported by this browser');
+        showLocationMessage('error', 'Geolocation is not supported by this browser. Please try a different browser.');
         return;
       }
       
@@ -279,70 +353,282 @@
       button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Getting...';
       button.disabled = true;
       
-      const options = {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 300000
-      };
-      
-      navigator.geolocation.getCurrentPosition(
-        async function(position) {
-          console.log('Location obtained:', position);
-          const latitude = position.coords.latitude;
-          const longitude = position.coords.longitude;
-          
-          try {
-            const response = await fetch('/user/location/update', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                latitude: latitude,
-                longitude: longitude
-              })
-            });
-            
-            if (response.ok) {
-              const locationData = await response.json();
-              alert(`Location updated successfully! 🗺️\nDetected: ${locationData.city || 'Unknown'}, ${locationData.state || 'Unknown'}`);
-              location.reload();
-            } else {
-              alert('Failed to update location on server');
-            }
-          } catch (error) {
-            console.error('Error updating location:', error);
-            alert('Failed to update location: ' + error.message);
-          } finally {
-            button.innerHTML = originalText;
-            button.disabled = false;
-          }
-        },
-        function(error) {
-          console.error('Geolocation error:', error);
-          let message = 'Location access denied';
-          
-          switch(error.code) {
-            case error.PERMISSION_DENIED:
-              message = 'Location access denied. Please enable location services.';
-              break;
-            case error.POSITION_UNAVAILABLE:
-              message = 'Location information is unavailable.';
-              break;
-            case error.TIMEOUT:
-              message = 'Location request timed out. Please try again.';
-              break;
-            default:
-              message = 'An unknown error occurred while retrieving location.';
-              break;
-          }
-          
-          alert(message);
+      try {
+        // First check if permission is already granted (for some browsers)
+        const permission = await checkPermission();
+        
+        if (permission === 'denied') {
+          showLocationMessage('error', 'Location permission is denied. Please enable location services in your browser settings and try again.');
           button.innerHTML = originalText;
           button.disabled = false;
-        },
-        options
-      );
+          return;
+        }
+        
+        const options = {
+          enableHighAccuracy: true,
+          timeout: 15000, // Increased timeout
+          maximumAge: 0    // No cache to ensure fresh position
+        };
+        
+        // Wrap geolocation in a promise for better error handling
+        const position = await getPositionPromise(options);
+        console.log('Location obtained:', position);
+        
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+        
+        // Update the server with location
+        const response = await fetch('/user/location/update', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            latitude: latitude,
+            longitude: longitude
+          })
+        });
+        
+        if (response.ok) {
+          const locationData = await response.json();
+          showLocationMessage('success', `Location updated successfully! 🗺️\nDetected: ${locationData.city || 'Unknown'}, ${locationData.state || 'Unknown'}`);
+          setTimeout(() => location.reload(), 1500);  // Give user time to see the message
+        } else {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Server error');
+        }
+      } catch (error) {
+        console.error('Error updating location:', error);
+        let errorMessage = error.message;
+        
+        // Handle specific geolocation errors
+        if (error.code) {
+          switch(error.code) {
+            case 1: // PERMISSION_DENIED
+              errorMessage = 'Location access denied. Please enable location permission in your browser settings and reload the page.';
+              break;
+            case 2: // POSITION_UNAVAILABLE
+              errorMessage = 'Location information is unavailable. Please try again later or check your device settings.';
+              break;
+            case 3: // TIMEOUT
+              errorMessage = 'Location request timed out. Please check your internet connection and try again.';
+              break;
+          }
+        }
+        
+        showLocationMessage('error', errorMessage);
+      } finally {
+        button.innerHTML = originalText;
+        button.disabled = false;
+      }
+    }
+    
+    // Helper function to show messages in a more user-friendly way
+    function showLocationMessage(type, message) {
+      // Create or reuse a message container
+      let messageContainer = document.getElementById('location-message-container');
+      if (!messageContainer) {
+        messageContainer = document.createElement('div');
+        messageContainer.id = 'location-message-container';
+        messageContainer.style.position = 'fixed';
+        messageContainer.style.top = '20px';
+        messageContainer.style.right = '20px';
+        messageContainer.style.maxWidth = '350px';
+        messageContainer.style.zIndex = '9999';
+        document.body.appendChild(messageContainer);
+      }
+      
+      // Create the message element
+      const messageElement = document.createElement('div');
+      messageElement.style.padding = '15px';
+      messageElement.style.marginBottom = '10px';
+      messageElement.style.borderRadius = '8px';
+      messageElement.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+      messageElement.style.fontFamily = 'Arial, sans-serif';
+      messageElement.style.position = 'relative';
+      messageElement.style.animation = 'slideIn 0.3s ease-out';
+      
+      // Style based on message type
+      if (type === 'error') {
+        messageElement.style.backgroundColor = '#FEE2E2';
+        messageElement.style.borderLeft = '4px solid #DC2626';
+        messageElement.style.color = '#7F1D1D';
+        messageElement.innerHTML = `<div style="margin-bottom: 5px; font-weight: bold;">⚠️ Location Error</div>${message}`;
+      } else if (type === 'success') {
+        messageElement.style.backgroundColor = '#ECFDF5';
+        messageElement.style.borderLeft = '4px solid #10B981';
+        messageElement.style.color = '#064E3B';
+        messageElement.innerHTML = `<div style="margin-bottom: 5px; font-weight: bold;">✅ Success</div>${message}`;
+      } else {
+        messageElement.style.backgroundColor = '#EFF6FF';
+        messageElement.style.borderLeft = '4px solid #3B82F6';
+        messageElement.style.color = '#1E3A8A';
+        messageElement.innerHTML = `<div style="margin-bottom: 5px; font-weight: bold;">ℹ️ Information</div>${message}`;
+      }
+      
+      // Add close button
+      const closeButton = document.createElement('button');
+      closeButton.innerHTML = '×';
+      closeButton.style.position = 'absolute';
+      closeButton.style.top = '5px';
+      closeButton.style.right = '5px';
+      closeButton.style.background = 'transparent';
+      closeButton.style.border = 'none';
+      closeButton.style.fontSize = '20px';
+      closeButton.style.cursor = 'pointer';
+      closeButton.style.color = 'inherit';
+      closeButton.style.opacity = '0.7';
+      closeButton.style.transition = 'opacity 0.2s';
+      closeButton.onmouseover = () => { closeButton.style.opacity = '1'; };
+      closeButton.onmouseout = () => { closeButton.style.opacity = '0.7'; };
+      closeButton.onclick = () => { messageContainer.removeChild(messageElement); };
+      messageElement.appendChild(closeButton);
+      
+      // Add to container
+      messageContainer.appendChild(messageElement);
+      
+      // Auto-remove after 7 seconds for success messages
+      if (type === 'success') {
+        setTimeout(() => {
+          if (messageElement.parentNode === messageContainer) {
+            messageContainer.removeChild(messageElement);
+          }
+        }, 7000);
+      }
+      
+      // Also log to console for debugging
+      console.log(`[${type.toUpperCase()}] ${message}`);
+    }
+    
+    // Promise wrapper for geolocation
+    function getPositionPromise(options) {
+      return new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, options);
+      });
+    }
+    
+    // Check permission status
+    async function checkPermission() {
+      if (navigator.permissions && navigator.permissions.query) {
+        try {
+          const result = await navigator.permissions.query({ name: 'geolocation' });
+          return result.state; // 'granted', 'denied', or 'prompt'
+        } catch (error) {
+          console.warn('Permission check failed:', error);
+          return 'prompt'; // Default to prompt if check fails
+        }
+      }
+      return 'prompt'; // Default for browsers without Permissions API
+    }
+    
+    // Manual location form functions
+    function showManualLocationForm() {
+      const modal = document.getElementById('manual-location-modal');
+      if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        
+        // Focus on city input
+        setTimeout(() => {
+          document.getElementById('manual-city').focus();
+        }, 100);
+      }
+    }
+    
+    function hideManualLocationForm() {
+      const modal = document.getElementById('manual-location-modal');
+      if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto'; // Restore scrolling
+        
+        // Clear form
+        document.getElementById('manual-city').value = '';
+        document.getElementById('manual-state').value = '';
+        document.getElementById('manual-address').value = '';
+      }
+    }
+    
+    async function saveManualLocation() {
+      const city = document.getElementById('manual-city').value.trim();
+      const state = document.getElementById('manual-state').value;
+      const address = document.getElementById('manual-address').value.trim();
+      
+      if (!city || !state) {
+        showLocationMessage('error', 'Please enter both city and state.');
+        return;
+      }
+      
+      try {
+        const response = await fetch('/user/location/update-manual', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            city: city,
+            state: state,
+            address: address || `${city}, ${state}`
+          })
+        });
+        
+        if (response.ok) {
+          const locationData = await response.json();
+          showLocationMessage('success', `Location set successfully! 📍\nLocation: ${city}, ${state}`);
+          hideManualLocationForm();
+          setTimeout(() => location.reload(), 1500);
+        } else {
+          const errorData = await response.json();
+          showLocationMessage('error', errorData.message || 'Failed to save location');
+        }
+      } catch (error) {
+        console.error('Error saving manual location:', error);
+        showLocationMessage('error', 'Failed to save location. Please try again.');
+      }
+    }
+    
+    // Close modal when clicking outside
+    document.addEventListener('click', function(event) {
+      const modal = document.getElementById('manual-location-modal');
+      if (modal && event.target === modal) {
+        hideManualLocationForm();
+      }
+    });
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        const modal = document.getElementById('manual-location-modal');
+        if (modal && modal.style.display === 'flex') {
+          hideManualLocationForm();
+        }
+      }
+    });
+    
+    // Add some animation styles
+    const style = document.createElement('style');
+    style.innerHTML = `
+      @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      
+      /* Hover effects for form elements */
+      #manual-location-modal input:focus,
+      #manual-location-modal select:focus {
+        border-color: #3B82F6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+      }
+      
+      #manual-location-modal button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      }
+      
+      .update-location-btn:hover {
+        transform: translateY(-1px);
+      }
+    `;
+    document.head.appendChild(style);
     }
   </script>
 </body>

@@ -25,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/transactions")
@@ -399,8 +400,118 @@ public class TransactionController {
     private static String nullSafe(String s) { return s == null ? "-" : s; }
 
     // -------------------------
-    // DTO for Create Request
+    // Admin: Refund Management
     // -------------------------
+    
+    @PostMapping("/admin/{id}/refund")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> processRefund(
+            @PathVariable Long id,
+            @RequestBody RefundRequest refundRequest) {
+        try {
+            // Check refund eligibility first
+            TransactionService.RefundEligibility eligibility = transactionService.checkRefundEligibility(id);
+            if (!eligibility.isEligible()) {
+                return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", eligibility.getReason()
+                ));
+            }
+            
+            // Process the refund
+            Transaction refundedTransaction = transactionService.processRefundWithAmount(
+                id, 
+                refundRequest.getAmount(), 
+                refundRequest.getReason() != null ? refundRequest.getReason() : "Admin initiated refund"
+            );
+            
+            // Broadcast real-time refund notification
+            try {
+                if (realTimeTransactionService != null) {
+                    realTimeTransactionService.broadcastTransactionStatusChanged(
+                        refundedTransaction, PaymentStatus.COMPLETED, PaymentStatus.REFUNDED
+                    );
+                    
+                    // Send user notification
+                    realTimeTransactionService.sendUserNotification(
+                        refundedTransaction.getUser() != null ? refundedTransaction.getUser().getId() : null,
+                        "Refund processed for transaction #" + id + ": ₹" + refundedTransaction.getRefundAmount(),
+                        "REFUND_PROCESSED"
+                    );
+                }
+            } catch (Exception rtEx) {
+                // Log but don't fail the refund
+                System.err.println("Failed to broadcast refund notification: " + rtEx.getMessage());
+            }
+            
+            return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Refund processed successfully",
+                "transactionId", refundedTransaction.getId(),
+                "refundAmount", refundedTransaction.getRefundAmount(),
+                "refundId", refundedTransaction.getRefundId(),
+                "status", refundedTransaction.getPaymentStatus()
+            ));
+            
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of(
+                "success", false,
+                "message", e.getMessage()
+            ));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of(
+                "success", false,
+                "message", "Internal server error: " + e.getMessage()
+            ));
+        }
+    }
+    
+    @GetMapping("/admin/{id}/refund-eligibility")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> checkRefundEligibility(@PathVariable Long id) {
+        try {
+            TransactionService.RefundEligibility eligibility = transactionService.checkRefundEligibility(id);
+            
+            return ResponseEntity.ok(Map.of(
+                "eligible", eligibility.isEligible(),
+                "reason", eligibility.getReason(),
+                "maxRefundAmount", eligibility.getMaxRefundAmount() != null ? eligibility.getMaxRefundAmount() : 0
+            ));
+            
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of(
+                "eligible", false,
+                "reason", "Error checking eligibility: " + e.getMessage(),
+                "maxRefundAmount", 0
+            ));
+        }
+    }
+    
+    @GetMapping("/admin/refundable")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<Transaction>> getRefundableTransactions() {
+        try {
+            List<Transaction> refundableTransactions = transactionService.getRefundableTransactions();
+            return ResponseEntity.ok(refundableTransactions);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(List.of());
+        }
+    }
+    
+    // -------------------------
+    // DTOs
+    // -------------------------
+    public static class RefundRequest {
+        private BigDecimal amount;  // null for full refund
+        private String reason;
+        
+        public BigDecimal getAmount() { return amount; }
+        public void setAmount(BigDecimal amount) { this.amount = amount; }
+        
+        public String getReason() { return reason; }
+        public void setReason(String reason) { this.reason = reason; }
+    }
+    
     public static class CreateTransactionRequest {
         private BigDecimal amount;
         private TransactionType transactionType;

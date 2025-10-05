@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
@@ -62,6 +63,9 @@ public class PaymentConfirmationService {
     
     @Autowired
     private PaymentWorkflowService paymentWorkflowService;
+    
+    @Autowired
+    private TransactionStatusService transactionStatusService;
     
     public PaymentConfirmationService() {
         // Start cleanup task to remove expired sessions
@@ -207,7 +211,9 @@ public class PaymentConfirmationService {
                 transaction.setGatewaySignature(signature);
                 
                 if ("success".equalsIgnoreCase(status)) {
-                    transaction.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
+                    // Use TransactionStatusService for success handling
+                    transactionStatusService.handlePaymentSuccess(transaction.getId(), gatewayTransactionId);
+                    
                     session.setPaymentStatus(PaymentStatus.COMPLETED);
                     
                     // Complete payment workflow
@@ -217,8 +223,9 @@ public class PaymentConfirmationService {
                     return PaymentConfirmationResult.success("Payment completed successfully", sessionId);
                     
                 } else {
-                    transaction.setPaymentStatus(Transaction.PaymentStatus.FAILED);
-                    transaction.setFailureReason("Gateway callback: " + status);
+                    // Use TransactionStatusService for failure handling (system/network issues)
+                    transactionStatusService.handlePaymentFailure(transaction.getId(), "Gateway error: " + status);
+                    
                     session.setPaymentStatus(PaymentStatus.FAILED);
                     
                     logger.warn("Payment failed via gateway callback for session: {}, status: {}", sessionId, status);
@@ -261,7 +268,7 @@ public class PaymentConfirmationService {
      * Cancel payment confirmation
      */
     public PaymentConfirmationResult cancelPaymentConfirmation(String sessionId) {
-        logger.info("Cancelling payment confirmation for session: {}", sessionId);
+        logger.info("User cancelling payment confirmation for session: {}", sessionId);
         
         PaymentConfirmationSession session = confirmationSessions.get(sessionId);
         if (session == null) {
@@ -269,25 +276,20 @@ public class PaymentConfirmationService {
         }
         
         try {
-            // Update transaction status
+            // Update transaction status using TransactionStatusService
             if (session.getTransactionId() != null) {
-                Optional<Transaction> transactionOpt = transactionRepository.findById(session.getTransactionId());
-                if (transactionOpt.isPresent()) {
-                    Transaction transaction = transactionOpt.get();
-                    transaction.setPaymentStatus(Transaction.PaymentStatus.CANCELLED);
-                    transactionRepository.save(transaction);
-                }
+                transactionStatusService.handleUserCancellation(session.getTransactionId(), "User cancelled payment");
             }
             
             // Update session status
-            session.setPaymentStatus(PaymentStatus.CANCELLED);
+            session.setPaymentStatus(PaymentStatus.FAILED);
             
             // Clean up sessions
             confirmationSessions.remove(sessionId);
             otpSessions.remove(sessionId);
             
-            logger.info("Payment confirmation cancelled for session: {}", sessionId);
-            return PaymentConfirmationResult.success("Payment confirmation cancelled", sessionId);
+            logger.info("Payment confirmation cancelled by user for session: {} - marked as FAILED", sessionId);
+            return PaymentConfirmationResult.success("Payment cancelled successfully", sessionId);
             
         } catch (Exception e) {
             logger.error("Error cancelling payment confirmation for session: {}", sessionId, e);
@@ -475,12 +477,27 @@ public class PaymentConfirmationService {
             
             // Send email notification
             if (user.getEmail() != null) {
-                emailService.sendPaymentSuccessEmail(
-                    user.getEmail(),
-                    session.getValidationResult().getVehicle().getLicensePlate(),
-                    response.getAmount().doubleValue(),
-                    response.getTransactionId().toString()
-                );
+                try {
+                    Vehicle vehicle = session.getValidationResult().getVehicle();
+                    TollPlaza tollPlaza = session.getValidationResult().getTollPlaza();
+                    String formattedDate = response.getTransactionTime() != null ? 
+                        response.getTransactionTime().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a")) :
+                        LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                    
+                    emailService.sendPaymentSuccessEmail(
+                        user.getEmail(),
+                        user.getFullName(),
+                        response.getTransactionReference(),
+                        formattedDate,
+                        response.getAmount().doubleValue(),
+                        tollPlaza.getName(),
+                        tollPlaza.getLocation(),
+                        tollPlaza.getState(),
+                        vehicle.getLicensePlate()
+                    );
+                } catch (Exception e) {
+                    logger.warn("Failed to send payment success email to {}: {}", user.getEmail(), e.getMessage());
+                }
             }
             
         } catch (Exception e) {
@@ -540,6 +557,118 @@ public class PaymentConfirmationService {
     private void cleanupExpiredSessions() {
         confirmationSessions.entrySet().removeIf(entry -> entry.getValue().isExpired());
         otpSessions.entrySet().removeIf(entry -> entry.getValue().isExpired());
+    }
+    
+    /**
+     * Send notification for payment failure
+     */
+    private void notifyPaymentFailure(Transaction transaction, String failureReason) {
+        try {
+            User user = transaction.getUser();
+            if (user == null) return;
+            
+            // Send email notification
+            if (user.getEmail() != null && emailService != null) {
+                String transactionDate = transaction.getTransactionTime().format(
+                    DateTimeFormatter.ofPattern("MMMM dd, yyyy 'at' hh:mm a"));
+                
+                String tollPlazaName = transaction.getTollPlaza() != null ? 
+                    transaction.getTollPlaza().getName() : "N/A";
+                String vehicleNumber = transaction.getVehicle() != null ? 
+                    transaction.getVehicle().getLicensePlate() : "N/A";
+                String location = transaction.getTollPlaza() != null ? 
+                    transaction.getTollPlaza().getLocation() : "N/A";
+                String state = transaction.getTollPlaza() != null ? 
+                    transaction.getTollPlaza().getState() : "N/A";
+                
+                emailService.sendPaymentFailureEmail(
+                    user.getEmail(),
+                    user.getFullName(),
+                    transaction.getId().toString(),
+                    transactionDate,
+                    transaction.getAmount().doubleValue(),
+                    tollPlazaName,
+                    location,
+                    state,
+                    vehicleNumber,
+                    failureReason,
+                    "No refund required - Payment was not processed"
+                );
+            }
+            
+            // Send SMS notification if phone number available
+            if (user.getPhoneNumber() != null && smsService != null) {
+                String message = String.format(
+                    "Payment failed for transaction %s. Amount: ₹%.2f. Reason: %s. Contact support for assistance.",
+                    transaction.getId(),
+                    transaction.getAmount(),
+                    failureReason
+                );
+                smsService.sendSms(user.getPhoneNumber(), message);
+            }
+            
+            logger.info("Payment failure notification sent to user: {} for transaction: {}", 
+                       user.getUsername(), transaction.getId());
+                       
+        } catch (Exception e) {
+            logger.error("Failed to send payment failure notification for transaction: {}", 
+                        transaction.getId(), e);
+        }
+    }
+    
+    /**
+     * Send notification for payment success
+     */
+    private void notifyPaymentSuccess(Transaction transaction) {
+        try {
+            User user = transaction.getUser();
+            if (user == null) return;
+            
+            // Send email notification
+            if (user.getEmail() != null && emailService != null) {
+                String transactionDate = transaction.getTransactionTime().format(
+                    DateTimeFormatter.ofPattern("MMMM dd, yyyy 'at' hh:mm a"));
+                
+                String tollPlazaName = transaction.getTollPlaza() != null ? 
+                    transaction.getTollPlaza().getName() : "N/A";
+                String vehicleNumber = transaction.getVehicle() != null ? 
+                    transaction.getVehicle().getLicensePlate() : "N/A";
+                String location = transaction.getTollPlaza() != null ? 
+                    transaction.getTollPlaza().getLocation() : "N/A";
+                String state = transaction.getTollPlaza() != null ? 
+                    transaction.getTollPlaza().getState() : "N/A";
+                
+                emailService.sendPaymentSuccessEmail(
+                    user.getEmail(),
+                    user.getFullName(),
+                    transaction.getId().toString(),
+                    transactionDate,
+                    transaction.getAmount().doubleValue(),
+                    tollPlazaName,
+                    location,
+                    state,
+                    vehicleNumber
+                );
+            }
+            
+            // Send SMS notification if phone number available
+            if (user.getPhoneNumber() != null && smsService != null) {
+                String message = String.format(
+                    "Payment successful! Transaction %s for ₹%.2f at %s. Thank you for using Digital Toll Payment.",
+                    transaction.getId(),
+                    transaction.getAmount(),
+                    transaction.getTollPlaza() != null ? transaction.getTollPlaza().getName() : "toll plaza"
+                );
+                smsService.sendSms(user.getPhoneNumber(), message);
+            }
+            
+            logger.info("Payment success notification sent to user: {} for transaction: {}", 
+                       user.getUsername(), transaction.getId());
+                       
+        } catch (Exception e) {
+            logger.error("Failed to send payment success notification for transaction: {}", 
+                        transaction.getId(), e);
+        }
     }
     
     // Inner classes

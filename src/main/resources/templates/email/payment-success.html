@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toll Payment Successful - Digital Toll Payment System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            background-color: #f5f5f5;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            background-color: #059669;
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+        
+        .header .logo {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        
+        .header .status {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .header .tagline {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .success-icon {
+            background-color: #ffffff;
+            color: #059669;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: bold;
+            margin: 20px auto;
+        }
+        
+        .content {
+            padding: 30px 25px;
+        }
+        
+        .greeting {
+            margin-bottom: 20px;
+            color: #374151;
+            font-size: 16px;
+        }
+        
+        .transaction-summary {
+            background-color: #f0fdf4;
+            border: 1px solid #10b981;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .transaction-summary h3 {
+            color: #065f46;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #374151;
+            flex: 1;
+        }
+        
+        .detail-value {
+            color: #1f2937;
+            flex: 1;
+            text-align: right;
+        }
+        
+        .amount-highlight {
+            font-size: 16px;
+            font-weight: bold;
+            color: #059669;
+        }
+        
+        .status-success {
+            color: #059669;
+            font-weight: 600;
+        }
+        
+        .toll-plaza-info {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .toll-plaza-info h3 {
+            color: #1f2937;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .journey-message {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 6px 6px 0;
+        }
+        
+        .journey-message h4 {
+            color: #1e40af;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .journey-message p {
+            color: #374151;
+            font-size: 14px;
+        }
+        
+        .support-section {
+            background-color: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        
+        .support-section h4 {
+            color: #0c4a6e;
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .support-section p {
+            font-size: 14px;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+        
+        .contact-button {
+            display: inline-block;
+            background-color: #0ea5e9;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .footer {
+            background-color: #374151;
+            color: #d1d5db;
+            text-align: center;
+            padding: 25px 20px;
+            font-size: 13px;
+        }
+        
+        .footer .company-name {
+            font-weight: 600;
+            color: #f9fafb;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .footer .company-tagline {
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        
+        .footer a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+        
+        .contact-links {
+            margin: 15px 0;
+            font-size: 13px;
+        }
+        
+        .contact-links a {
+            color: #60a5fa;
+            text-decoration: none;
+            margin: 0 8px;
+        }
+        
+        .legal-text {
+            margin-top: 20px;
+            font-size: 11px;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+        
+        @media (max-width: 600px) {
+            .email-container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .detail-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .detail-value {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">DIGITAL TOLL PAYMENT SYSTEM</div>
+            <div class="status">Payment Successful</div>
+            <div class="tagline">Transaction Confirmation</div>
+        </div>
+        
+        <!-- Success Icon -->
+        <div class="success-icon">✓</div>
+        
+        <!-- Main Content -->
+        <div class="content">
+            <div class="greeting">
+                <p>Dear <strong th:text="${fullName}">Valued Customer</strong>,</p>
+                <p>Thank you for using our Digital Toll Payment System. Your toll payment has been processed successfully!</p>
+            </div>
+            
+            <!-- Transaction Summary -->
+            <div class="transaction-summary">
+                <h3>Payment Summary</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Transaction ID:</span>
+                    <span class="detail-value" th:text="${transactionId}">TXN123456789</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date & Time:</span>
+                    <span class="detail-value" th:text="${transactionDate}">September 22, 2025 09:30 AM</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Amount Paid:</span>
+                    <span class="detail-value amount-highlight">₹<span th:text="${amount}">145.00</span></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Payment Method:</span>
+                    <span class="detail-value" th:text="${paymentMethod}">Digital Wallet</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value status-success">Successfully Completed</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Vehicle:</span>
+                    <span class="detail-value" th:text="${vehicleNumber}">MH12AB1234</span>
+                </div>
+            </div>
+            
+            <!-- Toll Plaza Information -->
+            <div class="toll-plaza-info">
+                <h3>Toll Plaza Details</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Plaza Name:</span>
+                    <span class="detail-value" th:text="${tollPlazaName}">Mumbai-Pune Expressway Toll Plaza</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Location:</span>
+                    <span class="detail-value" th:text="${tollPlazaLocation}">Lonavala, Maharashtra</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">State:</span>
+                    <span class="detail-value" th:text="${tollPlazaState}">Maharashtra</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Highway:</span>
+                    <span class="detail-value" th:text="${highway}">Mumbai-Pune Expressway</span>
+                </div>
+            </div>
+            
+            <!-- Journey Message -->
+            <div class="journey-message">
+                <h4>Have a Safe Journey!</h4>
+                <p>Thank you for choosing our digital toll payment service. We hope you have a pleasant and safe journey ahead. Your payment helps us maintain and improve our highway infrastructure for a better travel experience.</p>
+            </div>
+            
+            <!-- Support Section -->
+            <div class="support-section">
+                <h4>Need Assistance?</h4>
+                <p>If you have any questions about this transaction or need support, our customer service team is available 24/7.</p>
+                <a href="mailto:digitaltollpaymentsystem@gmail.com" class="contact-button">Email Support</a>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div class="company-name">Digital Toll Payment System</div>
+            <div class="company-tagline">Making Your Journey Seamless</div>
+            
+            <div class="contact-links">
+                <a href="mailto:digitaltollpaymentsystem@gmail.com">digitaltollpaymentsystem@gmail.com</a> |
+                <a href="tel:+91-1800-TOLL-PAY">Customer Support</a> |
+                <a href="https://www.tollpayment.com">Official Website</a>
+            </div>
+            
+            <div class="legal-text">
+                © <span th:text="${currentYear}">2025</span> Digital Toll Payment System. All rights reserved.<br>
+                This is an automated transaction confirmation. Please save this email for your records.<br>
+                For support inquiries, reply to this email or contact us at digitaltollpaymentsystem@gmail.com
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -42,6 +43,9 @@ public class PaymentWorkflowService {
 
     @Autowired
     private RealTimeTransactionService realTimeTransactionService;
+    
+    @Autowired
+    private EmailService emailService;
 
     /**
      * Process complete payment workflow
@@ -82,6 +86,27 @@ public class PaymentWorkflowService {
                     "PAYMENT_FAILED", 
                     "WARNING"
                 );
+                
+                // Send payment failure email
+                try {
+                    String formattedDate = failedTransaction.getTransactionTime().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                    emailService.sendPaymentFailureEmail(
+                        user.getEmail(),
+                        user.getFullName(),
+                        failedTransaction.getTransactionReference(),
+                        formattedDate,
+                        failedTransaction.getAmount().doubleValue(),
+                        tollPlaza.getName(),
+                        tollPlaza.getLocation(),
+                        tollPlaza.getState(),
+                        vehicle.getLicensePlate(),
+                        "Insufficient wallet balance",
+                        "No refund required - Amount not debited"
+                    );
+                    logger.info("Payment failure email sent to user: {}", user.getEmail());
+                } catch (Exception e) {
+                    logger.warn("Failed to send payment failure email to {}: {}", user.getEmail(), e.getMessage());
+                }
 
                 return createFailureResponse(errorMsg, failedTransaction);
             }
@@ -126,12 +151,68 @@ public class PaymentWorkflowService {
                 "PAYMENT_SUCCESS",
                 "INFO"
             );
+            
+            // Step 9: Send payment success email
+            try {
+                String formattedDate = transaction.getTransactionTime().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                emailService.sendPaymentSuccessEmail(
+                    user.getEmail(),
+                    user.getFullName(),
+                    transaction.getTransactionReference(),
+                    formattedDate,
+                    transaction.getAmount().doubleValue(),
+                    tollPlaza.getName(),
+                    tollPlaza.getLocation(),
+                    tollPlaza.getState(),
+                    vehicle.getLicensePlate()
+                );
+                logger.info("Payment success email sent to user: {}", user.getEmail());
+            } catch (Exception e) {
+                logger.warn("Failed to send payment success email to {}: {}", user.getEmail(), e.getMessage());
+            }
 
             logger.info("Payment workflow completed successfully for transaction {}", transaction.getId());
             return createSuccessResponse(transaction, user);
 
         } catch (Exception e) {
             logger.error("Payment workflow failed", e);
+            
+            // Try to send failure email if we have user info
+            try {
+                if (paymentRequest.getUserId() != null) {
+                    Optional<User> userOpt = userRepository.findById(paymentRequest.getUserId());
+                    if (userOpt.isPresent()) {
+                        User user = userOpt.get();
+                        Optional<TollPlaza> tollPlazaOpt = tollPlazaRepository.findById(paymentRequest.getTollPlazaId());
+                        Optional<Vehicle> vehicleOpt = vehicleRepository.findById(paymentRequest.getVehicleId());
+                        
+                        if (tollPlazaOpt.isPresent() && vehicleOpt.isPresent()) {
+                            TollPlaza tollPlaza = tollPlazaOpt.get();
+                            Vehicle vehicle = vehicleOpt.get();
+                            BigDecimal amount = calculateTollAmount(tollPlaza, vehicle);
+                            
+                            String currentDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                            emailService.sendPaymentFailureEmail(
+                                user.getEmail(),
+                                user.getFullName(),
+                                "TXN-ERROR-" + System.currentTimeMillis(),
+                                currentDate,
+                                amount.doubleValue(),
+                                tollPlaza.getName(),
+                                tollPlaza.getLocation(),
+                                tollPlaza.getState(),
+                                vehicle.getLicensePlate(),
+                                "System error during payment processing",
+                                "No refund required - Amount not debited"
+                            );
+                            logger.info("Payment failure email sent for system error to user: {}", user.getEmail());
+                        }
+                    }
+                }
+            } catch (Exception emailException) {
+                logger.warn("Failed to send failure email for system error: {}", emailException.getMessage());
+            }
+            
             return createFailureResponse("Payment processing failed: " + e.getMessage(), null);
         }
     }
@@ -193,6 +274,31 @@ public class PaymentWorkflowService {
                 "REFUND_PROCESSED",
                 "INFO"
             );
+            
+            // Step 6: Send refund notification email
+            try {
+                String refundDate = transaction.getRefundProcessedAt().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                String originalDate = transaction.getTransactionTime().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                String expectedCreditDate = transaction.getRefundProcessedAt().plusDays(5).format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+                
+                emailService.sendRefundNotificationEmail(
+                    user.getEmail(),
+                    user.getFullName(),
+                    transaction.getRefundId(),
+                    refundDate,
+                    refundAmount.doubleValue(),
+                    "Original Payment Method",
+                    refundReason != null ? refundReason : "Payment refund",
+                    transaction.getTransactionReference(),
+                    originalDate,
+                    transaction.getAmount().doubleValue(),
+                    tollPlaza != null ? tollPlaza.getName() : "N/A",
+                    expectedCreditDate
+                );
+                logger.info("Refund notification email sent to user: {}", user.getEmail());
+            } catch (Exception e) {
+                logger.warn("Failed to send refund notification email to {}: {}", user.getEmail(), e.getMessage());
+            }
 
             logger.info("Refund workflow completed successfully for transaction {}", transaction.getId());
             return createSuccessResponse(transaction, user);

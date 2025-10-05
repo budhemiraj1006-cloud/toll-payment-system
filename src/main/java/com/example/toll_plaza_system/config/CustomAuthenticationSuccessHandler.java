@@ -20,14 +20,11 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
                                         Authentication authentication) throws IOException, ServletException {
         Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
         boolean isAdmin = authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        
-        // Debug output
+
         System.out.println("DEBUG: Authentication successful for user: " + authentication.getName());
         System.out.println("DEBUG: User authorities: " + authorities);
         System.out.println("DEBUG: Is admin: " + isAdmin);
-        
-        // Simple role-based redirection - no additional validation here
-        // The RoleBasedLoginFilter already handled the role validation
+
         if (isAdmin) {
             System.out.println("DEBUG: Redirecting admin user to /admin/dashboard");
             response.sendRedirect(request.getContextPath() + "/admin/dashboard");

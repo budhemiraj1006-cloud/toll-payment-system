@@ -1,6 +1,8 @@
 // src/main/java/com/example/toll_plaza_system/service/PaymentFailureHandler.java
 package com.example.toll_plaza_system.service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -41,13 +43,27 @@ public class PaymentFailureHandler {
                 
                 // Notify user about payment failure
                 if (transaction.getUser() != null && transaction.getUser().getEmail() != null && !transaction.getUser().getEmail().isEmpty()) {
-                    emailService.sendPaymentFailureEmail(
-                        transaction.getUser().getEmail(),
-                        transaction.getVehicle() != null ? transaction.getVehicle().getLicensePlate() : "Unknown",
-                        transaction.getAmount().doubleValue(),
-                        paymentResponse.getTransactionId().toString(),
-                        paymentResponse.getFailureReason()
-                    );
+                    try {
+                        String formattedDate = transaction.getTransactionTime() != null ? 
+                            transaction.getTransactionTime().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a")) :
+                            LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                        
+                        emailService.sendPaymentFailureEmail(
+                            transaction.getUser().getEmail(),
+                            transaction.getUser().getFullName(),
+                            transaction.getTransactionReference() != null ? transaction.getTransactionReference() : "TXN-" + transaction.getId(),
+                            formattedDate,
+                            transaction.getAmount().doubleValue(),
+                            transaction.getTollPlaza() != null ? transaction.getTollPlaza().getName() : "Unknown",
+                            transaction.getTollPlaza() != null ? transaction.getTollPlaza().getLocation() : "Unknown",
+                            transaction.getTollPlaza() != null ? transaction.getTollPlaza().getState() : "Unknown",
+                            transaction.getVehicle() != null ? transaction.getVehicle().getLicensePlate() : "Unknown",
+                            paymentResponse.getFailureReason() != null ? paymentResponse.getFailureReason() : "Payment processing failed",
+                            "No refund required - Amount not debited"
+                        );
+                    } catch (Exception e) {
+                        logger.warn("Failed to send payment failure email to {}: {}", transaction.getUser().getEmail(), e.getMessage());
+                    }
                 }
                 
                 // Trigger failure actions

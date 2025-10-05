@@ -168,11 +168,21 @@
       background: #fafafa;
     }
     
-    .input-group input:focus {
+    .input-group input:focus, .input-group select:focus {
       outline: none;
       border-color: #4f46e5;
       background: white;
       box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+    
+    .input-group select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.2s;
+      background: #fafafa;
     }
     
     .btn {
@@ -199,6 +209,31 @@
     
     .btn:active {
       transform: translateY(0);
+    }
+
+    /* Back to Dashboard button */
+    .back-btn {
+      position: absolute;
+      right: 40px;
+      top: 30px;
+      background: #ffffff;
+      color: #1f2937;
+      border: 2px solid #e5e7eb;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: #f9fafb;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
     }
     
     .table-section {
@@ -360,15 +395,125 @@
     .success-toast.show {
       transform: translateX(0);
     }
+    
+    .btn-edit, .btn-delete {
+      padding: 8px 12px;
+      margin: 0 3px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    
+    .btn-edit {
+      background: #3b82f6;
+      color: white;
+    }
+    
+    .btn-edit:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+    
+    .btn-delete {
+      background: #ef4444;
+      color: white;
+    }
+    
+    .btn-delete:hover {
+      background: #dc2626;
+      transform: translateY(-1px);
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+    
+    .modal-content {
+      background-color: white;
+      margin: 5% auto;
+      padding: 30px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .modal h2 {
+      margin-top: 0;
+      color: #1a202c;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+    
+    .modal-buttons {
+      margin-top: 25px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    
+    .btn-secondary {
+      background: #6b7280;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.2s;
+    }
+    
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
   </style>
   <script>
     let tollPlazaData = [];
     
+    // Predefined list of Indian States and Union Territories
+    const indianStates = [
+      'Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal',
+      'Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'
+    ];
+
+    function populateStateOptions(selectId, selectedValue = '') {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      // Keep first option (placeholder)
+      sel.innerHTML = '<option value="" disabled ' + (selectedValue ? '' : 'selected') + '>Select state/UT</option>';
+      for (const st of indianStates) {
+        const opt = document.createElement('option');
+        opt.value = st;
+        opt.textContent = st;
+        if (selectedValue && st.toLowerCase() === selectedValue.toLowerCase()) {
+          opt.selected = true;
+        }
+        sel.appendChild(opt);
+      }
+      // If value not in predefined list (legacy data), add it to the end and select it
+      if (selectedValue && !indianStates.map(s => s.toLowerCase()).includes(selectedValue.toLowerCase())) {
+        const custom = document.createElement('option');
+        custom.value = selectedValue;
+        custom.textContent = selectedValue;
+        custom.selected = true;
+        sel.appendChild(custom);
+      }
+    }
+
     // Show loading state
     function showLoading() {
       document.getElementById('data-rows').innerHTML = `
         <tr>
-          <td colspan="6" class="loading">
+          <td colspan="8" class="loading">
             <i class="fas fa-spinner"></i><br>
             <strong>Loading toll plazas...</strong>
           </td>
@@ -415,7 +560,7 @@
         if (tollPlazaData.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="6" style="text-align: center; padding: 40px; color: #64748b;">
+              <td colspan="8" style="text-align: center; padding: 40px; color: #64748b;">
                 <i class="fas fa-road" style="font-size: 3rem; margin-bottom: 20px; display: block;"></i>
                 <strong>No toll plazas found</strong><br>
                 <small>Create your first toll plaza using the form above</small>
@@ -437,8 +582,17 @@
             <td><strong>${p.name || 'N/A'}</strong></td>
             <td>${p.location || 'N/A'}</td>
             <td><span class="highway-tag">${p.highway || 'N/A'}</span></td>
+            <td><strong>${p.state || 'N/A'}</strong></td>
             <td><span class="currency">₹${parseFloat(p.rate || 0).toFixed(2)}</span></td>
             <td><span class="${statusClass}"><i class="fas ${p.isActive ? 'fa-check-circle' : 'fa-times-circle'}"></i> ${statusText}</span></td>
+            <td>
+              <button class="btn-edit" onclick="editPlaza(${p.id})" title="Edit Plaza">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn-delete" onclick="deletePlaza(${p.id}, '${p.name}')" title="Delete Plaza">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </td>
           `;
           tbody.appendChild(tr);
         });
@@ -449,7 +603,7 @@
         console.error('❌ Error loading toll plazas:', error);
         document.getElementById('data-rows').innerHTML = `
           <tr>
-            <td colspan="6" class="error-message">
+            <td colspan="8" class="error-message">
               <i class="fas fa-exclamation-triangle"></i>
               <strong>Error loading data:</strong> ${error.message}
               <br><button onclick="load()" class="btn" style="margin-top: 10px;">Try Again</button>
@@ -471,6 +625,7 @@
         name: document.getElementById('name').value.trim(),
         location: document.getElementById('location').value.trim(),
         highway: document.getElementById('highway').value.trim(),
+        state: document.getElementById('state').value,
         rate: parseFloat(document.getElementById('rate').value) || 0,
         isActive: true
       };
@@ -499,12 +654,127 @@
       }
     }
     
+    // Edit plaza functionality
+    let currentEditId = null;
+    
+    function editPlaza(id) {
+      const plaza = tollPlazaData.find(p => p.id === id);
+      if (!plaza) {
+        alert('Plaza not found!');
+        return;
+      }
+      
+      currentEditId = id;
+      
+      // Populate the edit form
+      document.getElementById('edit-name').value = plaza.name || '';
+      document.getElementById('edit-location').value = plaza.location || '';
+      document.getElementById('edit-highway').value = plaza.highway || '';
+      populateStateOptions('edit-state', plaza.state || '');
+      document.getElementById('edit-rate').value = plaza.rate || 0;
+      document.getElementById('edit-status').value = plaza.isActive ? 'true' : 'false';
+      
+      // Show modal
+      document.getElementById('editModal').style.display = 'block';
+    }
+    
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+      currentEditId = null;
+    }
+    
+    // Update plaza
+    async function updatePlaza(e) {
+      e.preventDefault();
+      
+      if (!currentEditId) return;
+      
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+      submitBtn.disabled = true;
+      
+      const formData = {
+        name: document.getElementById('edit-name').value.trim(),
+        location: document.getElementById('edit-location').value.trim(),
+        highway: document.getElementById('edit-highway').value.trim(),
+        state: document.getElementById('edit-state').value,
+        rate: parseFloat(document.getElementById('edit-rate').value) || 0,
+        isActive: document.getElementById('edit-status').value === 'true'
+      };
+      
+      try {
+        const res = await fetch(`/admin/api/plazas/${currentEditId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+        
+        if (res.ok) {
+          showSuccessToast('✅ Toll plaza updated successfully!');
+          closeEditModal();
+          await load(); // Reload data
+        } else {
+          const errorText = await res.text();
+          throw new Error(errorText || 'Failed to update toll plaza');
+        }
+      } catch (error) {
+        console.error('❌ Error updating toll plaza:', error);
+        alert(`❌ Error: ${error.message}`);
+      } finally {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    }
+    
+    // Delete plaza functionality
+    async function deletePlaza(id, name) {
+      if (!confirm(`Are you sure you want to delete "${name}"?\n\nThis action cannot be undone.`)) {
+        return;
+      }
+      
+      try {
+        const res = await fetch(`/admin/api/plazas/${id}`, {
+          method: 'DELETE'
+        });
+        
+        if (res.ok) {
+          const result = await res.json();
+          showSuccessToast('🗑️ Toll plaza deleted successfully!');
+          await load(); // Reload data
+        } else if (res.status === 409) {
+          const result = await res.json();
+          alert(`⚠️ Cannot delete: ${result.message}`);
+        } else {
+          throw new Error('Failed to delete toll plaza');
+        }
+      } catch (error) {
+        console.error('❌ Error deleting toll plaza:', error);
+        alert(`❌ Error: ${error.message}`);
+      }
+    }
+    
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('editModal');
+      if (event.target === modal) {
+        closeEditModal();
+      }
+    }
+    
     // Initialize page
     window.onload = function() {
+      // Populate state dropdowns first
+      populateStateOptions('state');
+      populateStateOptions('edit-state');
+
       load();
       
       // Add smooth scrolling for better UX
       document.documentElement.style.scrollBehavior = 'smooth';
+      
+      // Bind edit form submit
+      document.getElementById('edit-form').onsubmit = updatePlaza;
     };
   </script>
 </head>
@@ -513,12 +783,57 @@
   <div id="success-toast" class="success-toast">
     <i class="fas fa-check-circle"></i> Success!
   </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <h2><i class="fas fa-edit"></i> Edit Toll Plaza</h2>
+      <form id="edit-form">
+        <div class="form-grid">
+          <div class="input-group">
+            <label for="edit-name">Plaza Name *</label>
+            <input id="edit-name" type="text" required maxlength="100">
+          </div>
+          <div class="input-group">
+            <label for="edit-location">Location *</label>
+            <input id="edit-location" type="text" required maxlength="200">
+          </div>
+          <div class="input-group">
+            <label for="edit-highway">Highway *</label>
+            <input id="edit-highway" type="text" required maxlength="100">
+          </div>
+          <div class="input-group">
+            <label for="edit-state">State *</label>
+            <select id="edit-state" required>
+              <option value="" disabled>Select state/UT</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="edit-rate">Base Rate (₹) *</label>
+            <input id="edit-rate" type="number" step="0.01" min="0" required>
+          </div>
+          <div class="input-group">
+            <label for="edit-status">Status</label>
+            <select id="edit-status">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-buttons">
+          <button type="button" class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn"><i class="fas fa-save"></i> Update Plaza</button>
+        </div>
+      </form>
+    </div>
+  </div>
   
   <div class="container">
     <!-- Header Section -->
     <div class="header">
       <h1><i class="fas fa-road"></i> Indian Toll Plaza Management</h1>
       <p>Comprehensive system to manage toll plazas across India with real-time statistics</p>
+      <a href="/admin/dashboard" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
     </div>
     
     <!-- Statistics Bar -->
@@ -584,6 +899,13 @@
             </div>
             
             <div class="input-group">
+              <label for="state">State *</label>
+              <select id="state" required>
+                <option value="" disabled selected>Select state/UT</option>
+              </select>
+            </div>
+            
+            <div class="input-group">
               <label for="rate">Base Rate (₹) *</label>
               <input 
                 id="rate" 
@@ -617,8 +939,10 @@
               <th><i class="fas fa-building"></i> Name</th>
               <th><i class="fas fa-map-marker-alt"></i> Location</th>
               <th><i class="fas fa-route"></i> Highway</th>
+              <th><i class="fas fa-flag"></i> State</th>
               <th><i class="fas fa-rupee-sign"></i> Rate</th>
               <th><i class="fas fa-toggle-on"></i> Status</th>
+              <th><i class="fas fa-cogs"></i> Actions</th>
             </tr>
           </thead>
           <tbody id="data-rows">

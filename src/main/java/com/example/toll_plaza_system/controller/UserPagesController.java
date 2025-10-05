@@ -21,6 +21,9 @@ public class UserPagesController {
 
     @GetMapping("/user/history")
     public String historyPage() { return "user/history"; }
+    
+    @GetMapping("/user/transaction-history")
+    public String transactionHistoryPage() { return "transaction-history"; }
 }
 
 // Separate REST Controller for User API endpoints

@@ -156,6 +156,25 @@
         <appender-ref ref="FILE"/>
     </logger>
     
+    <!-- Password Reset Service logging -->
+    <logger name="com.example.toll_plaza_system.service.PasswordResetService" level="INFO" additivity="false">
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="SECURITY_LOG"/>
+        <appender-ref ref="JSON_LOG"/>
+    </logger>
+    
+    <!-- Email Service logging -->
+    <logger name="com.example.toll_plaza_system.service.EmailService" level="INFO" additivity="false">
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="JSON_LOG"/>
+    </logger>
+    
+    <!-- Default root logger (when no profile is specified) -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+    
     <!-- Profile-specific configurations -->
     <springProfile name="development">
         <root level="DEBUG">

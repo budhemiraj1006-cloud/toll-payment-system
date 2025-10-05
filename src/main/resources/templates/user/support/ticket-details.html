@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Ticket #' + ${ticket.ticketNumber} + ' - Toll Plaza System'">Ticket Details - Toll Plaza System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF9933;
+            --white: #FFFFFF;
+            --green: #138808;
+            --navy: #000080;
+            --gold: #FFD700;
+            --cream: #FFF8E1;
+            --light-gray: #F8FAFC;
+            --shadow: rgba(0, 0, 128, 0.15);
+            --border-radius: 16px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #FF9933 0%, #ffffffc6 50%, #138808 100%);
+      background-attachment: fixed;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .nav-breadcrumb {
+            margin-bottom: 2rem;
+        }
+        
+        .nav-breadcrumb a {
+            color: white;
+            text-decoration: none;
+            opacity: 0.8;
+        }
+        
+        .nav-breadcrumb a:hover {
+            opacity: 1;
+        }
+        
+        .nav-breadcrumb span {
+            color: white;
+            margin: 0 0.5rem;
+        }
+        
+        .ticket-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .ticket-info h1 {
+            color: var(--navy);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .ticket-number {
+            color: #64748b;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .ticket-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: end;
+            gap: 0.5rem;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-open {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-in_progress {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-pending_user_response {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .status-resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-closed {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .status-cancelled {
+            background: #fde8e8;
+            color: #9b2c2c;
+        }
+        
+        .ticket-date {
+            font-size: 0.9rem;
+            color: #718096;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .ticket-details {
+            display: grid;
+            gap: 2rem;
+        }
+        
+        .detail-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .detail-section h3 {
+            color: var(--navy);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .detail-value {
+            color: #2d3748;
+            text-align: right;
+            max-width: 60%;
+        }
+        
+        .description {
+            line-height: 1.6;
+            color: #4a5568;
+        }
+        
+        .responses-section {
+            margin-top: 2rem;
+        }
+        
+        .response-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--saffron);
+        }
+        
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .response-author {
+            font-weight: 600;
+            color: var(--navy);
+        }
+        
+        .response-date {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        .response-content {
+            line-height: 1.6;
+            color: #4a5568;
+        }
+        
+        .response-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--saffron);
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--saffron);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #e8851f;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            color: #2d3748;
+            text-decoration: none;
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #64748b;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .attachments-section {
+            margin-top: 1rem;
+        }
+        
+        .attachment-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .attachment-icon {
+            color: var(--saffron);
+            font-size: 1.2rem;
+        }
+        
+        .attachment-name {
+            flex: 1;
+            color: #2d3748;
+        }
+        
+        .attachment-size {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .ticket-header {
+                flex-direction: column;
+                align-items: start;
+            }
+            
+            .ticket-meta {
+                align-items: start;
+                width: 100%;
+            }
+            
+            .detail-row {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .detail-value {
+                text-align: left;
+                max-width: 100%;
+            }
+            
+            .response-header {
+                flex-direction: column;
+                align-items: start;
+                gap: 0.5rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Breadcrumb -->
+        <div class="nav-breadcrumb">
+            <a href="/user/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <span>/</span>
+            <a href="/user/support">Support</a>
+            <span>/</span>
+            <a href="/user/support/tickets">My Tickets</a>
+            <span>/</span>
+            <span th:text="'Ticket #' + ${ticket.ticketNumber}">Ticket #TPS000001</span>
+        </div>
+
+        <!-- Main Ticket Container -->
+        <div class="ticket-container">
+            <!-- Ticket Header -->
+            <div class="ticket-header">
+                <div class="ticket-info">
+                    <h1 th:text="${ticket.problemTitle}">Payment failure issue</h1>
+                    <div class="ticket-number">
+                        <i class="fas fa-ticket-alt"></i>
+                        Ticket <span th:text="${ticket.ticketNumber}">TPS000001</span>
+                    </div>
+                </div>
+                <div class="ticket-meta">
+                    <span class="status-badge" 
+                          th:class="'status-badge status-' + ${ticket.status.name().toLowerCase()}">
+                        <span th:text="${ticket.statusDisplayName}">Open</span>
+                    </span>
+                    <div class="ticket-date">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy HH:mm')}">Dec 15, 2024 10:30</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ticket Details -->
+            <div class="ticket-details">
+                <!-- Basic Information -->
+                <div class="detail-section">
+                    <h3><i class="fas fa-info-circle"></i> Ticket Information</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Category</span>
+                        <span class="detail-value" th:text="${ticket.problemCategory}">payment_failure</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Priority</span>
+                        <span class="detail-value" th:text="${ticket.priority.name()}">HIGH</span>
+                    </div>
+                    <div class="detail-row" th:if="${ticket.tollPlaza != null}">
+                        <span class="detail-label">Toll Plaza</span>
+                        <span class="detail-value" th:text="${ticket.tollPlaza.name}">Mumbai Toll Plaza</span>
+                    </div>
+                    <div class="detail-row" th:if="${ticket.amountInvolved != null}">
+                        <span class="detail-label">Amount Involved</span>
+                        <span class="detail-value">₹<span th:text="${ticket.amountInvolved}">500.00</span></span>
+                    </div>
+                    <div class="detail-row" th:if="${ticket.transactionId != null}">
+                        <span class="detail-label">Transaction ID</span>
+                        <span class="detail-value" th:text="${ticket.transactionId}">TXN123456789</span>
+                    </div>
+                    <div class="detail-row" th:if="${ticket.resolvedAt != null}">
+                        <span class="detail-label">Resolved At</span>
+                        <span class="detail-value" th:text="${#temporals.format(ticket.resolvedAt, 'MMM dd, yyyy HH:mm')}">Dec 16, 2024 14:30</span>
+                    </div>
+                </div>
+
+                <!-- Problem Description -->
+                <div class="detail-section">
+                    <h3><i class="fas fa-file-alt"></i> Problem Description</h3>
+                    <div class="description" th:text="${ticket.problemDescription}">
+                        I'm experiencing issues with payment processing. The payment seems to fail but amount gets deducted from my account. This happened multiple times and I need urgent assistance.
+                    </div>
+                </div>
+
+                <!-- Resolution (if available) -->
+                <div class="detail-section" th:if="${ticket.resolutionDescription != null}">
+                    <h3><i class="fas fa-check-circle"></i> Resolution</h3>
+                    <div class="description" th:text="${ticket.resolutionDescription}">
+                        The payment issue has been resolved and the amount has been refunded to your account.
+                    </div>
+                </div>
+
+                <!-- Admin Notes (if any) -->
+                <div class="detail-section" th:if="${ticket.adminNotes != null}">
+                    <h3><i class="fas fa-sticky-note"></i> Admin Notes</h3>
+                    <div class="description" th:text="${ticket.adminNotes}">
+                        Internal admin notes about the ticket resolution process.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Responses Section -->
+        <div class="responses-section" th:if="${responses != null and !responses.empty}">
+            <div class="ticket-container">
+                <h3><i class="fas fa-comments"></i> Conversation</h3>
+                <div th:each="response : ${responses}" class="response-item">
+                    <div class="response-header">
+                        <span class="response-author">
+                            <i class="fas fa-user"></i>
+                            <span th:text="${response.responseType.name() == 'USER_RESPONSE' ? 'You' : 'Support Team'}">You</span>
+                        </span>
+                        <span class="response-date" th:text="${#temporals.format(response.createdAt, 'MMM dd, yyyy HH:mm')}">Dec 15, 2024 11:00</span>
+                    </div>
+                    <div class="response-content" th:text="${response.responseMessage}">
+                        Thank you for creating this ticket. We are looking into your payment issue and will resolve it soon.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attachments Section -->
+        <div class="ticket-container" th:if="${attachments != null and !attachments.empty}">
+            <h3><i class="fas fa-paperclip"></i> Attachments</h3>
+            <div class="attachments-section">
+                <div th:each="attachment : ${attachments}" class="attachment-item">
+                    <i class="fas fa-file attachment-icon"></i>
+                    <span class="attachment-name" th:text="${attachment.originalFilename}">screenshot.png</span>
+                    <span class="attachment-size" th:text="${attachment.fileSize != null ? (attachment.fileSize / 1024) + ' KB' : ''}">125 KB</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Form (if ticket is active) -->
+        <div class="ticket-container" th:if="${canRespond}">
+            <h3><i class="fas fa-reply"></i> Add Response</h3>
+            <form th:action="@{/user/support/ticket/{ticketId}/respond(ticketId=${ticket.ticketId})}" method="post" enctype="multipart/form-data" class="response-form">
+                <div class="form-group">
+                    <label for="responseMessage">Your Message</label>
+                    <textarea name="responseMessage" id="responseMessage" required
+                              placeholder="Please provide additional details or ask questions about your ticket..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="attachments">Attachments (optional)</label>
+                    <input type="file" name="attachments" id="attachments" multiple>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Send Response
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="ticket-container">
+            <div class="form-actions">
+                <a href="/user/support/tickets" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to My Tickets
+                </a>
+                <a href="/user/support/create" class="btn btn-secondary">
+                    <i class="fas fa-plus"></i> Create New Ticket
+                </a>
+                <form th:if="${canRespond}" th:action="@{/user/support/ticket/{ticketId}/close(ticketId=${ticket.ticketId})}" 
+                      method="post" style="display: inline;">
+                    <button type="submit" class="btn btn-danger" 
+                            onclick="return confirm('Are you sure you want to close this ticket? This action cannot be undone.')">
+                        <i class="fas fa-times-circle"></i> Close Ticket
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${successMessage}" 
+         style="position: fixed; top: 20px; right: 20px; background: #d1fae5; color: #065f46; padding: 1rem 2rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000;">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${successMessage}">Success message</span>
+    </div>
+    
+    <div th:if="${errorMessage}" 
+         style="position: fixed; top: 20px; right: 20px; background: #fee2e2; color: #dc2626; padding: 1rem 2rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000;">
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${errorMessage}">Error message</span>
+    </div>
+
+    <script>
+        // Auto-hide success/error messages after 5 seconds
+        setTimeout(function() {
+            const messages = document.querySelectorAll('[style*="position: fixed"]');
+            messages.forEach(msg => {
+                msg.style.opacity = '0';
+                msg.style.transform = 'translateX(100%)';
+                msg.style.transition = 'all 0.3s ease';
+                setTimeout(() => msg.remove(), 300);
+            });
+        }, 5000);
+
+        // Form validation
+        const responseForm = document.querySelector('form[action*="/respond"]');
+        if (responseForm) {
+            responseForm.addEventListener('submit', function(e) {
+                const textarea = this.querySelector('textarea[name="responseMessage"]');
+                if (textarea.value.trim().length < 10) {
+                    e.preventDefault();
+                    alert('Please provide a more detailed response (at least 10 characters).');
+                    textarea.focus();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

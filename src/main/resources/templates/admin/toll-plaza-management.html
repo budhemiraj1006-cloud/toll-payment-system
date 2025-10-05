@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏛️ Toll Plaza Management - Admin Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Indian Flag Inspired Colors */
+            --saffron: #FF9933;
+            --saffron-light: #FFB366;
+            --saffron-dark: #E6851F;
+            --white: #FFFFFF;
+            --green: #138808;
+            --green-light: #4CAF50;
+            --green-dark: #0F6B07;
+            --navy: #000080;
+            --navy-light: #1E3A8A;
+            --navy-dark: #000066;
+            --gold: #FFD700;
+            --cream: #FFF8E1;
+            --light-gray: #F8FAFC;
+            --shadow: rgba(0, 0, 128, 0.15);
+            --shadow-hover: rgba(255, 153, 51, 0.25);
+            --gradient-tricolor: linear-gradient(180deg, var(--saffron) 0%, var(--white) 50%, var(--green) 100%);
+            --gradient-primary: linear-gradient(135deg, var(--saffron) 0%, var(--green) 100%);
+            --gradient-secondary: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+            --border-radius: 16px;
+            --animation-speed: 0.3s;
+            --red: #dc2626;
+            --orange: #f59e0b;
+            --gray: #6b7280;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--navy-dark);
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #FF9933, #138808, #000080, #FFD700);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2rem;
+            margin: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(255, 153, 51, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .admin-icon {
+            font-size: 2rem;
+            color: var(--saffron);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .title-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .title-text p {
+            color: var(--navy-light);
+            opacity: 0.8;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all var(--animation-speed);
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--shadow-hover);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 16px var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            transition: all var(--animation-speed);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px var(--shadow-hover);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--navy-light);
+            opacity: 0.8;
+        }
+
+        .stat-completed { color: var(--green); }
+        .stat-failed { color: var(--red); }
+        .stat-pending { color: var(--orange); }
+        .stat-total { color: var(--navy); }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .management-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .management-table th {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.85rem;
+        }
+
+        .management-table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            vertical-align: middle;
+        }
+
+        .management-table tr:nth-child(even) {
+            background: rgba(248, 250, 252, 0.5);
+        }
+
+        .management-table tr:hover {
+            background: rgba(255, 153, 51, 0.1);
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-completed {
+            background: rgba(19, 136, 8, 0.1);
+            color: var(--green-dark);
+            border: 1px solid var(--green);
+        }
+
+        .status-failed {
+            background: rgba(220, 38, 38, 0.1);
+            color: var(--red);
+            border: 1px solid var(--red);
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--orange);
+            border: 1px solid var(--orange);
+        }
+
+        /* Entry Status Badges */
+        .entry-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .entry-allowed {
+            background: rgba(19, 136, 8, 0.15);
+            color: var(--green-dark);
+            border: 2px solid var(--green);
+        }
+
+        .entry-denied {
+            background: rgba(220, 38, 38, 0.15);
+            color: var(--red);
+            border: 2px solid var(--red);
+        }
+
+        .entry-pending {
+            background: rgba(107, 114, 128, 0.15);
+            color: var(--gray);
+            border: 2px solid var(--gray);
+        }
+
+        /* User Info */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .user-details h4 {
+            margin: 0;
+            font-weight: 600;
+            color: var(--navy-dark);
+        }
+
+        .user-details p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--navy-light);
+            opacity: 0.8;
+        }
+
+        /* Amount Display */
+        .amount-display {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--green-dark);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .admin-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .management-table {
+                font-size: 0.85rem;
+            }
+
+            .management-table th,
+            .management-table td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .user-info {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="admin-title">
+            <div class="admin-icon">
+                <i class="fas fa-toll"></i>
+            </div>
+            <div class="title-text">
+                <h1>Toll Plaza Management</h1>
+                <p>Transaction tracking and entry management system</p>
+            </div>
+        </div>
+        <div class="admin-actions">
+            <a href="/admin/dashboard" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+            <a href="/admin/transactions" class="btn btn-primary">
+                <i class="fas fa-list"></i>
+                All Transactions
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value stat-total" th:text="${totalTransactions}">0</div>
+                <div class="stat-label">Total Transactions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value stat-completed" th:text="${completedCount}">0</div>
+                <div class="stat-label">Successful Payments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value stat-failed" th:text="${failedCount}">0</div>
+                <div class="stat-label">Failed Payments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value stat-pending" th:text="${pendingCount}">0</div>
+                <div class="stat-label">Pending Payments</div>
+            </div>
+        </div>
+
+        <!-- Transaction Management Table -->
+        <div class="content-card">
+            <h2 style="margin-bottom: 1.5rem; color: var(--navy-dark); font-family: 'Poppins', sans-serif;">
+                <i class="fas fa-table"></i> Transaction Management
+            </h2>
+            
+            <div class="table-container">
+                <table class="management-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user"></i> Username</th>
+                            <th><i class="fas fa-car"></i> Vehicle No</th>
+                            <th><i class="fas fa-road"></i> Toll Plaza Name</th>
+                            <th><i class="fas fa-rupee-sign"></i> Amount</th>
+                            <th><i class="fas fa-credit-card"></i> Payment Status</th>
+                            <th><i class="fas fa-door-open"></i> Bypass Entry</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="transaction : ${transactions}" th:if="${transaction.user != null}">
+                            <!-- Username Column -->
+                            <td>
+                                <div class="user-info">
+                                    <div class="user-avatar" th:text="${transaction.user.username.substring(0,1).toUpperCase()}">U</div>
+                                    <div class="user-details">
+                                        <h4 th:text="${transaction.user.username}">Username</h4>
+                                        <p th:text="${transaction.user.email}">user@email.com</p>
+                                    </div>
+                                </div>
+                            </td>
+                            
+                            <!-- Vehicle No Column -->
+                            <td>
+                                <div th:if="${transaction.vehicle != null}" style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fas fa-car" style="color: var(--saffron); font-size: 1.2rem;"></i>
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--navy-dark);" th:text="${transaction.vehicle.licensePlate}">Vehicle No</div>
+                                        <div style="font-size: 0.8rem; color: var(--navy-light); opacity: 0.8;" th:text="${transaction.vehicle.vehicleType != null ? transaction.vehicle.vehicleType.name() : 'Unknown'}">Vehicle Type</div>
+                                    </div>
+                                </div>
+                                <div th:if="${transaction.vehicle == null}" style="color: var(--gray); font-style: italic; text-align: center;">
+                                    <i class="fas fa-question-circle" style="margin-right: 0.5rem;"></i>
+                                    No Vehicle
+                                </div>
+                            </td>
+                            
+                            <!-- Toll Plaza Name Column -->
+                            <td>
+                                <strong th:if="${transaction.tollPlaza != null}" th:text="${transaction.tollPlaza.name}">Plaza Name</strong>
+                                <span th:if="${transaction.tollPlaza == null}" style="color: var(--gray); font-style: italic;">Direct Payment</span>
+                            </td>
+                            
+                            <!-- Amount Column -->
+                            <td>
+                                <div class="amount-display">₹<span th:text="${#numbers.formatDecimal(transaction.amount, 0, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                            </td>
+                            
+                            <!-- Payment Status Column -->
+                            <td>
+                                <div th:if="${transaction.paymentStatus.name() == 'COMPLETED'}" class="status-badge status-completed">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Success</span>
+                                </div>
+                                <div th:if="${transaction.paymentStatus.name() == 'FAILED'}" class="status-badge status-failed">
+                                    <i class="fas fa-times-circle"></i>
+                                    <span>Failed</span>
+                                </div>
+                                <div th:if="${transaction.paymentStatus.name() == 'PENDING'}" class="status-badge status-pending">
+                                    <i class="fas fa-clock"></i>
+                                    <span>Pending</span>
+                                </div>
+                                <div th:if="${transaction.paymentStatus.name() == 'CANCELLED'}" class="status-badge status-failed">
+                                    <i class="fas fa-ban"></i>
+                                    <span>Cancelled</span>
+                                </div>
+                                <div th:if="${transaction.paymentStatus.name() == 'REFUNDED'}" class="status-badge status-pending">
+                                    <i class="fas fa-undo"></i>
+                                    <span>Refunded</span>
+                                </div>
+                            </td>
+                            
+                            <!-- Bypass Entry Column -->
+                            <td>
+                                <div th:if="${transaction.paymentStatus.name() == 'COMPLETED'}" class="entry-badge entry-allowed">
+                                    <i class="fas fa-door-open"></i>
+                                    <span>Entry</span>
+                                </div>
+                                <div th:if="${transaction.paymentStatus.name() == 'FAILED'}" class="entry-badge entry-denied">
+                                    <i class="fas fa-door-closed"></i>
+                                    <span>No Entry</span>
+                                </div>
+                                <div th:if="${transaction.paymentStatus.name() == 'PENDING'}" class="entry-badge entry-pending">
+                                    <span style="visibility: hidden;">-</span>
+                                </div>
+                                <div th:if="${transaction.paymentStatus.name() == 'CANCELLED'}" class="entry-badge entry-denied">
+                                    <i class="fas fa-door-closed"></i>
+                                    <span>No Entry</span>
+                                </div>
+                                <div th:if="${transaction.paymentStatus.name() == 'REFUNDED'}" class="entry-badge entry-pending">
+                                    <i class="fas fa-question-circle"></i>
+                                    <span>Review</span>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- No data message -->
+                        <tr th:if="${#lists.isEmpty(transactions)}">
+                            <td colspan="6" style="text-align: center; padding: 3rem; color: var(--gray); font-style: italic;">
+                                <i class="fas fa-info-circle" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                                No transactions found. Transactions will appear here as users make toll payments.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add some interactivity
+            const tableRows = document.querySelectorAll('.management-table tbody tr');
+            
+            tableRows.forEach(row => {
+                row.addEventListener('click', function() {
+                    // Add click animation
+                    this.style.background = 'rgba(255, 153, 51, 0.2)';
+                    setTimeout(() => {
+                        this.style.background = '';
+                    }, 200);
+                });
+            });
+
+            // Auto-refresh every 30 seconds
+            setTimeout(() => {
+                location.reload();
+            }, 30000);
+        });
+    </script>
+</body>
+</html>

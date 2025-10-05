@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚗 Live Traffic Monitor - Toll Plaza System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #FF9933;
+            --secondary-color: #138808;
+            --accent-color: #000080;
+            --success-color: #10B981;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --background-color: #F8FAFC;
+            --card-background: rgba(255, 255, 255, 0.95);
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #1f2937;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--card-background);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .header .icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stats-card {
+            background: var(--card-background);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stats-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #6B7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-description {
+            font-size: 0.9rem;
+            color: #9CA3AF;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .traffic-chart, .activity-feed {
+            background: var(--card-background);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #E5E7EB;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .refresh-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #E6851F;
+            transform: translateY(-2px);
+        }
+
+        .plaza-list {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .plaza-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 0.75rem;
+            background: #F3F4F6;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .plaza-name {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .plaza-count {
+            font-weight: 600;
+            color: var(--secondary-color);
+            background: rgba(19, 136, 8, 0.1);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #E5E7EB;
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: #F9FAFB;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--success-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-details {
+            font-size: 0.9rem;
+            color: #6B7280;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: #9CA3AF;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #6B7280;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #D1D5DB;
+            margin-bottom: 1rem;
+        }
+
+        .back-button {
+            background: var(--accent-color);
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #000066;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .vehicle-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .vehicle-type {
+            background: #F3F4F6;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .vehicle-type-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .vehicle-type-name {
+            font-size: 0.8rem;
+            color: #6B7280;
+            text-transform: uppercase;
+            margin-top: 0.25rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-traffic-light icon"></i>
+                Live Traffic Monitor
+            </h1>
+            <a href="/admin/dashboard" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="dashboard-grid">
+            <div class="stats-card">
+                <h3>Vehicles Today</h3>
+                <div class="stats-number" th:text="${trafficData?.totalVehiclesToday ?: 0}">0</div>
+                <div class="stats-description">Total vehicles processed</div>
+            </div>
+            <div class="stats-card">
+                <h3>Active Vehicles</h3>
+                <div class="stats-number" th:text="${trafficData?.activeVehicleCount ?: 0}">0</div>
+                <div class="stats-description">Unique vehicles today</div>
+            </div>
+            <div class="stats-card">
+                <h3>Recent Activity</h3>
+                <div class="stats-number" th:text="${trafficData?.recentActivityCount ?: 0}">0</div>
+                <div class="stats-description">Last 2 hours</div>
+            </div>
+            <div class="stats-card">
+                <h3>Last Updated</h3>
+                <div class="stats-number" style="font-size: 1.2rem;" th:text="${#temporals.format(currentTime, 'HH:mm:ss')}">--:--:--</div>
+                <div class="stats-description" th:text="${#temporals.format(currentTime, 'dd/MM/yyyy')}">Today</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Traffic Distribution -->
+            <div class="traffic-chart">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-road"></i>
+                        Traffic by Toll Plaza
+                    </h2>
+                    <button class="refresh-btn" onclick="refreshTrafficData()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+                
+                <div th:if="${trafficData?.trafficByPlaza != null and !trafficData.trafficByPlaza.isEmpty()}">
+                    <div class="plaza-list">
+                        <div class="plaza-item" th:each="plaza : ${trafficData.trafficByPlaza}">
+                            <span class="plaza-name" th:text="${plaza.key}">Plaza Name</span>
+                            <span class="plaza-count" th:text="${plaza.value} + ' vehicles'">0 vehicles</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${trafficData?.trafficByPlaza == null or trafficData.trafficByPlaza.isEmpty()}" class="empty-state">
+                    <i class="fas fa-road"></i>
+                    <h3>No Traffic Data</h3>
+                    <p>No vehicle traffic recorded today. Data will appear when users make toll payments.</p>
+                </div>
+
+                <!-- Vehicle Types -->
+                <div style="margin-top: 2rem;">
+                    <h3 style="margin-bottom: 1rem; color: var(--accent-color);">Vehicle Type Distribution</h3>
+                    <div class="vehicle-types">
+                        <div class="vehicle-type" th:if="${trafficData?.vehicleTypeDistribution?.CAR != null}">
+                            <div class="vehicle-type-count" th:text="${trafficData.vehicleTypeDistribution.CAR}">0</div>
+                            <div class="vehicle-type-name">Cars</div>
+                        </div>
+                        <div class="vehicle-type" th:if="${trafficData?.vehicleTypeDistribution?.TRUCK != null}">
+                            <div class="vehicle-type-count" th:text="${trafficData.vehicleTypeDistribution.TRUCK}">0</div>
+                            <div class="vehicle-type-name">Trucks</div>
+                        </div>
+                        <div class="vehicle-type" th:if="${trafficData?.vehicleTypeDistribution?.MOTORCYCLE != null}">
+                            <div class="vehicle-type-count" th:text="${trafficData.vehicleTypeDistribution.MOTORCYCLE}">0</div>
+                            <div class="vehicle-type-name">Motorcycles</div>
+                        </div>
+                        <div class="vehicle-type" th:if="${trafficData?.vehicleTypeDistribution?.BUS != null}">
+                            <div class="vehicle-type-count" th:text="${trafficData.vehicleTypeDistribution.BUS}">0</div>
+                            <div class="vehicle-type-name">Buses</div>
+                        </div>
+                        <div class="vehicle-type" th:if="${trafficData?.vehicleTypeDistribution?.AUTO_RICKSHAW != null}">
+                            <div class="vehicle-type-count" th:text="${trafficData.vehicleTypeDistribution.AUTO_RICKSHAW}">0</div>
+                            <div class="vehicle-type-name">Auto</div>
+                        </div>
+                    </div>
+                    
+                    <div th:if="${trafficData?.vehicleTypeDistribution == null or trafficData.vehicleTypeDistribution.isEmpty()}" class="empty-state">
+                        <p>No vehicle type data available</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity Feed -->
+            <div class="activity-feed">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-clock"></i>
+                        Recent Activity
+                    </h2>
+                </div>
+                
+                <div th:if="${trafficData?.recentActivity != null and !trafficData.recentActivity.isEmpty()}">
+                    <div class="activity-item" th:each="activity : ${trafficData.recentActivity}">
+                        <div class="activity-icon">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-title" th:text="${activity.vehicle?.licensePlate ?: 'Unknown Vehicle'}">Vehicle</div>
+                            <div class="activity-details">
+                                <span th:text="${activity.tollPlaza?.name ?: 'Direct Payment'}">Plaza</span> • 
+                                <span th:text="'₹' + ${activity.amount}">₹0</span> • 
+                                <span th:text="${activity.paymentStatus}">Status</span>
+                            </div>
+                        </div>
+                        <div class="activity-time" th:text="${#temporals.format(activity.transactionTime, 'HH:mm')}">--:--</div>
+                    </div>
+                </div>
+                
+                <div th:if="${trafficData?.recentActivity == null or trafficData.recentActivity.isEmpty()}" class="empty-state">
+                    <i class="fas fa-clock"></i>
+                    <h3>No Recent Activity</h3>
+                    <p>No recent toll transactions. Activity will appear when users make payments.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh every 30 seconds
+        let refreshInterval;
+        
+        function startAutoRefresh() {
+            refreshInterval = setInterval(refreshTrafficData, 30000);
+        }
+        
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        }
+        
+        async function refreshTrafficData() {
+            try {
+                // Show loading state
+                const refreshBtn = document.querySelector('.refresh-btn');
+                const originalText = refreshBtn.innerHTML;
+                refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+                refreshBtn.disabled = true;
+                
+                // Reload the page to get fresh data
+                window.location.reload();
+                
+            } catch (error) {
+                console.error('Failed to refresh traffic data:', error);
+                
+                // Reset button state
+                const refreshBtn = document.querySelector('.refresh-btn');
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+                refreshBtn.disabled = false;
+                
+                // Show error message
+                alert('Failed to refresh data. Please try again.');
+            }
+        }
+        
+        // Start auto-refresh on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            startAutoRefresh();
+        });
+        
+        // Stop auto-refresh when page is hidden
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                stopAutoRefresh();
+            } else {
+                startAutoRefresh();
+            }
+        });
+        
+        // Stop auto-refresh before page unload
+        window.addEventListener('beforeunload', function() {
+            stopAutoRefresh();
+        });
+    </script>
+</body>
+</html>

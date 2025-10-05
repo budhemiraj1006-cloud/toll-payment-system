@@ -21,10 +21,11 @@ import com.example.toll_plaza_system.repository.VehicleRepository;
 import com.example.toll_plaza_system.repository.RoleRepository;
 import com.example.toll_plaza_system.entity.Role;
 import org.springframework.transaction.annotation.Transactional;
-// Removed Administrator table system - using single User table approach
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Component
-@org.springframework.core.annotation.Order(2) // Run after ForceCreateAdminComponent
+@org.springframework.core.annotation.Order(2) 
 public class DataInitializationComponent implements CommandLineRunner {
     
     @Autowired
@@ -47,8 +48,13 @@ public class DataInitializationComponent implements CommandLineRunner {
     
     @Autowired
     private RoleRepository roleRepository;
+    
+    @Autowired
+    private com.example.toll_plaza_system.repository.SupportTicketRepository supportTicketRepository;
+    
+    @Autowired
+    private com.example.toll_plaza_system.repository.TicketResponseRepository ticketResponseRepository;
 
-    // Removed AdministratorRepository - using unified User table
 
     @Autowired(required = false)
     private WebServerApplicationContext webServerApplicationContext;
@@ -58,7 +64,6 @@ public class DataInitializationComponent implements CommandLineRunner {
         System.out.println("🚀 Starting Data Initialization...");
         
         try {
-            // Check if data already exists
             long userCount = userRepository.count();
             long tollPlazaCount = tollPlazaRepository.count();
             
@@ -70,8 +75,8 @@ public class DataInitializationComponent implements CommandLineRunner {
             
             if (userCount == 0 || tollPlazaCount == 0) {
                 System.out.println("🔄 Initializing test data...");
-                initializeTestData();
-                System.out.println("✅ Test data initialized successfully!");
+                initializeTestData();  
+                System.out.println("ℹ️  Test data initialization completed.");
             } else {
                 System.out.println("ℹ️  Data already exists, skipping initialization.");
             }
@@ -87,7 +92,6 @@ public class DataInitializationComponent implements CommandLineRunner {
     
     @Transactional
     private void initializeTestData() {
-        // Create Roles first if they don't exist
         System.out.println("  🏷️ Creating roles...");
         Role userRole = roleRepository.findByName("ROLE_USER").orElse(null);
         Role adminRole = roleRepository.findByName("ROLE_ADMIN").orElse(null);
@@ -105,8 +109,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         }
         
         System.out.println("  📝 Creating users...");
-        
-        // Create single admin user using email as username - Miraj Budhe's exclusive account
+
         User adminUser = null;
         if (!userRepository.existsByUsername("budhemiraj26@gmail.com")) {
             adminUser = new User("budhemiraj26@gmail.com", passwordEncoder.encode("india@11"), "budhemiraj26@gmail.com", "Miraj Manoj Budhe");
@@ -117,31 +120,30 @@ public class DataInitializationComponent implements CommandLineRunner {
             adminUser = userRepository.findByUsername("budhemiraj26@gmail.com").orElse(null);
             System.out.println("    ⚠️ Admin account for Miraj Budhe already exists - using existing account");
         }
-        
-        // Create regular users
+
         User user1 = new User("johndoe", passwordEncoder.encode("password123"), "john.doe@email.com", "John Doe");
         User user2 = new User("janesmith", passwordEncoder.encode("password123"), "jane.smith@email.com", "Jane Smith");
         User user3 = new User("mikejohnson", passwordEncoder.encode("password123"), "mike.johnson@email.com", "Mike Johnson");
+
+        User testUser = new User("budhemiraj1006", passwordEncoder.encode("testpassword123"), "budhemiraj1006@gmail.com", "Miraj Test Account");
+        testUser.setEnabled(true);
         
         user1 = userRepository.save(user1);
         user2 = userRepository.save(user2);
         user3 = userRepository.save(user3);
-        
-        // Assign roles to users (using the roles created above)
+        testUser = userRepository.save(testUser);
+
         System.out.println("  👤 Assigning roles to users...");
-        
-        // Re-fetch roles to ensure they're attached to the current session
+
         Role freshUserRole = roleRepository.findByName("ROLE_USER").orElse(userRole);
         Role freshAdminRole = roleRepository.findByName("ROLE_ADMIN").orElse(adminRole);
-        
-        // Assign ROLE_ADMIN to the single admin user (Miraj Budhe)
+
         if (freshAdminRole != null && adminUser != null) {
             adminUser.getRoles().clear();
             adminUser.getRoles().add(freshAdminRole);
             System.out.println("    ✅ Assigned ROLE_ADMIN to Miraj Budhe's admin account");
         }
-        
-        // Assign ROLE_USER to regular users
+
         if (freshUserRole != null) {
             user1.getRoles().clear();
             user1.getRoles().add(freshUserRole);
@@ -149,21 +151,20 @@ public class DataInitializationComponent implements CommandLineRunner {
             user2.getRoles().add(freshUserRole);
             user3.getRoles().clear();
             user3.getRoles().add(freshUserRole);
+            testUser.getRoles().clear();
+            testUser.getRoles().add(freshUserRole);
         }
-        
-        // Save all users with their roles
+
         if (adminUser != null) userRepository.save(adminUser);
         userRepository.save(user1);
         userRepository.save(user2);
         userRepository.save(user3);
+        userRepository.save(testUser);
         System.out.println("    ✅ Created " + userRepository.count() + " users with roles");
         
         System.out.println("  🏢 Creating comprehensive Maharashtra toll plazas...");
-        // Create comprehensive Maharashtra Toll Plazas with other major Indian toll plazas
-        
-        // === MAHARASHTRA TOLL PLAZAS ===
-        
-        // Mumbai-Pune Expressway
+
+
         TollPlaza tollPlaza1 = new TollPlaza("Khandala Toll Plaza", "Khandala, Maharashtra", "Mumbai-Pune Expressway");
         tollPlaza1.setRate(new BigDecimal("145.00"));
         tollPlaza1.setState("Maharashtra");
@@ -175,8 +176,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza3 = new TollPlaza("Khalapur Toll Plaza", "Khalapur, Maharashtra", "Mumbai-Pune Expressway");
         tollPlaza3.setRate(new BigDecimal("135.00"));
         tollPlaza3.setState("Maharashtra");
-        
-        // Pune-Nashik Highway
+
         TollPlaza tollPlaza4 = new TollPlaza("Khed Toll Plaza", "Khed, Maharashtra", "NH-50");
         tollPlaza4.setRate(new BigDecimal("65.00"));
         tollPlaza4.setState("Maharashtra");
@@ -184,8 +184,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza5 = new TollPlaza("Narayangaon Toll Plaza", "Narayangaon, Maharashtra", "NH-50");
         tollPlaza5.setRate(new BigDecimal("60.00"));
         tollPlaza5.setState("Maharashtra");
-        
-        // Mumbai-Goa Highway
+
         TollPlaza tollPlaza6 = new TollPlaza("Mahad Toll Plaza", "Mahad, Maharashtra", "NH-66");
         tollPlaza6.setRate(new BigDecimal("85.00"));
         tollPlaza6.setState("Maharashtra");
@@ -193,8 +192,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza7 = new TollPlaza("Chiplun Toll Plaza", "Chiplun, Maharashtra", "NH-66");
         tollPlaza7.setRate(new BigDecimal("75.00"));
         tollPlaza7.setState("Maharashtra");
-        
-        // Pune-Solapur Highway
+
         TollPlaza tollPlaza8 = new TollPlaza("Yavat Toll Plaza", "Yavat, Maharashtra", "NH-65");
         tollPlaza8.setRate(new BigDecimal("55.00"));
         tollPlaza8.setState("Maharashtra");
@@ -202,8 +200,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza9 = new TollPlaza("Osmanabad Toll Plaza", "Osmanabad, Maharashtra", "NH-65");
         tollPlaza9.setRate(new BigDecimal("50.00"));
         tollPlaza9.setState("Maharashtra");
-        
-        // Nagpur-Hyderabad Highway
+ 
         TollPlaza tollPlaza10 = new TollPlaza("Wardha Toll Plaza", "Wardha, Maharashtra", "NH-44");
         tollPlaza10.setRate(new BigDecimal("65.00"));
         tollPlaza10.setState("Maharashtra");
@@ -211,8 +208,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza11 = new TollPlaza("Yavatmal Toll Plaza", "Yavatmal, Maharashtra", "NH-44");
         tollPlaza11.setRate(new BigDecimal("60.00"));
         tollPlaza11.setState("Maharashtra");
-        
-        // Mumbai-Ahmedabad Highway
+
         TollPlaza tollPlaza12 = new TollPlaza("Bhiwandi Toll Plaza", "Bhiwandi, Maharashtra", "NH-48");
         tollPlaza12.setRate(new BigDecimal("90.00"));
         tollPlaza12.setState("Maharashtra");
@@ -220,8 +216,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza13 = new TollPlaza("Dahisar Toll Plaza", "Dahisar, Maharashtra", "NH-48");
         tollPlaza13.setRate(new BigDecimal("95.00"));
         tollPlaza13.setState("Maharashtra");
-        
-        // Aurangabad-Jalna Highway
+
         TollPlaza tollPlaza14 = new TollPlaza("Aurangabad Toll Plaza", "Aurangabad, Maharashtra", "NH-211");
         tollPlaza14.setRate(new BigDecimal("45.00"));
         tollPlaza14.setState("Maharashtra");
@@ -229,60 +224,48 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza15 = new TollPlaza("Jalna Toll Plaza", "Jalna, Maharashtra", "NH-211");
         tollPlaza15.setRate(new BigDecimal("40.00"));
         tollPlaza15.setState("Maharashtra");
-        
-        // Kolhapur-Belgaum Highway
+
         TollPlaza tollPlaza16 = new TollPlaza("Kolhapur Toll Plaza", "Kolhapur, Maharashtra", "NH-4");
         tollPlaza16.setRate(new BigDecimal("55.00"));
         tollPlaza16.setState("Maharashtra");
-        
-        // Satara-Koregaon Highway
+
         TollPlaza tollPlaza17 = new TollPlaza("Satara Toll Plaza", "Satara, Maharashtra", "NH-4");
         tollPlaza17.setRate(new BigDecimal("50.00"));
         tollPlaza17.setState("Maharashtra");
-        
-        // Nashik-Aurangabad Highway
+
         TollPlaza tollPlaza18 = new TollPlaza("Sinner Toll Plaza", "Sinner, Maharashtra", "NH-60");
         tollPlaza18.setRate(new BigDecimal("45.00"));
         tollPlaza18.setState("Maharashtra");
-        
-        // Nagpur-Amravati Highway
+
         TollPlaza tollPlaza19 = new TollPlaza("Amravati Toll Plaza", "Amravati, Maharashtra", "NH-53");
         tollPlaza19.setRate(new BigDecimal("50.00"));
         tollPlaza19.setState("Maharashtra");
-        
-        // Mumbai-Nashik Highway
+
         TollPlaza tollPlaza20 = new TollPlaza("Kasara Toll Plaza", "Kasara, Maharashtra", "NH-160");
         tollPlaza20.setRate(new BigDecimal("70.00"));
         tollPlaza20.setState("Maharashtra");
-        
-        // === OTHER MAJOR INDIAN TOLL PLAZAS ===
-        
-        // Delhi-Jaipur Highway
+
+
         TollPlaza tollPlaza21 = new TollPlaza("Gurgaon Toll Plaza", "Gurgaon, Haryana", "NH-8");
         tollPlaza21.setRate(new BigDecimal("95.00"));
         tollPlaza21.setState("Haryana");
-        
-        // Chennai-Bangalore Highway
+
         TollPlaza tollPlaza22 = new TollPlaza("Hosur Toll Plaza", "Hosur, Tamil Nadu", "NH-44");
         tollPlaza22.setRate(new BigDecimal("85.00"));
         tollPlaza22.setState("Tamil Nadu");
-        
-        // Delhi-Agra Highway
+
         TollPlaza tollPlaza23 = new TollPlaza("Palwal Toll Plaza", "Palwal, Haryana", "Yamuna Expressway");
         tollPlaza23.setRate(new BigDecimal("120.00"));
         tollPlaza23.setState("Haryana");
-        
-        // Ahmedabad-Vadodara Expressway
+
         TollPlaza tollPlaza24 = new TollPlaza("Nadiad Toll Plaza", "Nadiad, Gujarat", "NH-8");
         tollPlaza24.setRate(new BigDecimal("75.00"));
         tollPlaza24.setState("Gujarat");
-        
-        // Lucknow-Agra Expressway
+
         TollPlaza tollPlaza25 = new TollPlaza("Sultanpur Toll Plaza", "Sultanpur, Uttar Pradesh", "Lucknow-Agra Expressway");
         tollPlaza25.setRate(new BigDecimal("100.00"));
         tollPlaza25.setState("Uttar Pradesh");
-        
-        // === ADDITIONAL MAHARASHTRA TOLL PLAZAS ===
+
         TollPlaza tollPlaza26 = new TollPlaza("Vashi Toll Plaza", "Vashi, Maharashtra", "NH-4");
         tollPlaza26.setRate(new BigDecimal("75.00"));
         tollPlaza26.setState("Maharashtra");
@@ -322,8 +305,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza35 = new TollPlaza("Nashik Toll Plaza", "Nashik, Maharashtra", "NH-50");
         tollPlaza35.setRate(new BigDecimal("60.00"));
         tollPlaza35.setState("Maharashtra");
-        
-        // === DELHI NCR & NORTH INDIA TOLL PLAZAS ===
+
         TollPlaza tollPlaza36 = new TollPlaza("DND Flyway", "Noida, Uttar Pradesh", "DND Flyway");
         tollPlaza36.setRate(new BigDecimal("28.00"));
         tollPlaza36.setState("Uttar Pradesh");
@@ -395,8 +377,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza53 = new TollPlaza("Amritsar Toll Plaza", "Amritsar, Punjab", "NH-1");
         tollPlaza53.setRate(new BigDecimal("65.00"));
         tollPlaza53.setState("Punjab");
-        
-        // === GUJARAT TOLL PLAZAS ===
+ 
         TollPlaza tollPlaza54 = new TollPlaza("Ahmedabad Toll Plaza", "Ahmedabad, Gujarat", "NH-8");
         tollPlaza54.setRate(new BigDecimal("70.00"));
         tollPlaza54.setState("Gujarat");
@@ -452,8 +433,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza67 = new TollPlaza("Ankleshwar Toll Plaza", "Ankleshwar, Gujarat", "NH-8");
         tollPlaza67.setRate(new BigDecimal("45.00"));
         tollPlaza67.setState("Gujarat");
-        
-        // === RAJASTHAN TOLL PLAZAS ===
+
         TollPlaza tollPlaza68 = new TollPlaza("Jaipur Toll Plaza", "Jaipur, Rajasthan", "NH-8");
         tollPlaza68.setRate(new BigDecimal("85.00"));
         tollPlaza68.setState("Rajasthan");
@@ -493,8 +473,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza77 = new TollPlaza("Bhilwara Toll Plaza", "Bhilwara, Rajasthan", "NH-79");
         tollPlaza77.setRate(new BigDecimal("55.00"));
         tollPlaza77.setState("Rajasthan");
-        
-        // === MADHYA PRADESH TOLL PLAZAS ===
+
         TollPlaza tollPlaza78 = new TollPlaza("Bhopal Toll Plaza", "Bhopal, Madhya Pradesh", "NH-46");
         tollPlaza78.setRate(new BigDecimal("70.00"));
         tollPlaza78.setState("Madhya Pradesh");
@@ -534,8 +513,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza87 = new TollPlaza("Rewa Toll Plaza", "Rewa, Madhya Pradesh", "NH-7");
         tollPlaza87.setRate(new BigDecimal("50.00"));
         tollPlaza87.setState("Madhya Pradesh");
-        
-        // === KARNATAKA TOLL PLAZAS ===
+
         TollPlaza tollPlaza88 = new TollPlaza("Bangalore Toll Plaza", "Bangalore, Karnataka", "NH-4");
         tollPlaza88.setRate(new BigDecimal("90.00"));
         tollPlaza88.setState("Karnataka");
@@ -575,8 +553,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza97 = new TollPlaza("Davangere Toll Plaza", "Davangere, Karnataka", "NH-4");
         tollPlaza97.setRate(new BigDecimal("50.00"));
         tollPlaza97.setState("Karnataka");
-        
-        // === TAMIL NADU TOLL PLAZAS ===
+
         TollPlaza tollPlaza98 = new TollPlaza("Chennai Toll Plaza", "Chennai, Tamil Nadu", "NH-5");
         tollPlaza98.setRate(new BigDecimal("95.00"));
         tollPlaza98.setState("Tamil Nadu");
@@ -616,8 +593,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza107 = new TollPlaza("Kanchipuram Toll Plaza", "Kanchipuram, Tamil Nadu", "NH-4");
         tollPlaza107.setRate(new BigDecimal("55.00"));
         tollPlaza107.setState("Tamil Nadu");
-        
-        // === ANDHRA PRADESH & TELANGANA TOLL PLAZAS ===
+
         TollPlaza tollPlaza108 = new TollPlaza("Hyderabad Toll Plaza", "Hyderabad, Telangana", "NH-44");
         tollPlaza108.setRate(new BigDecimal("85.00"));
         tollPlaza108.setState("Telangana");
@@ -657,8 +633,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza117 = new TollPlaza("Anantapur Toll Plaza", "Anantapur, Andhra Pradesh", "NH-44");
         tollPlaza117.setRate(new BigDecimal("60.00"));
         tollPlaza117.setState("Andhra Pradesh");
-        
-        // === KERALA TOLL PLAZAS ===
+
         TollPlaza tollPlaza118 = new TollPlaza("Kochi Toll Plaza", "Kochi, Kerala", "NH-47");
         tollPlaza118.setRate(new BigDecimal("75.00"));
         tollPlaza118.setState("Kerala");
@@ -698,8 +673,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza127 = new TollPlaza("Malappuram Toll Plaza", "Malappuram, Kerala", "NH-17");
         tollPlaza127.setRate(new BigDecimal("50.00"));
         tollPlaza127.setState("Kerala");
-        
-        // === WEST BENGAL & EAST INDIA TOLL PLAZAS ===
+
         TollPlaza tollPlaza128 = new TollPlaza("Kolkata Toll Plaza", "Kolkata, West Bengal", "NH-2");
         tollPlaza128.setRate(new BigDecimal("45.00"));
         tollPlaza128.setState("West Bengal");
@@ -731,8 +705,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza135 = new TollPlaza("Krishnanagar Toll Plaza", "Krishnanagar, West Bengal", "NH-34");
         tollPlaza135.setRate(new BigDecimal("45.00"));
         tollPlaza135.setState("West Bengal");
-        
-        // === ODISHA TOLL PLAZAS ===
+
         TollPlaza tollPlaza136 = new TollPlaza("Bhubaneswar Toll Plaza", "Bhubaneswar, Odisha", "NH-16");
         tollPlaza136.setRate(new BigDecimal("70.00"));
         tollPlaza136.setState("Odisha");
@@ -756,8 +729,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza141 = new TollPlaza("Sambalpur Toll Plaza", "Sambalpur, Odisha", "NH-6");
         tollPlaza141.setRate(new BigDecimal("55.00"));
         tollPlaza141.setState("Odisha");
-        
-        // === BIHAR & JHARKHAND TOLL PLAZAS ===
+
         TollPlaza tollPlaza142 = new TollPlaza("Patna Toll Plaza", "Patna, Bihar", "NH-31");
         tollPlaza142.setRate(new BigDecimal("65.00"));
         tollPlaza142.setState("Bihar");
@@ -789,8 +761,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza149 = new TollPlaza("Bokaro Toll Plaza", "Bokaro, Jharkhand", "NH-18");
         tollPlaza149.setRate(new BigDecimal("55.00"));
         tollPlaza149.setState("Jharkhand");
-        
-        // === ASSAM & NORTHEAST TOLL PLAZAS ===
+
         TollPlaza tollPlaza150 = new TollPlaza("Guwahati Toll Plaza", "Guwahati, Assam", "NH-37");
         tollPlaza150.setRate(new BigDecimal("75.00"));
         tollPlaza150.setState("Assam");
@@ -814,8 +785,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza155 = new TollPlaza("Nagaon Toll Plaza", "Nagaon, Assam", "NH-37");
         tollPlaza155.setRate(new BigDecimal("50.00"));
         tollPlaza155.setState("Assam");
-        
-        // === HIMACHAL PRADESH & UTTARAKHAND TOLL PLAZAS ===
+
         TollPlaza tollPlaza156 = new TollPlaza("Shimla Toll Plaza", "Shimla, Himachal Pradesh", "NH-5");
         tollPlaza156.setRate(new BigDecimal("85.00"));
         tollPlaza156.setState("Himachal Pradesh");
@@ -847,8 +817,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza163 = new TollPlaza("Nainital Toll Plaza", "Nainital, Uttarakhand", "NH-87");
         tollPlaza163.setRate(new BigDecimal("80.00"));
         tollPlaza163.setState("Uttarakhand");
-        
-        // === JAMMU & KASHMIR TOLL PLAZAS ===
+
         TollPlaza tollPlaza164 = new TollPlaza("Jammu Toll Plaza", "Jammu, Jammu & Kashmir", "NH-44");
         tollPlaza164.setRate(new BigDecimal("95.00"));
         tollPlaza164.setState("Jammu & Kashmir");
@@ -864,8 +833,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         TollPlaza tollPlaza167 = new TollPlaza("Kathua Toll Plaza", "Kathua, Jammu & Kashmir", "NH-44");
         tollPlaza167.setRate(new BigDecimal("80.00"));
         tollPlaza167.setState("Jammu & Kashmir");
-        
-        // Save all toll plazas across all Indian states (1-167)
+
         tollPlaza1 = tollPlazaRepository.save(tollPlaza1);
         tollPlaza2 = tollPlazaRepository.save(tollPlaza2);
         tollPlaza3 = tollPlazaRepository.save(tollPlaza3);
@@ -891,8 +859,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza23 = tollPlazaRepository.save(tollPlaza23);
         tollPlaza24 = tollPlazaRepository.save(tollPlaza24);
         tollPlaza25 = tollPlazaRepository.save(tollPlaza25);
-        
-        // Save additional Maharashtra toll plazas (26-35)
+
         tollPlaza26 = tollPlazaRepository.save(tollPlaza26);
         tollPlaza27 = tollPlazaRepository.save(tollPlaza27);
         tollPlaza28 = tollPlazaRepository.save(tollPlaza28);
@@ -903,8 +870,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza33 = tollPlazaRepository.save(tollPlaza33);
         tollPlaza34 = tollPlazaRepository.save(tollPlaza34);
         tollPlaza35 = tollPlazaRepository.save(tollPlaza35);
-        
-        // Save Delhi NCR & North India toll plazas (36-53)
+
         tollPlaza36 = tollPlazaRepository.save(tollPlaza36);
         tollPlaza37 = tollPlazaRepository.save(tollPlaza37);
         tollPlaza38 = tollPlazaRepository.save(tollPlaza38);
@@ -923,8 +889,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza51 = tollPlazaRepository.save(tollPlaza51);
         tollPlaza52 = tollPlazaRepository.save(tollPlaza52);
         tollPlaza53 = tollPlazaRepository.save(tollPlaza53);
-        
-        // Save Gujarat toll plazas (54-67)
+
         tollPlaza54 = tollPlazaRepository.save(tollPlaza54);
         tollPlaza55 = tollPlazaRepository.save(tollPlaza55);
         tollPlaza56 = tollPlazaRepository.save(tollPlaza56);
@@ -939,8 +904,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza65 = tollPlazaRepository.save(tollPlaza65);
         tollPlaza66 = tollPlazaRepository.save(tollPlaza66);
         tollPlaza67 = tollPlazaRepository.save(tollPlaza67);
-        
-        // Save Rajasthan toll plazas (68-77)
+
         tollPlaza68 = tollPlazaRepository.save(tollPlaza68);
         tollPlaza69 = tollPlazaRepository.save(tollPlaza69);
         tollPlaza70 = tollPlazaRepository.save(tollPlaza70);
@@ -951,8 +915,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza75 = tollPlazaRepository.save(tollPlaza75);
         tollPlaza76 = tollPlazaRepository.save(tollPlaza76);
         tollPlaza77 = tollPlazaRepository.save(tollPlaza77);
-        
-        // Save Madhya Pradesh toll plazas (78-87)
+
         tollPlaza78 = tollPlazaRepository.save(tollPlaza78);
         tollPlaza79 = tollPlazaRepository.save(tollPlaza79);
         tollPlaza80 = tollPlazaRepository.save(tollPlaza80);
@@ -963,8 +926,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza85 = tollPlazaRepository.save(tollPlaza85);
         tollPlaza86 = tollPlazaRepository.save(tollPlaza86);
         tollPlaza87 = tollPlazaRepository.save(tollPlaza87);
-        
-        // Save Karnataka toll plazas (88-97)
+
         tollPlaza88 = tollPlazaRepository.save(tollPlaza88);
         tollPlaza89 = tollPlazaRepository.save(tollPlaza89);
         tollPlaza90 = tollPlazaRepository.save(tollPlaza90);
@@ -975,8 +937,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza95 = tollPlazaRepository.save(tollPlaza95);
         tollPlaza96 = tollPlazaRepository.save(tollPlaza96);
         tollPlaza97 = tollPlazaRepository.save(tollPlaza97);
-        
-        // Save Tamil Nadu toll plazas (98-107)
+
         tollPlaza98 = tollPlazaRepository.save(tollPlaza98);
         tollPlaza99 = tollPlazaRepository.save(tollPlaza99);
         tollPlaza100 = tollPlazaRepository.save(tollPlaza100);
@@ -987,8 +948,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza105 = tollPlazaRepository.save(tollPlaza105);
         tollPlaza106 = tollPlazaRepository.save(tollPlaza106);
         tollPlaza107 = tollPlazaRepository.save(tollPlaza107);
-        
-        // Save Andhra Pradesh & Telangana toll plazas (108-117)
+
         tollPlaza108 = tollPlazaRepository.save(tollPlaza108);
         tollPlaza109 = tollPlazaRepository.save(tollPlaza109);
         tollPlaza110 = tollPlazaRepository.save(tollPlaza110);
@@ -999,8 +959,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza115 = tollPlazaRepository.save(tollPlaza115);
         tollPlaza116 = tollPlazaRepository.save(tollPlaza116);
         tollPlaza117 = tollPlazaRepository.save(tollPlaza117);
-        
-        // Save Kerala toll plazas (118-127)
+
         tollPlaza118 = tollPlazaRepository.save(tollPlaza118);
         tollPlaza119 = tollPlazaRepository.save(tollPlaza119);
         tollPlaza120 = tollPlazaRepository.save(tollPlaza120);
@@ -1011,8 +970,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza125 = tollPlazaRepository.save(tollPlaza125);
         tollPlaza126 = tollPlazaRepository.save(tollPlaza126);
         tollPlaza127 = tollPlazaRepository.save(tollPlaza127);
-        
-        // Save West Bengal toll plazas (128-135)
+
         tollPlaza128 = tollPlazaRepository.save(tollPlaza128);
         tollPlaza129 = tollPlazaRepository.save(tollPlaza129);
         tollPlaza130 = tollPlazaRepository.save(tollPlaza130);
@@ -1021,16 +979,14 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza133 = tollPlazaRepository.save(tollPlaza133);
         tollPlaza134 = tollPlazaRepository.save(tollPlaza134);
         tollPlaza135 = tollPlazaRepository.save(tollPlaza135);
-        
-        // Save Odisha toll plazas (136-141)
+
         tollPlaza136 = tollPlazaRepository.save(tollPlaza136);
         tollPlaza137 = tollPlazaRepository.save(tollPlaza137);
         tollPlaza138 = tollPlazaRepository.save(tollPlaza138);
         tollPlaza139 = tollPlazaRepository.save(tollPlaza139);
         tollPlaza140 = tollPlazaRepository.save(tollPlaza140);
         tollPlaza141 = tollPlazaRepository.save(tollPlaza141);
-        
-        // Save Bihar & Jharkhand toll plazas (142-149)
+
         tollPlaza142 = tollPlazaRepository.save(tollPlaza142);
         tollPlaza143 = tollPlazaRepository.save(tollPlaza143);
         tollPlaza144 = tollPlazaRepository.save(tollPlaza144);
@@ -1039,16 +995,14 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza147 = tollPlazaRepository.save(tollPlaza147);
         tollPlaza148 = tollPlazaRepository.save(tollPlaza148);
         tollPlaza149 = tollPlazaRepository.save(tollPlaza149);
-        
-        // Save Assam & Northeast toll plazas (150-155)
+
         tollPlaza150 = tollPlazaRepository.save(tollPlaza150);
         tollPlaza151 = tollPlazaRepository.save(tollPlaza151);
         tollPlaza152 = tollPlazaRepository.save(tollPlaza152);
         tollPlaza153 = tollPlazaRepository.save(tollPlaza153);
         tollPlaza154 = tollPlazaRepository.save(tollPlaza154);
         tollPlaza155 = tollPlazaRepository.save(tollPlaza155);
-        
-        // Save Himachal Pradesh & Uttarakhand toll plazas (156-163)
+
         tollPlaza156 = tollPlazaRepository.save(tollPlaza156);
         tollPlaza157 = tollPlazaRepository.save(tollPlaza157);
         tollPlaza158 = tollPlazaRepository.save(tollPlaza158);
@@ -1057,8 +1011,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         tollPlaza161 = tollPlazaRepository.save(tollPlaza161);
         tollPlaza162 = tollPlazaRepository.save(tollPlaza162);
         tollPlaza163 = tollPlazaRepository.save(tollPlaza163);
-        
-        // Save Jammu & Kashmir toll plazas (164-167)
+
         tollPlaza164 = tollPlazaRepository.save(tollPlaza164);
         tollPlaza165 = tollPlazaRepository.save(tollPlaza165);
         tollPlaza166 = tollPlazaRepository.save(tollPlaza166);
@@ -1066,14 +1019,13 @@ public class DataInitializationComponent implements CommandLineRunner {
         System.out.println("    ✓ Created " + tollPlazaRepository.count() + " toll plazas");
         
         System.out.println("  🚗 Creating vehicles with Indian registration numbers...");
-        // Create Vehicles with realistic Indian license plates
-        Vehicle adminVehicle = new Vehicle("MH01AA0001", VehicleType.CAR, adminUser); // Admin's vehicle
-        Vehicle vehicle1 = new Vehicle("MH12AB1234", VehicleType.CAR, user1);         // Maharashtra
-        Vehicle vehicle2 = new Vehicle("MH14CD5678", VehicleType.TRUCK, user1);       // Maharashtra
-        Vehicle vehicle3 = new Vehicle("DL01EF9012", VehicleType.MOTORCYCLE, user2);  // Delhi
-        Vehicle vehicle4 = new Vehicle("KA05GH3456", VehicleType.CAR, user3);         // Karnataka
-        Vehicle vehicle5 = new Vehicle("TN09JK7890", VehicleType.BUS, user2);         // Tamil Nadu
-        Vehicle vehicle6 = new Vehicle("GJ01MN2345", VehicleType.AUTO_RICKSHAW, user3); // Gujarat
+        Vehicle adminVehicle = new Vehicle("MH01AA0001", VehicleType.CAR, adminUser); 
+        Vehicle vehicle1 = new Vehicle("MH12AB1234", VehicleType.CAR, user1);        
+        Vehicle vehicle2 = new Vehicle("MH14CD5678", VehicleType.TRUCK, user1);     
+        Vehicle vehicle3 = new Vehicle("DL01EF9012", VehicleType.MOTORCYCLE, user2);  
+        Vehicle vehicle4 = new Vehicle("KA05GH3456", VehicleType.CAR, user3);      
+        Vehicle vehicle5 = new Vehicle("TN09JK7890", VehicleType.BUS, user2);       
+        Vehicle vehicle6 = new Vehicle("GJ01MN2345", VehicleType.AUTO_RICKSHAW, user3); 
         
         adminVehicle = vehicleRepository.save(adminVehicle);
         vehicle1 = vehicleRepository.save(vehicle1);
@@ -1083,122 +1035,103 @@ public class DataInitializationComponent implements CommandLineRunner {
         vehicle5 = vehicleRepository.save(vehicle5);
         vehicle6 = vehicleRepository.save(vehicle6);
         System.out.println("    ✓ Created " + vehicleRepository.count() + " vehicles");
-        
-        // Create Toll Rates for the newly created plazas (so transactions can reference them)
+
         System.out.println("  🏷️ Skipping per-vehicle-type toll rates (Schema B uses flat plaza rate)");
         
         System.out.println("  💳 Creating sample transactions across Maharashtra and Indian toll plazas...");
-        // Create diverse transactions across different Maharashtra and Indian toll plazas
-        
-        // Maharashtra Toll Plazas transactions
-        // Khandala (Mumbai-Pune Expressway) - Car
+
         Transaction transaction1 = new Transaction(new BigDecimal("145.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user1, tollPlaza1, vehicle1);
         transaction1.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction1.setTransactionReference("TXN_" + System.currentTimeMillis() + "_001");
         transaction1.setPaymentMethod("UPI");
         transaction1.setPaymentGateway("RAZORPAY");
-        
-        // Talegaon (Mumbai-Pune Expressway) - Truck  
-        Transaction transaction2 = new Transaction(new BigDecimal("280.00"), // Higher rate for truck
+
+        Transaction transaction2 = new Transaction(new BigDecimal("280.00"), 
                 Transaction.TransactionType.TOLL_PAYMENT, user1, tollPlaza2, vehicle2);
         transaction2.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction2.setTransactionReference("TXN_" + System.currentTimeMillis() + "_002");
         transaction2.setPaymentMethod("CARD");
         transaction2.setPaymentGateway("STRIPE");
-        
-        // Khalapur (Mumbai-Pune Expressway) - Motorcycle
-        Transaction transaction3 = new Transaction(new BigDecimal("55.00"), // Lower rate for motorcycle
+
+        Transaction transaction3 = new Transaction(new BigDecimal("55.00"), 
                 Transaction.TransactionType.TOLL_PAYMENT, user2, tollPlaza3, vehicle3);
         transaction3.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction3.setTransactionReference("TXN_" + System.currentTimeMillis() + "_003");
         transaction3.setPaymentMethod("UPI");
         transaction3.setPaymentGateway("RAZORPAY");
-        
-        // Khed (Pune-Nashik Highway) - Car
+
         Transaction transaction4 = new Transaction(new BigDecimal("65.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user3, tollPlaza4, vehicle4);
         transaction4.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction4.setTransactionReference("TXN_" + System.currentTimeMillis() + "_004");
         transaction4.setPaymentMethod("WALLET");
         transaction4.setPaymentGateway("RAZORPAY");
-        
-        // Mahad (Mumbai-Goa Highway) - Bus
-        Transaction transaction5 = new Transaction(new BigDecimal("170.00"), // Bus rate
+
+        Transaction transaction5 = new Transaction(new BigDecimal("170.00"), 
                 Transaction.TransactionType.TOLL_PAYMENT, user2, tollPlaza6, vehicle5);
         transaction5.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction5.setTransactionReference("TXN_" + System.currentTimeMillis() + "_005");
         transaction5.setPaymentMethod("NET_BANKING");
         transaction5.setPaymentGateway("RAZORPAY");
-        
-        // Yavat (Pune-Solapur Highway) - Auto Rickshaw
-        Transaction transaction6 = new Transaction(new BigDecimal("22.00"), // Lower rate for auto
+
+        Transaction transaction6 = new Transaction(new BigDecimal("22.00"), 
                 Transaction.TransactionType.TOLL_PAYMENT, user3, tollPlaza8, vehicle6);
         transaction6.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction6.setTransactionReference("TXN_" + System.currentTimeMillis() + "_006");
         transaction6.setPaymentMethod("UPI");
         transaction6.setPaymentGateway("RAZORPAY");
-        
-        // Wardha (Nagpur-Hyderabad Highway) - Car
+
         Transaction transaction7 = new Transaction(new BigDecimal("65.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user1, tollPlaza10, vehicle1);
         transaction7.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction7.setTransactionReference("TXN_" + System.currentTimeMillis() + "_007");
         transaction7.setPaymentMethod("CARD");
         transaction7.setPaymentGateway("STRIPE");
-        
-        // Bhiwandi (Mumbai-Ahmedabad Highway) - Motorcycle
+
         Transaction transaction8 = new Transaction(new BigDecimal("36.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user2, tollPlaza12, vehicle3);
         transaction8.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction8.setTransactionReference("TXN_" + System.currentTimeMillis() + "_008");
         transaction8.setPaymentMethod("UPI");
         transaction8.setPaymentGateway("RAZORPAY");
-        
-        // Aurangabad (Aurangabad-Jalna Highway) - Car
+
         Transaction transaction9 = new Transaction(new BigDecimal("45.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user3, tollPlaza14, vehicle4);
         transaction9.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction9.setTransactionReference("TXN_" + System.currentTimeMillis() + "_009");
         transaction9.setPaymentMethod("WALLET");
         transaction9.setPaymentGateway("RAZORPAY");
-        
-        // Kolhapur (Kolhapur-Belgaum Highway) - Bus
+
         Transaction transaction10 = new Transaction(new BigDecimal("110.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user2, tollPlaza16, vehicle5);
         transaction10.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction10.setTransactionReference("TXN_" + System.currentTimeMillis() + "_010");
         transaction10.setPaymentMethod("NET_BANKING");
         transaction10.setPaymentGateway("RAZORPAY");
-        
-        // Kasara (Mumbai-Nashik Highway) - Auto Rickshaw
+  
         Transaction transaction11 = new Transaction(new BigDecimal("28.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user1, tollPlaza20, vehicle6);
         transaction11.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction11.setTransactionReference("TXN_" + System.currentTimeMillis() + "_011");
         transaction11.setPaymentMethod("UPI");
         transaction11.setPaymentGateway("RAZORPAY");
-        
-        // Other Indian Toll Plazas
-        // Gurgaon (Delhi-Jaipur Highway) - Car
+
         Transaction transaction12 = new Transaction(new BigDecimal("95.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user3, tollPlaza21, vehicle1);
         transaction12.setPaymentStatus(Transaction.PaymentStatus.COMPLETED);
         transaction12.setTransactionReference("TXN_" + System.currentTimeMillis() + "_012");
         transaction12.setPaymentMethod("CARD");
         transaction12.setPaymentGateway("STRIPE");
-        
-        // Add some PENDING and FAILED transactions for comprehensive testing
-        
-        // PENDING transaction
+
+
         Transaction transaction13 = new Transaction(new BigDecimal("85.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user1, tollPlaza22, vehicle4);
         transaction13.setPaymentStatus(Transaction.PaymentStatus.PENDING);
         transaction13.setTransactionReference("TXN_" + System.currentTimeMillis() + "_013");
         transaction13.setPaymentMethod("UPI");
         transaction13.setPaymentGateway("RAZORPAY");
-        
-        // FAILED transaction
+
         Transaction transaction14 = new Transaction(new BigDecimal("120.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user2, tollPlaza23, vehicle1);
         transaction14.setPaymentStatus(Transaction.PaymentStatus.FAILED);
@@ -1206,8 +1139,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         transaction14.setPaymentMethod("CARD");
         transaction14.setPaymentGateway("STRIPE");
         transaction14.setFailureReason("Insufficient funds");
-        
-        // Another PENDING transaction
+
         Transaction transaction15 = new Transaction(new BigDecimal("75.00"),
                 Transaction.TransactionType.TOLL_PAYMENT, user3, tollPlaza24, vehicle2);
         transaction15.setPaymentStatus(Transaction.PaymentStatus.PENDING);
@@ -1231,13 +1163,15 @@ public class DataInitializationComponent implements CommandLineRunner {
         transactionRepository.save(transaction14);
         transactionRepository.save(transaction15);
         System.out.println("    ✓ Created " + transactionRepository.count() + " transactions");
+        
+        System.out.println("  🎫 Creating sample support tickets...");
+        createSampleSupportTickets();
     }
     
     private void printTestData() {
         System.out.println("\n📊 DATABASE RELATIONSHIPS VERIFICATION:");
         System.out.println("==========================================");
-        
-        // Print Users with their vehicles
+
         System.out.println("👥 USERS AND THEIR VEHICLES:");
         userRepository.findAll().forEach(user -> {
             System.out.println("User: " + user.getFullName() + " (" + user.getEmail() + ")");
@@ -1246,15 +1180,13 @@ public class DataInitializationComponent implements CommandLineRunner {
                                  " (" + vehicle.getVehicleType() + ")");
             });
         });
-        
-        // Print Toll Plazas with toll rates count
+
         System.out.println("\n🏢 TOLL PLAZAS:");
         tollPlazaRepository.findAll().forEach(tollPlaza -> {
             System.out.println("Toll Plaza: " + tollPlaza.getName() + 
                              " | Rate: ₹" + (tollPlaza.getRate() != null ? tollPlaza.getRate() : BigDecimal.ZERO));
         });
-        
-        // Print Recent Transactions
+
         System.out.println("\n💳 RECENT TRANSACTIONS:");
         transactionRepository.findAll().forEach(transaction -> {
             Long vehicleId = transaction.getVehicle() != null ? transaction.getVehicle().getId() : null;
@@ -1294,5 +1226,174 @@ public class DataInitializationComponent implements CommandLineRunner {
         System.out.println("GET " + base + "/api/transactions");
         System.out.println("GET " + base + "/api/transactions/user/1");
         System.out.println("========================\n");
+    }
+    
+    private void createSampleSupportTickets() {
+        try {
+            long existingTickets = supportTicketRepository.count();
+            if (existingTickets > 0) {
+                System.out.println("    ⚠️ Support tickets already exist (" + existingTickets + "), skipping creation.");
+                return;
+            }
+
+            List<User> users = userRepository.findAll();
+            if (users.isEmpty()) {
+                System.out.println("    ❌ No users found, cannot create support tickets.");
+                return;
+            }
+
+            List<TollPlaza> plazas = tollPlazaRepository.findAll();
+            
+            User user1 = users.stream().filter(u -> "johndoe".equals(u.getUsername())).findFirst().orElse(users.get(0));
+            User user2 = users.stream().filter(u -> "janesmith".equals(u.getUsername())).findFirst().orElse(users.get(0));
+            User user3 = users.stream().filter(u -> "mikejohnson".equals(u.getUsername())).findFirst().orElse(users.get(0));
+
+            com.example.toll_plaza_system.entity.SupportTicket ticket1 = new com.example.toll_plaza_system.entity.SupportTicket();
+            ticket1.setTicketNumber("TPS000001");
+            ticket1.setUser(user1);
+            ticket1.setProblemCategory("payment_failure");
+            ticket1.setProblemTitle("Payment deducted but toll gate didn't open");
+            ticket1.setProblemDescription("I was charged Rs. 145 for Mumbai-Pune Expressway toll but the gate didn't open. The transaction shows as successful in my bank statement but I had to pay again at the toll plaza. Please refund the duplicate charge.");
+            ticket1.setTransactionId("TXN_001_DUPLICATE");
+            ticket1.setAmountInvolved(new BigDecimal("145.00"));
+            ticket1.setPriority(com.example.toll_plaza_system.entity.SupportTicket.TicketPriority.HIGH);
+            ticket1.setStatus(com.example.toll_plaza_system.entity.SupportTicket.TicketStatus.OPEN);
+            if (!plazas.isEmpty()) {
+                ticket1.setTollPlaza(plazas.get(0)); 
+            }
+            ticket1 = supportTicketRepository.save(ticket1);
+
+            com.example.toll_plaza_system.entity.SupportTicket ticket2 = new com.example.toll_plaza_system.entity.SupportTicket();
+            ticket2.setTicketNumber("TPS000002");
+            ticket2.setUser(user2);
+            ticket2.setProblemCategory("wallet_issues");
+            ticket2.setProblemTitle("Wallet balance not updated after recharge");
+            ticket2.setProblemDescription("I added Rs. 1000 to my wallet 2 hours ago but the balance is still showing as Rs. 50. The money has been debited from my bank account. Transaction ID: WALLET_RECHARGE_001");
+            ticket2.setTransactionId("WALLET_RECHARGE_001");
+            ticket2.setAmountInvolved(new BigDecimal("1000.00"));
+            ticket2.setPriority(com.example.toll_plaza_system.entity.SupportTicket.TicketPriority.MEDIUM);
+            ticket2.setStatus(com.example.toll_plaza_system.entity.SupportTicket.TicketStatus.IN_PROGRESS);
+            ticket2.setAdminNotes("Under investigation by payments team");
+            ticket2 = supportTicketRepository.save(ticket2);
+
+            com.example.toll_plaza_system.entity.TicketResponse response1 = new com.example.toll_plaza_system.entity.TicketResponse();
+            response1.setSupportTicket(ticket2);
+            response1.setResponseMessage("Thank you for reporting this issue. We have identified a delay in wallet recharge processing. Our technical team is working on it and your wallet will be updated within the next 2 hours.");
+            response1.setResponseType(com.example.toll_plaza_system.entity.TicketResponse.ResponseType.ADMIN_RESPONSE);
+            ticketResponseRepository.save(response1);
+
+            com.example.toll_plaza_system.entity.SupportTicket ticket3 = new com.example.toll_plaza_system.entity.SupportTicket();
+            ticket3.setTicketNumber("TPS000003");
+            ticket3.setUser(user3);
+            ticket3.setProblemCategory("transaction_discrepancy");
+            ticket3.setProblemTitle("Charged wrong amount for motorcycle");
+            ticket3.setProblemDescription("I was charged Rs. 135 for my motorcycle at Khalapur toll plaza but the rate should be Rs. 55 for motorcycles. Please correct the charges.");
+            ticket3.setTransactionId("TXN_MC_WRONG_RATE");
+            ticket3.setAmountInvolved(new BigDecimal("135.00"));
+            ticket3.setPriority(com.example.toll_plaza_system.entity.SupportTicket.TicketPriority.MEDIUM);
+            ticket3.setStatus(com.example.toll_plaza_system.entity.SupportTicket.TicketStatus.PENDING_USER_RESPONSE);
+            if (plazas.size() > 2) {
+                ticket3.setTollPlaza(plazas.get(2)); 
+            }
+            ticket3 = supportTicketRepository.save(ticket3);
+
+            com.example.toll_plaza_system.entity.TicketResponse response2 = new com.example.toll_plaza_system.entity.TicketResponse();
+            response2.setSupportTicket(ticket3);
+            response2.setResponseMessage("Thank you for contacting us. We have reviewed your transaction and it appears there might have been a vehicle type misclassification. Could you please confirm your vehicle registration number and attach a photo of your motorcycle for verification?");
+            response2.setResponseType(com.example.toll_plaza_system.entity.TicketResponse.ResponseType.ADMIN_RESPONSE);
+            ticketResponseRepository.save(response2);
+
+            com.example.toll_plaza_system.entity.SupportTicket ticket4 = new com.example.toll_plaza_system.entity.SupportTicket();
+            ticket4.setTicketNumber("TPS000004");
+            ticket4.setUser(user1);
+            ticket4.setProblemCategory("account_problems");
+            ticket4.setProblemTitle("Unable to login to my account");
+            ticket4.setProblemDescription("I forgot my password and the reset email is not coming to my inbox. I have checked spam folder as well. Please help me reset my password.");
+            ticket4.setPriority(com.example.toll_plaza_system.entity.SupportTicket.TicketPriority.MEDIUM);
+            ticket4.setStatus(com.example.toll_plaza_system.entity.SupportTicket.TicketStatus.RESOLVED);
+            ticket4.setResolvedAt(LocalDateTime.now().minusDays(1));
+            ticket4.setResolutionDescription("Password reset link sent to alternate email address provided by user");
+            ticket4 = supportTicketRepository.save(ticket4);
+
+            com.example.toll_plaza_system.entity.TicketResponse response3 = new com.example.toll_plaza_system.entity.TicketResponse();
+            response3.setSupportTicket(ticket4);
+            response3.setResponseMessage("We can see that password reset emails are being blocked by your email provider. Could you provide an alternate email address where we can send the reset link?");
+            response3.setResponseType(com.example.toll_plaza_system.entity.TicketResponse.ResponseType.ADMIN_RESPONSE);
+            ticketResponseRepository.save(response3);
+            
+            com.example.toll_plaza_system.entity.TicketResponse response4 = new com.example.toll_plaza_system.entity.TicketResponse();
+            response4.setSupportTicket(ticket4);
+            response4.setResponseMessage("Yes, please send the reset link to john.doe.backup@gmail.com");
+            response4.setResponseType(com.example.toll_plaza_system.entity.TicketResponse.ResponseType.USER_RESPONSE);
+            response4.setUser(user1);
+            ticketResponseRepository.save(response4);
+            
+            com.example.toll_plaza_system.entity.TicketResponse response5 = new com.example.toll_plaza_system.entity.TicketResponse();
+            response5.setSupportTicket(ticket4);
+            response5.setResponseMessage("Perfect! I have sent the password reset link to your alternate email address. Please check your inbox and follow the instructions. This ticket has been resolved.");
+            response5.setResponseType(com.example.toll_plaza_system.entity.TicketResponse.ResponseType.ADMIN_RESPONSE);
+            ticketResponseRepository.save(response5);
+
+            com.example.toll_plaza_system.entity.SupportTicket ticket5 = new com.example.toll_plaza_system.entity.SupportTicket();
+            ticket5.setTicketNumber("TPS000005");
+            ticket5.setUser(user2);
+            ticket5.setProblemCategory("technical_problems");
+            ticket5.setProblemTitle("App crashes when trying to pay toll");
+            ticket5.setProblemDescription("The mobile app crashes every time I try to make a payment. This has been happening since yesterday. I have tried restarting the app and my phone but the problem persists. Phone: iPhone 13, iOS 16.4");
+            ticket5.setPriority(com.example.toll_plaza_system.entity.SupportTicket.TicketPriority.HIGH);
+            ticket5.setStatus(com.example.toll_plaza_system.entity.SupportTicket.TicketStatus.OPEN);
+            ticket5 = supportTicketRepository.save(ticket5);
+
+            com.example.toll_plaza_system.entity.SupportTicket ticket6 = new com.example.toll_plaza_system.entity.SupportTicket();
+            ticket6.setTicketNumber("TPS000006");
+            ticket6.setUser(user3);
+            ticket6.setProblemCategory("general_inquiry");
+            ticket6.setProblemTitle("How to get monthly pass for frequent travel?");
+            ticket6.setProblemDescription("I travel from Mumbai to Pune daily for work. Are there any monthly passes or discounted rates available for frequent travelers? What are the requirements and how do I apply?");
+            ticket6.setPriority(com.example.toll_plaza_system.entity.SupportTicket.TicketPriority.LOW);
+            ticket6.setStatus(com.example.toll_plaza_system.entity.SupportTicket.TicketStatus.CLOSED);
+            ticket6.setClosedAt(LocalDateTime.now().minusDays(2));
+            ticket6 = supportTicketRepository.save(ticket6);
+
+            com.example.toll_plaza_system.entity.TicketResponse response6 = new com.example.toll_plaza_system.entity.TicketResponse();
+            response6.setSupportTicket(ticket6);
+            response6.setResponseMessage("Thank you for your inquiry. We currently offer a 15% discount for users with our Premium membership. You can apply for a monthly pass through our website under 'Membership Plans'. The monthly pass costs Rs. 2500 and provides unlimited travel on Mumbai-Pune Expressway. Visit our website for more details and application process.");
+            response6.setResponseType(com.example.toll_plaza_system.entity.TicketResponse.ResponseType.ADMIN_RESPONSE);
+            ticketResponseRepository.save(response6);
+
+            com.example.toll_plaza_system.entity.SupportTicket ticket7 = new com.example.toll_plaza_system.entity.SupportTicket();
+            ticket7.setTicketNumber("TPS000007");
+            ticket7.setUser(user1);
+            ticket7.setProblemCategory("billing_inquiry");
+            ticket7.setProblemTitle("Need receipt for corporate reimbursement");
+            ticket7.setProblemDescription("I need a detailed invoice/receipt for all my toll payments in March 2024 for corporate reimbursement. The current receipts don't have enough detail for accounting purposes. Transaction IDs: TXN001, TXN002, TXN003");
+            ticket7.setPriority(com.example.toll_plaza_system.entity.SupportTicket.TicketPriority.MEDIUM);
+            ticket7.setStatus(com.example.toll_plaza_system.entity.SupportTicket.TicketStatus.OPEN);
+            ticket7 = supportTicketRepository.save(ticket7);
+
+            com.example.toll_plaza_system.entity.SupportTicket ticket8 = new com.example.toll_plaza_system.entity.SupportTicket();
+            ticket8.setTicketNumber("TPS000008");
+            ticket8.setUser(user2);
+            ticket8.setProblemCategory("feature_request");
+            ticket8.setProblemTitle("Add support for Google Pay integration");
+            ticket8.setProblemDescription("Currently you only support UPI through specific apps. Please add direct Google Pay integration so we can pay through Google Pay app directly.");
+            ticket8.setPriority(com.example.toll_plaza_system.entity.SupportTicket.TicketPriority.LOW);
+            ticket8.setStatus(com.example.toll_plaza_system.entity.SupportTicket.TicketStatus.CANCELLED);
+            ticket8.setAdminNotes("Feature request logged with product team for future consideration");
+            ticket8 = supportTicketRepository.save(ticket8);
+            
+            System.out.println("    ✓ Created " + supportTicketRepository.count() + " sample support tickets with various statuses and priorities");
+            System.out.println("    ✓ Created " + ticketResponseRepository.count() + " ticket responses");
+            System.out.println("      - Open tickets: 4");
+            System.out.println("      - In Progress tickets: 1");
+            System.out.println("      - Pending User Response tickets: 1");
+            System.out.println("      - Resolved tickets: 1");
+            System.out.println("      - Closed tickets: 1");
+            System.out.println("      - Cancelled tickets: 1");
+            
+        } catch (Exception e) {
+            System.err.println("    ❌ Error creating sample support tickets: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }

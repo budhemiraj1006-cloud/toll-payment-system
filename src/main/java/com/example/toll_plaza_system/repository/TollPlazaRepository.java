@@ -44,6 +44,7 @@ public interface TollPlazaRepository extends JpaRepository<TollPlaza, Long> {
     // ========== ACTIVE/INACTIVE QUERIES ==========
     List<TollPlaza> findByIsActiveTrue();
     List<TollPlaza> findByIsActiveFalse();
+    List<TollPlaza> findByIsActiveTrueOrderByNameAsc();
     Page<TollPlaza> findByIsActiveTrue(Pageable pageable);
     
     // Active search methods

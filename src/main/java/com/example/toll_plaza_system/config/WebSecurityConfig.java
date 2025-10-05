@@ -10,8 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.authentication.rememberme.JdbcTokenRepositoryImpl;
-import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
+// Removed persistent token repository imports (not needed without remember-me)
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -47,16 +46,8 @@ public class WebSecurityConfig {
         return authConfig.getAuthenticationManager();
     }
     
-    @Bean
-    public PersistentTokenRepository persistentTokenRepository() {
-        JdbcTokenRepositoryImpl tokenRepository = new JdbcTokenRepositoryImpl();
-        tokenRepository.setDataSource(dataSource);
-        
-        // Create the table if it doesn't exist
-        tokenRepository.setCreateTableOnStartup(true);
-        
-        return tokenRepository;
-    }
+    // Removed persistent token repository bean (not needed without remember-me)
+    // This eliminates the PERSISTENT_LOGINS table creation
     
     @Bean
     public SessionRegistry sessionRegistry() {
@@ -88,6 +79,8 @@ public class WebSecurityConfig {
             .requestMatchers("/api/auth/**").permitAll()
             // Authentication pages and endpoints
             .requestMatchers("/login", "/user-login", "/user-login.html", "/signup", "/register", "/user-register", "/user-register.html").permitAll()
+            // Password reset endpoints
+            .requestMatchers("/password-reset/**").permitAll()
             // System information endpoints
             .requestMatchers("/system-info", "/health").permitAll()
             .requestMatchers("/admin-login", "/admin-login.html", "/admin/login").permitAll()
@@ -125,17 +118,12 @@ public class WebSecurityConfig {
             .logoutUrl("/logout")
             .logoutSuccessUrl("/login?logout=true")
             .invalidateHttpSession(true)
-            .deleteCookies("JSESSIONID", "remember-me")
+            .deleteCookies("JSESSIONID")
             .clearAuthentication(true)
             .permitAll()
         )
-        .rememberMe(rememberMe -> rememberMe
-            .key("toll-plaza-remember-me")
-            .tokenRepository(persistentTokenRepository())
-            .userDetailsService(userDetailsService)
-            .tokenValiditySeconds(86400 * 7) // 7 days
-            .rememberMeParameter("remember-me")
-        )
+        // Removed remember-me functionality to eliminate PERSISTENT_LOGINS table
+        // Users will need to log in each session (more secure)
         .sessionManagement(session -> session
             .sessionCreationPolicy(org.springframework.security.config.http.SessionCreationPolicy.IF_REQUIRED)
             .sessionFixation().changeSessionId() // Prevent session fixation attacks

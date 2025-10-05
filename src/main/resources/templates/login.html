@@ -3,84 +3,203 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Toll Plaza - Login</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Sign In - Toll Plaza System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/indian-theme.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --saffron: #FF9933;
-            --white: #FFFFFF;
-            --green: #138808;
-            --navy-blue: #000080;
-            --dark-green: #0F6000;
-            --light-saffron: #FFB366;
-            --light-green: #4CAF50;
-            --gray: #666;
-            --light-gray: #f5f5f5;
-            --dark-gray: #333;
-            --shadow: 0 2px 10px rgba(0,0,0,0.1);
-            --gradient-saffron: linear-gradient(135deg, #FF9933, #FFB366);
-            --gradient-green: linear-gradient(135deg, #138808, #4CAF50);
-            --gradient-blue: linear-gradient(135deg, #000080, #1976D2);
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Poppins', 'Roboto', sans-serif;
-            background: linear-gradient(135deg, #FF9933 0%, #FFFFFF 50%, #138808 100%);
+        /* Additional login-specific styles */
+        .login-container {
             min-height: 100vh;
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 20px;
+            padding: 2rem 0;
         }
         
-        .login-container {
+        .login-card {
             background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            padding: 40px;
-            width: 100%;
-            max-width: 450px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(255, 153, 51, 0.15);
+            border: 1px solid rgba(255, 153, 51, 0.1);
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+            max-width: 500px;
+            margin: 0 auto;
         }
         
-        .brand {
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-orange), var(--accent-saffron), var(--primary-green));
+        }
+        
+        .login-header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 2.5rem;
         }
         
-        .logo {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 60px;
-            height: 60px;
-            background: var(--gradient-saffron);
+        .login-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-orange), var(--accent-saffron));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+        
+        .form-floating {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-floating > .form-control {
+            border: 2px solid var(--border-color);
             border-radius: 15px;
-            margin-bottom: 15px;
-            font-size: 24px;
+            padding: 1rem 0.75rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .form-floating > .form-control:focus {
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 0 0.2rem rgba(255, 153, 51, 0.25);
+            background: white;
+        }
+        
+        .form-floating > label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .login-btn {
+            background: linear-gradient(135deg, var(--primary-orange), var(--accent-saffron));
+            border: none;
+            border-radius: 15px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
             color: white;
-            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 153, 51, 0.3);
+            position: relative;
+            overflow: hidden;
         }
         
-        .brand h1 {
-            color: var(--dark-gray);
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 8px;
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 153, 51, 0.4);
+            background: linear-gradient(135deg, var(--accent-saffron), var(--primary-orange));
         }
         
-        .subtitle {
-            color: var(--gray);
-            font-size: 14px;
-            margin-bottom: 25px;
+        .login-btn:disabled {
+            opacity: 0.7;
+            transform: none;
+        }
+        
+        .alert-custom {
+            border-radius: 12px;
+            border: none;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            font-weight: 500;
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(22, 163, 74, 0.1));
+            color: var(--success-color);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+        
+        .alert-danger {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1));
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+        
+        .alert-warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(251, 191, 36, 0.1));
+            color: var(--warning-color);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        
+        .signup-link {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .signup-link a {
+            color: var(--primary-orange);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .signup-link a:hover {
+            color: var(--accent-saffron);
+            text-decoration: underline;
+        }
+        
+        .forgot-password {
+            text-align: right;
+            margin: 1rem 0;
+        }
+        
+        .forgot-password a {
+            color: var(--primary-orange);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .forgot-password a:hover {
+            color: var(--accent-saffron);
+            text-decoration: underline;
+        }
+        
+        .back-home {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid rgba(255, 153, 51, 0.2);
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .back-home:hover {
+            background: white;
+            border-color: var(--primary-orange);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            color: var(--primary-orange);
         }
         
         .mode-toggle {
@@ -241,8 +360,63 @@
             color: var(--green);
         }
         
+        .forgot-password-link {
+            color: var(--saffron);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .forgot-password-link:hover {
+            color: var(--green);
+            transform: translateX(2px);
+        }
+        
         @keyframes spin {
             to { transform: rotate(360deg); }
+        }
+        
+        .back-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(255, 153, 51, 0.3);
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            text-decoration: none;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            font-size: 14px;
+        }
+        
+        .back-home:hover {
+            background: white;
+            border-color: #FF9933;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            color: #FF9933;
+        }
+        
+        .back-home i {
+            font-size: 1rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .back-home:hover i {
+            transform: translateX(-3px);
         }
         
         @media (max-width: 768px) {
@@ -250,150 +424,184 @@
                 padding: 30px 25px;
                 margin: 10px;
             }
+            
+            .back-home {
+                top: 15px;
+                left: 15px;
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+            
+            .back-home span {
+                display: none;
+            }
+            
+            .back-home {
+                width: auto;
+                min-width: 50px;
+                justify-content: center;
+            }
         }
     </style>
 </head>
 <body>
+    <a href="/" class="back-home">
+        <i class="bi bi-arrow-left me-2"></i>
+        <span>Back to Home</span>
+    </a>
+    
     <div class="login-container">
-        <div class="brand">
-            <div class="logo">
-                <i class="fas fa-road"></i>
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-6 col-md-8">
+                    <div class="login-card indian-flag-accent fade-in">
+                        <div class="login-header">
+                            <h1 class="login-title">
+                                <i class="bi bi-box-arrow-in-right me-3"></i>Welcome Back
+                            </h1>
+                            <p class="login-subtitle">Sign in to your toll plaza account</p>
+                        </div>
+                        
+                        <form id="userForm" th:action="@{/login}" method="post">
+                            <input type="hidden" id="loginMode" name="loginMode" value="user">
+                            
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="username" name="username" 
+                                       placeholder="Username or Email" required list="savedUsernames">
+                                <label for="username"><i class="bi bi-person me-2"></i>Username or Email</label>
+                                <datalist id="savedUsernames">
+                                    <!-- Saved usernames will be populated by JavaScript -->
+                                </datalist>
+                            </div>
+                            
+                            <div class="form-floating">
+                                <input type="password" class="form-control" id="password" name="password" 
+                                       placeholder="Password" required>
+                                <label for="password"><i class="bi bi-lock me-2"></i>Password</label>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="rememberMe" name="rememberMe">
+                                    <label class="form-check-label" for="rememberMe">
+                                        Remember me for 30 days
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="forgot-password">
+                                <a href="/password-reset/forgot">
+                                    <i class="bi bi-key me-1"></i>Forgot Password?
+                                </a>
+                            </div>
+                            
+                            <button type="submit" class="btn login-btn w-100 mb-3" id="loginBtn">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                            </button>
+                            
+                            <div th:if="${param.error}" class="alert alert-danger alert-custom">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+                                    <div>
+                                        <strong>Login Failed!</strong><br>
+                                        <small>
+                                            <span th:if="${param.error[0] == 'access_denied'}" th:text="${param.message != null ? param.message[0] : 'Access denied. Please use the correct login type.'}"></span>
+                                            <span th:unless="${param.error[0] == 'access_denied'}">Invalid username/email or password. Please try again.</span>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div th:if="${param.message != null and param.error == null}" class="alert alert-warning alert-custom">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-info-circle-fill me-3 fs-4"></i>
+                                    <div>
+                                        <span th:text="${param.message[0]}"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div th:if="${param.logout}" class="alert alert-success alert-custom">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-check-circle-fill me-3 fs-4"></i>
+                                    <div>
+                                        <strong>Success!</strong><br>
+                                        <small>You have been logged out successfully.</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div th:if="${param.signup}" class="alert alert-success alert-custom">
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-party-hat me-3 fs-4"></i>
+                                    <div>
+                                        <strong>Welcome!</strong><br>
+                                        <small>Account created successfully! You can now log in.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <div class="signup-link">
+                            <p class="text-muted mb-0">
+                                Need an account? 
+                                <a href="/signup" class="fw-bold">Sign Up Here</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <h1>Smart Toll Plaza</h1>
-            <div class="subtitle">Sign in to your account</div>
         </div>
-        <!-- User Login Only - No Toggle -->
-        <!-- Removed admin toggle to keep this page user-only -->
-        <!-- Admin login is available at /admin/login -->
-
-        <!-- User Login Title -->
-        <div style="text-align: center; margin-bottom: 20px; padding: 15px; background: rgba(19, 136, 8, 0.1); border-radius: 10px; border-left: 4px solid var(--green);">
-            <h3 style="margin: 0; color: var(--green); font-size: 18px; font-weight: 600;">
-                <i class="fas fa-user"></i>
-                User Login Portal
-            </h3>
-            <p style="margin: 5px 0 0 0; color: var(--gray); font-size: 13px;">Enter your user credentials to access your dashboard</p>
-            <p style="margin: 5px 0 0 0; color: var(--saffron); font-size: 12px; font-weight: 500;">
-                <i class="fas fa-info-circle"></i> For admin access, use the Admin Login button on the main page
-            </p>
-        </div>
-
-        <form id="userForm" th:action="@{/login}" method="post">
-            <input type="hidden" id="loginMode" name="loginMode" value="user">
-            <div class="form-group">
-                <label for="username">
-                    <i class="fas fa-envelope"></i> Username or Email
-                </label>
-                <input class="input" type="text" id="username" name="username" 
-                       placeholder="Enter your username or email" 
-                       required list="savedUsernames">
-                <datalist id="savedUsernames">
-                    <!-- Saved usernames will be populated by JavaScript -->
-                </datalist>
-            </div>
-            
-            <div class="form-group">
-                <label for="password">
-                    <i class="fas fa-lock"></i> Password
-                </label>
-                <input class="input" type="password" id="password" name="password" 
-                       placeholder="Enter your password" required>
-            </div>
-            
-            <div class="checkbox-group">
-                <input type="checkbox" id="rememberMe" name="rememberMe">
-                <label for="rememberMe">Remember me for 30 days</label>
-            </div>
-            
-            <button type="submit" class="btn btn-primary" id="loginBtn">
-                <i class="fas fa-sign-in-alt"></i> Sign In
-            </button>
-            
-            <div th:if="${param.error}" class="alert error">
-                <i class="fas fa-exclamation-triangle"></i>
-                <span th:if="${param.error[0] == 'access_denied'}" th:text="${param.message != null ? param.message[0] : 'Access denied. Please use the correct login type.'}"></span>
-                <span th:unless="${param.error[0] == 'access_denied'}">Invalid username/email or password. Please try again.</span>
-            </div>
-            <div th:if="${param.message != null and param.error == null}" class="alert warning" style="background: rgba(255, 193, 7, 0.1); border-color: #ffc107; color: #856404;">
-                <i class="fas fa-info-circle"></i>
-                <span th:text="${param.message[0]}"></span>
-            </div>
-            <div th:if="${param.logout}" class="alert success">
-                <i class="fas fa-check-circle"></i>
-                You have been logged out successfully.
-            </div>
-            <div th:if="${param.signup}" class="alert success">
-                <i class="fas fa-party-horn"></i>
-                Account created successfully! You can now log in.
-            </div>
-        </form>
-
-        <!-- Admin form removed from user login page -->
-        
-        <div class="form-footer">
-            <span style="color: var(--gray);">Need an account? </span>
-            <a href="/signup">Sign up here</a>
-        </div>
-        <script>
-          // User-only login page - no mode switching needed
-          
-          // Load saved usernames on page load
-          document.addEventListener('DOMContentLoaded', function() {
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enhanced login page with professional theme
+        document.addEventListener('DOMContentLoaded', function() {
             loadSavedUsernames();
             setupLoginForm();
             
             // Check for signup success in URL parameters
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('signup') === 'success') {
-              const username = urlParams.get('username');
-              if (username) {
-                document.getElementById('username').value = decodeURIComponent(username);
-              }
+                const username = urlParams.get('username');
+                if (username) {
+                    document.getElementById('username').value = decodeURIComponent(username);
+                }
             }
-          });
-          
-          function setupLoginForm() {
+        });
+        
+        function setupLoginForm() {
             const loginForm = document.getElementById('userForm');
             const loginBtn = document.getElementById('loginBtn');
             
             loginForm.addEventListener('submit', function(e) {
-              const originalText = loginBtn.innerHTML;
-              loginBtn.disabled = true;
-              loginBtn.innerHTML = '<i class="fas fa-spinner" style="animation: spin 1s linear infinite;"></i> Signing In...';
-              
-              // Allow form submission to continue normally
-              // The loading state will be visible during server processing
+                const originalText = loginBtn.innerHTML;
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Signing In...';
+                
+                // Allow form submission to continue normally
+                // The loading state will be visible during server processing
             });
-            
-            // Add CSS for spinning animation
-            const style = document.createElement('style');
-            style.textContent = `
-              @keyframes spin {
-                to { transform: rotate(360deg); }
-              }
-            `;
-            document.head.appendChild(style);
-          }
+        }
 
-          async function loadSavedUsernames() {
+        async function loadSavedUsernames() {
             try {
-              const response = await fetch('/api/saved-usernames');
-              if (response.ok) {
-                const usernames = await response.json();
-                const datalist = document.getElementById('savedUsernames');
-                datalist.innerHTML = '';
-                usernames.forEach(username => {
-                  const option = document.createElement('option');
-                  option.value = username;
-                  datalist.appendChild(option);
-                });
-              }
+                const response = await fetch('/api/saved-usernames');
+                if (response.ok) {
+                    const usernames = await response.json();
+                    const datalist = document.getElementById('savedUsernames');
+                    datalist.innerHTML = '';
+                    usernames.forEach(username => {
+                        const option = document.createElement('option');
+                        option.value = username;
+                        datalist.appendChild(option);
+                    });
+                }
             } catch (error) {
-              console.log('Could not load saved usernames:', error);
+                console.log('Could not load saved usernames:', error);
             }
-          }
-        </script>
-      </div>
-    </div>
+        }
+    </script>
 </body>
 </html>

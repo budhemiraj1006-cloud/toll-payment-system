@@ -21,7 +21,8 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) throws Exception {
         if (tollPlazaRepository.count() == 0) {
-            initializeSampleData();
+            // initializeSampleData(); // <-- Commented out to disable sample toll plaza data
+            System.out.println("Sample toll plaza data initialization is disabled.");
         }
     }
     

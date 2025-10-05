@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refund Processed - Digital Toll Payment System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            background-color: #f5f5f5;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header {
+            background-color: #0ea5e9;
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+        
+        .header .logo {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        
+        .header .status {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .header .tagline {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .refund-icon {
+            background-color: #ffffff;
+            color: #0ea5e9;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 20px auto;
+        }
+        
+        .content {
+            padding: 30px 25px;
+        }
+        
+        .greeting {
+            margin-bottom: 20px;
+            color: #374151;
+            font-size: 16px;
+        }
+        
+        .refund-summary {
+            background-color: #ecfdf5;
+            border: 1px solid #10b981;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .refund-summary h3 {
+            color: #065f46;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #374151;
+            flex: 1;
+        }
+        
+        .detail-value {
+            color: #1f2937;
+            flex: 1;
+            text-align: right;
+        }
+        
+        .refund-amount {
+            font-size: 18px;
+            font-weight: bold;
+            color: #059669;
+        }
+        
+        .status-processed {
+            color: #059669;
+            font-weight: 600;
+        }
+        
+        .original-transaction {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .original-transaction h3 {
+            color: #1f2937;
+            margin-bottom: 15px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .processing-timeline {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 6px 6px 0;
+        }
+        
+        .processing-timeline h4 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #374151;
+        }
+        
+        .timeline-icon {
+            width: 20px;
+            height: 20px;
+            background-color: #059669;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .timeline-icon.pending {
+            background-color: #f59e0b;
+        }
+        
+        .important-note {
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        
+        .important-note h4 {
+            color: #92400e;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .important-note p {
+            color: #374151;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .support-section {
+            background-color: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        
+        .support-section h4 {
+            color: #0c4a6e;
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .support-section p {
+            font-size: 14px;
+            color: #374151;
+            margin-bottom: 15px;
+        }
+        
+        .contact-button {
+            display: inline-block;
+            background-color: #0ea5e9;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 5px;
+        }
+        
+        .footer {
+            background-color: #374151;
+            color: #d1d5db;
+            text-align: center;
+            padding: 25px 20px;
+            font-size: 13px;
+        }
+        
+        .footer .company-name {
+            font-weight: 600;
+            color: #f9fafb;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .footer .company-tagline {
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        
+        .footer a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+        
+        .contact-links {
+            margin: 15px 0;
+            font-size: 13px;
+        }
+        
+        .contact-links a {
+            color: #60a5fa;
+            text-decoration: none;
+            margin: 0 8px;
+        }
+        
+        .legal-text {
+            margin-top: 20px;
+            font-size: 11px;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+        
+        @media (max-width: 600px) {
+            .email-container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px 15px;
+            }
+            
+            .detail-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .detail-value {
+                text-align: left;
+            }
+            
+            .timeline-item {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">DIGITAL TOLL PAYMENT SYSTEM</div>
+            <div class="status">Refund Processed</div>
+            <div class="tagline">Refund Confirmation</div>
+        </div>
+        
+        <!-- Refund Icon -->
+        <div class="refund-icon">₹</div>
+        
+        <!-- Main Content -->
+        <div class="content">
+            <div class="greeting">
+                <p>Dear <strong th:text="${fullName}">Valued Customer</strong>,</p>
+                <p>Good news! Your refund has been successfully processed. The refunded amount will be credited to your original payment method as per the timeline mentioned below.</p>
+            </div>
+            
+            <!-- Refund Summary -->
+            <div class="refund-summary">
+                <h3>Refund Details</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Refund ID:</span>
+                    <span class="detail-value" th:text="${refundId}">REF123456789</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Refund Date:</span>
+                    <span class="detail-value" th:text="${refundDate}">September 22, 2025 10:15 AM</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Refund Amount:</span>
+                    <span class="detail-value refund-amount">₹<span th:text="${refundAmount}">145.00</span></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Refund Method:</span>
+                    <span class="detail-value" th:text="${refundMethod}">Original Payment Method</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value status-processed">Successfully Processed</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Reason:</span>
+                    <span class="detail-value" th:text="${refundReason}">Transaction Failure Refund</span>
+                </div>
+            </div>
+            
+            <!-- Original Transaction Details -->
+            <div class="original-transaction">
+                <h3>Original Transaction</h3>
+                <div class="detail-row">
+                    <span class="detail-label">Transaction ID:</span>
+                    <span class="detail-value" th:text="${originalTransactionId}">TXN123456789</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Transaction Date:</span>
+                    <span class="detail-value" th:text="${originalTransactionDate}">September 22, 2025 09:30 AM</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Original Amount:</span>
+                    <span class="detail-value">₹<span th:text="${originalAmount}">145.00</span></span>
+                </div>
+                <div class="detail-row" th:if="${tollPlazaName}">
+                    <span class="detail-label">Toll Plaza:</span>
+                    <span class="detail-value" th:text="${tollPlazaName}">Mumbai-Pune Expressway</span>
+                </div>
+            </div>
+            
+            <!-- Processing Timeline -->
+            <div class="processing-timeline">
+                <h4>Refund Processing Timeline</h4>
+                <div class="timeline-item">
+                    <div class="timeline-icon">✓</div>
+                    <div>
+                        <strong>Refund Initiated:</strong> Your refund request has been processed successfully
+                        <div style="font-size: 12px; color: #6b7280; margin-top: 2px;" th:text="${refundDate}">September 22, 2025 10:15 AM</div>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-icon pending">⏳</div>
+                    <div>
+                        <strong>Credit Processing:</strong> The refund amount will be credited to your account within 3-5 business days
+                        <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">Expected by <span th:text="${expectedCreditDate}">September 27, 2025</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Important Note -->
+            <div class="important-note">
+                <h4>Important Information</h4>
+                <p><strong>Processing Time:</strong> Refunds typically take 3-5 business days to reflect in your account, depending on your bank's processing time.</p>
+                <p><strong>Refund Method:</strong> The amount will be credited to the same payment method used for the original transaction.</p>
+                <p><strong>Tracking:</strong> You can track this refund using the Refund ID: <strong th:text="${refundId}">REF123456789</strong></p>
+                <p><strong>Receipt:</strong> Please save this email as your refund confirmation receipt.</p>
+            </div>
+            
+            <!-- Support Section -->
+            <div class="support-section">
+                <h4>Need Help with Your Refund?</h4>
+                <p>If you have any questions about this refund or if the amount is not credited within the expected timeframe, our customer support team is here to help.</p>
+                <a href="mailto:digitaltollpaymentsystem@gmail.com" class="contact-button">Contact Support</a>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div class="company-name">Digital Toll Payment System</div>
+            <div class="company-tagline">Your Refund Has Been Processed</div>
+            
+            <div class="contact-links">
+                <a href="mailto:digitaltollpaymentsystem@gmail.com">digitaltollpaymentsystem@gmail.com</a> |
+                <a href="tel:+91-1800-TOLL-PAY">Customer Support</a> |
+                <a href="https://www.tollpayment.com">Official Website</a>
+            </div>
+            
+            <div class="legal-text">
+                © <span th:text="${currentYear}">2025</span> Digital Toll Payment System. All rights reserved.<br>
+                This is an automated refund confirmation. Please save this email for your records.<br>
+                For refund inquiries, reply to this email or contact us at digitaltollpaymentsystem@gmail.com
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,6 +1,8 @@
 // src/main/java/com/example/toll_plaza_system/service/PaymentSuccessHandler.java
 package com.example.toll_plaza_system.service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -36,12 +38,25 @@ public class PaymentSuccessHandler {
                 
                 // Send confirmation email to user
                 if (transaction.getUser() != null && transaction.getUser().getEmail() != null && !transaction.getUser().getEmail().isEmpty()) {
-                    emailService.sendPaymentSuccessEmail(
-                        transaction.getUser().getEmail(),
-                        transaction.getVehicle() != null ? transaction.getVehicle().getLicensePlate() : "Unknown",
-                        transaction.getAmount().doubleValue(),
-                        paymentResponse.getTransactionId().toString()
-                    );
+                    try {
+                        String formattedDate = transaction.getTransactionTime() != null ? 
+                            transaction.getTransactionTime().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a")) :
+                            LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMMM dd, yyyy hh:mm a"));
+                        
+                        emailService.sendPaymentSuccessEmail(
+                            transaction.getUser().getEmail(),
+                            transaction.getUser().getFullName(),
+                            transaction.getTransactionReference() != null ? transaction.getTransactionReference() : "TXN-" + transaction.getId(),
+                            formattedDate,
+                            transaction.getAmount().doubleValue(),
+                            transaction.getTollPlaza() != null ? transaction.getTollPlaza().getName() : "Unknown",
+                            transaction.getTollPlaza() != null ? transaction.getTollPlaza().getLocation() : "Unknown",
+                            transaction.getTollPlaza() != null ? transaction.getTollPlaza().getState() : "Unknown",
+                            transaction.getVehicle() != null ? transaction.getVehicle().getLicensePlate() : "Unknown"
+                        );
+                    } catch (Exception e) {
+                        logger.warn("Failed to send payment success email to {}: {}", transaction.getUser().getEmail(), e.getMessage());
+                    }
                 }
                 
                 // Trigger subsequent actions

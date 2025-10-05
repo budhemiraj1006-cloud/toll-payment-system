@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 public class WalletTopUpRequest {
 
     @NotNull(message = "Amount is required")
-    @DecimalMin(value = "1.0", inclusive = true, message = "Minimum top-up amount is ₹1.00")
+    @DecimalMin(value = "10.0", inclusive = true, message = "Minimum top-up amount is ₹10.00")
     @JsonProperty("amount")
     private BigDecimal amount;
 

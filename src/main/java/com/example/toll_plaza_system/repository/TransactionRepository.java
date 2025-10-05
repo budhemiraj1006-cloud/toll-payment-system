@@ -84,7 +84,11 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
                                                   @Param("start") LocalDateTime start,
                                                   @Param("end") LocalDateTime end);
 
-    @Query("SELECT t FROM Transaction t WHERE t.user = :user ORDER BY t.transactionTime DESC")
+    @Query("SELECT t FROM Transaction t WHERE t.user = :user " +
+           "AND (t.transactionMetadata IS NULL " +
+           "OR t.transactionMetadata NOT LIKE '%WALLET_TOPUP%' " +
+           "OR t.transactionMetadata = '') " +
+           "ORDER BY t.transactionTime DESC")
     Page<Transaction> findRecentTransactionsByUser(@Param("user") User user, Pageable pageable);
 
     // Sum amount by user
@@ -142,42 +146,58 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
             "ORDER BY COUNT(t) DESC")
     List<TransactionSummary> getTransactionCountByTollPlaza();
     
-    // Filter for original user transactions (exclude test/system transactions)
+    // Filter for original user transactions (exclude test/system transactions and wallet top-ups)
     @Query("SELECT t FROM Transaction t " +
             "WHERE t.user IS NOT NULL " +
             "AND t.tollPlaza IS NOT NULL " +
             "AND t.vehicle IS NOT NULL " +
             "AND t.transactionType = 'TOLL_PAYMENT' " +
             "AND t.paymentStatus IN ('COMPLETED', 'PENDING', 'FAILED') " +
+            "AND t.user.username NOT IN ('johndoe', 'janesmith', 'mikejohnson', 'budhemiraj1006') " +
+            "AND (t.transactionMetadata IS NULL " +
+            "OR t.transactionMetadata NOT LIKE '%WALLET_TOPUP%' " +
+            "OR t.transactionMetadata = '') " +
             "ORDER BY t.transactionTime DESC")
     List<Transaction> findOriginalUserTransactions();
     
-    // Filter for original user transactions with pagination
+    // Filter for original user transactions with pagination (exclude test/system transactions and wallet top-ups)
     @Query("SELECT t FROM Transaction t " +
             "WHERE t.user IS NOT NULL " +
             "AND t.tollPlaza IS NOT NULL " +
             "AND t.vehicle IS NOT NULL " +
             "AND t.transactionType = 'TOLL_PAYMENT' " +
             "AND t.paymentStatus IN ('COMPLETED', 'PENDING', 'FAILED') " +
+            "AND t.user.username NOT IN ('johndoe', 'janesmith', 'mikejohnson', 'budhemiraj1006') " +
+            "AND (t.transactionMetadata IS NULL " +
+            "OR t.transactionMetadata NOT LIKE '%WALLET_TOPUP%' " +
+            "OR t.transactionMetadata = '') " +
             "ORDER BY t.transactionTime DESC")
     Page<Transaction> findOriginalUserTransactions(Pageable pageable);
     
-    // Count original user transactions
+    // Count original user transactions (exclude wallet top-ups)
     @Query("SELECT COUNT(t) FROM Transaction t " +
             "WHERE t.user IS NOT NULL " +
             "AND t.tollPlaza IS NOT NULL " +
             "AND t.vehicle IS NOT NULL " +
             "AND t.transactionType = 'TOLL_PAYMENT' " +
-            "AND t.paymentStatus IN ('COMPLETED', 'PENDING', 'FAILED')")
+            "AND t.paymentStatus IN ('COMPLETED', 'PENDING', 'FAILED') " +
+            "AND t.user.username NOT IN ('johndoe', 'janesmith', 'mikejohnson', 'budhemiraj1006') " +
+            "AND (t.transactionMetadata IS NULL " +
+            "OR t.transactionMetadata NOT LIKE '%WALLET_TOPUP%' " +
+            "OR t.transactionMetadata = '')")
     Long countOriginalUserTransactions();
     
-    // Get recent user transactions for admin dashboard (including all valid statuses)
+    // Get recent user transactions for admin dashboard (including all valid statuses, exclude wallet top-ups)
     @Query("SELECT t FROM Transaction t " +
             "WHERE t.user IS NOT NULL " +
             "AND t.tollPlaza IS NOT NULL " +
             "AND t.vehicle IS NOT NULL " +
             "AND t.transactionType = 'TOLL_PAYMENT' " +
             "AND t.paymentStatus IN ('COMPLETED', 'PENDING', 'FAILED') " +
+            "AND t.user.username NOT IN ('johndoe', 'janesmith', 'mikejohnson', 'budhemiraj1006') " +
+            "AND (t.transactionMetadata IS NULL " +
+            "OR t.transactionMetadata NOT LIKE '%WALLET_TOPUP%' " +
+            "OR t.transactionMetadata = '') " +
             "ORDER BY t.transactionTime DESC")
     Page<Transaction> findRecentUserTransactions(Pageable pageable);
     

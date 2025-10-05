@@ -4,8 +4,13 @@ import com.example.toll_plaza_system.dto.WalletResponse;
 import com.example.toll_plaza_system.dto.WalletTopUpRequest;
 import com.example.toll_plaza_system.entity.User;
 import com.example.toll_plaza_system.entity.WalletTransaction;
+import com.example.toll_plaza_system.entity.WalletTransaction.WalletTransactionStatus;
 import com.example.toll_plaza_system.repository.UserRepository;
+import com.example.toll_plaza_system.repository.WalletTransactionRepository;
 import com.example.toll_plaza_system.service.WalletService;
+import com.razorpay.Payment;
+import com.razorpay.RazorpayClient;
+import com.razorpay.RazorpayException;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +28,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/wallet")
@@ -36,6 +42,12 @@ public class WalletController {
 
     @Autowired
     private UserRepository userRepository;
+    
+    @Autowired
+    private WalletTransactionRepository walletTransactionRepository;
+    
+    @Autowired
+    private RazorpayClient razorpayClient;
 
     // ===============================
     // WALLET TOP-UP ENDPOINTS
@@ -513,8 +525,9 @@ public class WalletController {
     }
 
     // ===============================
-    // TEST ENDPOINTS (Development only)
+    // TEST ENDPOINTS (FOR DEVELOPMENT)
     // ===============================
+    
 
     /**
      * CRITICAL FIX: Test endpoint to simulate successful Razorpay payment
@@ -558,6 +571,67 @@ public class WalletController {
                 "success", false,
                 "error", "Payment simulation failed: " + e.getMessage()
             ));
+        }
+    }
+
+    /**
+     * CRITICAL FIX: Manual verification endpoint for stuck payments
+     * Use this when Razorpay payment succeeded but wallet wasn't credited
+     */
+    @PostMapping("/manual-verify/{orderId}")
+    public ResponseEntity<WalletResponse> manuallyVerifyPayment(@PathVariable String orderId,
+                                                              @RequestParam(required = false) String paymentId) {
+        try {
+            logger.info("Manual verification requested for orderId: {}, paymentId: {}", orderId, paymentId);
+            
+            // Find wallet transaction by order ID
+            Optional<WalletTransaction> walletTxOpt = walletTransactionRepository.findByGatewayOrderId(orderId);
+            if (walletTxOpt.isEmpty()) {
+                return ResponseEntity.badRequest().body(
+                    WalletResponse.failure("TRANSACTION_NOT_FOUND", "No wallet transaction found for order: " + orderId));
+            }
+            
+            WalletTransaction walletTx = walletTxOpt.get();
+            
+            // Check if already completed
+            if (walletTx.getStatus() == WalletTransactionStatus.COMPLETED) {
+                User user = walletTx.getUser();
+                BigDecimal currentBalance = user.getWalletBalance() != null ? user.getWalletBalance() : BigDecimal.ZERO;
+                return ResponseEntity.ok(WalletResponse.success("Transaction already completed", 
+                    walletTx.getAmount(), currentBalance));
+            }
+            
+            // If paymentId provided, try to verify with Razorpay
+            if (paymentId != null) {
+                try {
+                    Payment payment = razorpayClient.payments.fetch(paymentId);
+                    String status = payment.get("status");
+                    
+                    if ("captured".equals(status)) {
+                        // Process the successful payment
+                        WalletResponse response = walletService.processWebhookPaymentSuccess(orderId, paymentId);
+                        logger.info("Manual verification completed successfully for orderId: {}", orderId);
+                        return ResponseEntity.ok(response);
+                    } else {
+                        return ResponseEntity.badRequest().body(
+                            WalletResponse.failure("PAYMENT_NOT_CAPTURED", "Payment status: " + status));
+                    }
+                } catch (RazorpayException e) {
+                    logger.error("Error fetching payment details from Razorpay: {}", e.getMessage());
+                    return ResponseEntity.status(500).body(
+                        WalletResponse.failure("RAZORPAY_ERROR", "Could not verify payment with Razorpay: " + e.getMessage()));
+                }
+            } else {
+                // Manual credit without Razorpay verification (admin use)
+                WalletResponse response = walletService.processWebhookPaymentSuccess(orderId, "manual_verification");
+                logger.info("Manual verification (without paymentId) completed for orderId: {}", orderId);
+                return ResponseEntity.ok(response);
+            }
+            
+        } catch (Exception e) {
+            logger.error("Error in manual payment verification", e);
+            return ResponseEntity.status(500).body(
+                WalletResponse.failure("VERIFICATION_ERROR", "Manual verification failed: " + e.getMessage()));
         }
     }
 

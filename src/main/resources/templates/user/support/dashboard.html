@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help & Support - Toll Plaza System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --saffron: #FF9933;
+            --white: #FFFFFF;
+            --green: #138808;
+            --navy: #000080;
+            --gold: #FFD700;
+            --cream: #FFF8E1;
+            --light-gray: #F8FAFC;
+            --shadow: rgba(0, 0, 128, 0.15);
+            --border-radius: 16px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #FF9933 0%, #ffffffc6 50%, #138808 100%);
+      background-attachment: fixed;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px var(--shadow);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: var(--navy);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+        
+        .support-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px var(--shadow);
+            padding: 2rem;
+        }
+        
+        .card h2 {
+            color: var(--navy);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--saffron), var(--green));
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .quick-action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .action-btn {
+            background: var(--green);
+            color: white;
+            padding: 1.5rem;
+            border: none;
+            border-radius: 12px;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(19, 136, 8, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .action-btn i {
+            font-size: 2rem;
+        }
+        
+        .action-btn.primary {
+            background: var(--saffron);
+        }
+        
+        .action-btn.secondary {
+            background: var(--navy);
+        }
+        
+        .faq-section {
+            margin-top: 2rem;
+        }
+        
+        .faq-item {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .faq-question {
+            padding: 1.5rem;
+            background: var(--light-gray);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+        
+        .faq-question:hover {
+            background: #e2e8f0;
+        }
+        
+        .faq-answer {
+            padding: 1.5rem;
+            background: white;
+            display: none;
+            color: #4a5568;
+        }
+        
+        .faq-answer.active {
+            display: block;
+        }
+        
+        .recent-tickets {
+            margin-top: 2rem;
+        }
+        
+        .ticket-item {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+        
+        .ticket-item:hover {
+            transform: translateY(-2px);
+        }
+        
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .ticket-number {
+            font-weight: 600;
+            color: var(--navy);
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+        
+        .status-open {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-in-progress {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-resolved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .ticket-title {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .ticket-meta {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        
+        
+        .nav-breadcrumb {
+            margin-bottom: 2rem;
+        }
+        
+        .nav-breadcrumb a {
+            color: white;
+            text-decoration: none;
+            opacity: 0.8;
+        }
+        
+        .nav-breadcrumb a:hover {
+            opacity: 1;
+        }
+        
+        .nav-breadcrumb span {
+            color: white;
+            margin: 0 0.5rem;
+        }
+        
+        /* Back to Dashboard Button */
+        .back-to-dashboard-btn {
+            background: linear-gradient(135deg, #138808, #4CAF50);
+            color: white !important;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            text-decoration: none !important;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(19, 136, 8, 0.4);
+            font-size: 0.9rem;
+            border: 2px solid #138808;
+            min-width: 180px;
+            justify-content: center;
+        }
+        
+        .back-to-dashboard-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(19, 136, 8, 0.5);
+            color: white !important;
+            text-decoration: none !important;
+            background: linear-gradient(135deg, #0F6B07, #138808);
+            border-color: #0F6B07;
+        }
+        
+        .back-to-dashboard-btn:active {
+            transform: translateY(0);
+        }
+        
+        .back-to-dashboard-btn:visited {
+            color: white !important;
+            text-decoration: none !important;
+        }
+        
+        .back-to-dashboard-btn:focus {
+            color: white !important;
+            text-decoration: none !important;
+            outline: 2px solid #FFD700;
+            outline-offset: 2px;
+        }
+        
+        .back-to-dashboard-btn i {
+            font-size: 0.9rem;
+            color: white !important;
+        }
+        
+        @media (max-width: 768px) {
+            .support-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .quick-action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            body {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .header > div {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .header > div > div {
+                align-self: center;
+                background: rgba(19, 136, 8, 0.15) !important;
+                border: 2px solid rgba(19, 136, 8, 0.3) !important;
+            }
+            
+            .back-to-dashboard-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+                min-width: 160px;
+                background: linear-gradient(135deg, #138808, #4CAF50) !important;
+                border: 2px solid #138808 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation Breadcrumb -->
+        <div class="nav-breadcrumb">
+            <a href="/user/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <span>/</span>
+            <span>Help & Support</span>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <div>
+                    <h1><i class="fas fa-life-ring"></i> Help & Support Center</h1>
+                </div>
+                <div style="background: rgba(19, 136, 8, 0.1); padding: 0.5rem; border-radius: 12px; border: 1px solid rgba(19, 136, 8, 0.2);">
+                    <a href="/user/dashboard" class="back-to-dashboard-btn">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+            <p>Get help with your toll plaza transactions and account management</p>
+        </div>
+
+        <!-- Support Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${ticketStats.openCount ?: 0}">0</div>
+                <div class="stat-label">Open Tickets</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${ticketStats.inProgressCount ?: 0}">0</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${ticketStats.resolvedCount ?: 0}">0</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${ticketStats.totalCount ?: 0}">0</div>
+                <div class="stat-label">Total Tickets</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-action-buttons">
+            <a href="/user/support/create" class="action-btn primary">
+                <i class="fas fa-plus"></i>
+                <span>Create Support Ticket</span>
+            </a>
+            <a href="/user/support/tickets" class="action-btn secondary">
+                <i class="fas fa-ticket-alt"></i>
+                <span>My Tickets</span>
+            </a>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="support-grid">
+            <!-- FAQ Section -->
+            <div class="card">
+                <h2><i class="fas fa-question-circle"></i> Frequently Asked Questions</h2>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span>My payment failed but amount was deducted. What should I do?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        If your payment failed but the amount was deducted from your account, please create a support ticket with your transaction ID and payment details. We will investigate and process a refund if the payment was indeed unsuccessful.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span>How do I add money to my wallet?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        You can add money to your wallet by going to the 'Wallet' section in your dashboard and selecting 'Add Money'. Choose your preferred payment method and enter the amount you want to add.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span>I forgot my password. How can I reset it?</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        Click on 'Forgot Password' on the login page and enter your registered email address. You will receive a password reset link via email.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">
+                        <span>My wallet balance is not updating after payment.</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        Wallet balance updates may take a few minutes to reflect. If your balance hasn't updated after 10 minutes, please create a support ticket with your payment reference number.
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <a href="/user/support/help" class="action-btn" style="display: inline-flex; padding: 1rem 2rem;">
+                        View All FAQs
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Tickets Sidebar -->
+            <div class="card">
+                <h2><i class="fas fa-ticket-alt"></i> Recent Tickets</h2>
+                
+                <div th:if="${recentTickets != null and !recentTickets.empty}">
+                    <div th:each="ticket : ${recentTickets}" class="ticket-item">
+                        <div class="ticket-header">
+                            <span class="ticket-number" th:text="'#' + ${ticket.ticketNumber}">TPS000001</span>
+                            <span class="status-badge" th:class="'status-' + ${ticket.status.name().toLowerCase()}" 
+                                  th:text="${ticket.statusDisplayName}">Open</span>
+                        </div>
+                        <div class="ticket-title" th:text="${ticket.problemTitle}">Payment failure issue</div>
+                        <div class="ticket-meta">
+                            <i class="fas fa-clock"></i>
+                            <span th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy')}">Dec 15, 2024</span>
+                        </div>
+                        <a th:href="@{/user/support/ticket/{id}(id=${ticket.ticketId})}" 
+                           style="color: var(--saffron); text-decoration: none; font-size: 0.9rem; margin-top: 0.5rem; display: inline-block;">
+                            View Details →
+                        </a>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <a href="/user/support/tickets" class="action-btn" style="display: inline-flex; padding: 0.75rem 1.5rem;">
+                            View All Tickets
+                        </a>
+                    </div>
+                </div>
+                
+                <div th:if="${recentTickets == null or recentTickets.empty}" style="text-align: center; padding: 2rem 0; color: #64748b;">
+                    <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                    <p style="margin-bottom: 1rem;">No support tickets yet</p>
+                    <a href="/user/support/create" class="action-btn primary" style="display: inline-flex; padding: 1rem 2rem;">
+                        Create Your First Ticket
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleFAQ(element) {
+            const answer = element.nextElementSibling;
+            const icon = element.querySelector('i');
+            
+            // Close all other open FAQs
+            document.querySelectorAll('.faq-answer.active').forEach(activeAnswer => {
+                if (activeAnswer !== answer) {
+                    activeAnswer.classList.remove('active');
+                    activeAnswer.previousElementSibling.querySelector('i').classList.replace('fa-chevron-up', 'fa-chevron-down');
+                }
+            });
+            
+            // Toggle current FAQ
+            answer.classList.toggle('active');
+            
+            if (answer.classList.contains('active')) {
+                icon.classList.replace('fa-chevron-down', 'fa-chevron-up');
+            } else {
+                icon.classList.replace('fa-chevron-up', 'fa-chevron-down');
+            }
+        }
+
+        // Auto-refresh ticket stats every 30 seconds
+        setInterval(function() {
+            fetch('/user/support/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.querySelector('.stat-card:nth-child(1) .stat-number').textContent = data.openCount || 0;
+                    document.querySelector('.stat-card:nth-child(2) .stat-number').textContent = data.inProgressCount || 0;
+                    document.querySelector('.stat-card:nth-child(3) .stat-number').textContent = data.resolvedCount || 0;
+                    document.querySelector('.stat-card:nth-child(4) .stat-number').textContent = data.totalCount || 0;
+                })
+                .catch(error => console.log('Failed to refresh stats:', error));
+        }, 30000);
+    </script>
+</body>
+</html>
